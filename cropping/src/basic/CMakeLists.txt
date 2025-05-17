@@ -18,10 +18,10 @@ pkg_check_modules(SWSCALE REQUIRED libswscale)
 pkg_check_modules(AVFILTER REQUIRED libavfilter) # Added libavfilter
 
 # Add executable
-add_executable(video_cropper_app src/main.cpp)
+add_executable(app main.cpp)
 
 # Link FFmpeg libraries
-target_link_libraries(video_cropper_app
+target_link_libraries(app
     PRIVATE
     ${AVCODEC_LIBRARIES}
     ${AVFORMAT_LIBRARIES}
@@ -31,10 +31,10 @@ target_link_libraries(video_cropper_app
 )
 
 # Link CUDA libraries
-target_link_libraries(video_cropper_app PRIVATE CUDA::cudart)
+target_link_libraries(app PRIVATE CUDA::cudart)
 
 # Include directories
-target_include_directories(video_cropper_app
+target_include_directories(app
     PRIVATE
     ${AVCODEC_INCLUDE_DIRS}
     ${AVFORMAT_INCLUDE_DIRS}

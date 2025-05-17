@@ -21,10 +21,10 @@ pkg_check_modules(SWSCALE REQUIRED libswscale)
 # Add executable
 # Syntax: add_executable(<target_name> <source1> [source2 ...])
 # The target_name should be a simple name, e.g., video_cropper_app
-add_executable(video_cropper_app src/main.cpp)
+add_executable(app main.cpp)
 
 # Link FFmpeg libraries
-target_link_libraries(video_cropper_app
+target_link_libraries(app
     PRIVATE
     ${AVCODEC_LIBRARIES}
     ${AVFORMAT_LIBRARIES}
@@ -36,10 +36,10 @@ target_link_libraries(video_cropper_app
 # With find_package(CUDAToolkit), you can link against imported targets like CUDA::cudart
 # FFmpeg, if built with --enable-cuda-nvcc, might handle some CUDA runtime linking itself.
 # However, explicitly linking CUDA::cudart is a good practice if your code (or FFmpeg's usage) needs it.
-target_link_libraries(video_cropper_app PRIVATE CUDA::cudart) # Link the CUDA runtime
+target_link_libraries(app PRIVATE CUDA::cudart) # Link the CUDA runtime
 
 # Include directories
-target_include_directories(video_cropper_app
+target_include_directories(app
     PRIVATE
     ${AVCODEC_INCLUDE_DIRS}
     ${AVFORMAT_INCLUDE_DIRS}
