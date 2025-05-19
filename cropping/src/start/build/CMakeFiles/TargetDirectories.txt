@@ -1,3 +1,0 @@
-/home/quantium/labs/oriane/ExtractionPipeline/cropping/build/CMakeFiles/video_cropper_app.dir
-/home/quantium/labs/oriane/ExtractionPipeline/cropping/build/CMakeFiles/edit_cache.dir
-/home/quantium/labs/oriane/ExtractionPipeline/cropping/build/CMakeFiles/rebuild_cache.dir
