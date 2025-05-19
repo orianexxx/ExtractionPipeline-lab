@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 WORKDIR /app
 COPY crop_n_frame.py  ./
 COPY entrypoint.py    ./
-COPY .env.example     ./.env
+COPY .env     ./.env
 
 ENV PYTHONUNBUFFERED=1
 ENTRYPOINT ["python3","entrypoint.py"]

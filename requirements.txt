@@ -1,5 +1,0 @@
-boto3
-supabase-py
-python-dotenv
-opencv-python-headless
-numpy
