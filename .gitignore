@@ -5,7 +5,7 @@ tmp/
 # CUDA installer
 cuda_12.4.1_550.54.15_linux.run
 
-# FFmpeg source code & NVIDIA headers
+# FFmpeg & NVIDIA Headers source code
 ffmpeg/src/
 ffmpeg/nv-codec-headers/
 
