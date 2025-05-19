@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gpu_batch_crop.py  –  smart border-cropper with full-GPU encode
+crop.py  –  smart border-cropper with full-GPU encode
 
 • Detection: median border + Sobel heat-map (NumPy / OpenCV on down-scaled frames)
 • Sampling  : FFmpeg with -hwaccel auto for frame generation
