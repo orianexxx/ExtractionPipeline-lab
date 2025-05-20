@@ -5,7 +5,6 @@ sudo apt install -y \
   yasm texinfo zlib1g-dev libnuma-dev libopus-dev libx264-dev libx265-dev \
   libbz2-dev liblzma-dev
 
-
 # Install the NVIDIA codec headers
 git clone https://github.com/FFmpeg/nv-codec-headers.git
 cd nv-codec-headers
