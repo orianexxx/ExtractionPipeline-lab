@@ -164,7 +164,7 @@ CropRect detect_crop_ffmpeg(const std::string& src_path) {
                 ++it;
             }
             if (last_smatch.size() == 5) {
-                 rects.push_back({
+                rects.push_back({
                     std::stoi(last_smatch[3].str()), // x
                     std::stoi(last_smatch[4].str()), // y
                     std::stoi(last_smatch[1].str()), // w

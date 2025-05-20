@@ -1,3 +1,4 @@
 {
-  "cmake.sourceDirectory": "/home/quantium/labs/oriane/ExtractionPipeline/cropping"
+  "cmake.sourceDirectory": "/home/quantium/labs/oriane/ExtractionPipeline/cropping",
+  "postman.settings.dotenv-detection-notification-visibility": false
 }

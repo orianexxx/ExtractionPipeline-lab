@@ -24,7 +24,7 @@ FRAMES_DIR      = Path('../output')            # final jpgs per video
 
 # speed / quality knobs
 SAMPLE_FPS      = 0.1      # 1 frame every 10 s for median & gradient
-MAX_WORKERS     = 3        # parallel GPU workers for Phase 1
+MAX_WORKERS     = 2        # parallel GPU workers for Phase 1
 
 # crop‑detect
 TOLERANCE       = 5
