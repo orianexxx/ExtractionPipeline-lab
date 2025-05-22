@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-JOB_INPUT=$(jq -c . < 3_testsample.json)
+JOB_INPUT=$(jq -c . < sample.json)
 
 docker run --rm --gpus all \
   --env-file "$(realpath ../../.env)" \
