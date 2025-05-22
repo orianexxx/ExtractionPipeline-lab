@@ -23,16 +23,19 @@ cd src
 export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}"
 
 ./configure \
-  --prefix="$HOME/ffmpeg-cuda" \
+  --prefix="/usr/local" \
+  --pkg-config-flags="--static" \
+  --extra-cflags="-I/usr/local/cuda/include" \
+  --extra-ldflags="-L/usr/local/cuda/lib64" \
+  --extra-libs="-lpthread -lm" \
   --enable-cuda \
   --enable-cuda-nvcc \
   --enable-libnpp \
   --enable-nvdec \
   --enable-nvenc \
-  --extra-cflags="-I/usr/local/cuda/include" \
-  --extra-ldflags="-L/usr/local/cuda/lib64" \
   --disable-debug \
   --enable-gpl \
+  --enable-cuvid \
   --enable-nonfree
 
 # Build & install FFmpeg

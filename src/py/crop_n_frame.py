@@ -2,8 +2,8 @@
 """
  crop_n_frame.py – ONE‑SHOT pipeline
  ======================================
- ▸ Phase 1 – smart GPU border crop (see original gpu_batch_crop.py)
- ▸ Phase 2 – scene‑frame extraction (logic copied from frames.py)
+ ▸ Phase 1 – smart GPU border crop (see original gpu_batch_crop.py)
+ ▸ Phase 2 – scene‑frame extraction (logic copied from frames.py)
 
  After the frames are written you can optionally wipe the temporary
  cropped videos by setting `REMOVE_TMP = True`.
@@ -17,14 +17,14 @@ import importlib.util
 import numpy as np
 import cv2
 
-# ─── Global Config ────────────────────────────────────────────────────────────
+# ─── Global Config ────────────────────────────────────────────────────────────
 INPUT_DIR       = Path('../videos')            # raw originals
 CROPPED_DIR     = Path('../tmp')       # tmp mp4s after GPU crop
 FRAMES_DIR      = Path('../output')            # final jpgs per video
 
 # speed / quality knobs
-SAMPLE_FPS      = 0.1      # 1 frame every 10 s for median & gradient
-MAX_WORKERS     = 2        # parallel GPU workers for Phase 1
+SAMPLE_FPS      = 0.1      # 1 frame every 10 s for median & gradient
+MAX_WORKERS     = 2        # parallel GPU workers for Phase 1
 
 # crop‑detect
 TOLERANCE       = 5
@@ -86,7 +86,7 @@ def iter_sampled_frames(src:str, ow:int, oh:int)->Iterator[np.ndarray]:
     finally:
         proc.stdout.close(); proc.stderr.close(); proc.wait()
 
-# ─── ffmpeg cropdetect union (Phase 1 detector) ──────────────────────────────
+# ─── ffmpeg cropdetect union (Phase 1 detector) ──────────────────────────────
 
 def detect_crop_ffmpeg(src:str)->Optional[Tuple[int,int,int,int]]:
     dur = float(ffprobe_val(src,'duration') or 0)
@@ -146,27 +146,36 @@ def crop_gpu(src:str,dst:str,rect:Tuple[int,int,int,int],ow:int,oh:int):
     w,h = even(w),even(h)
     codec = ffprobe_val(src,'codec_name')
     cuvid = DECODER.get(codec)
-    base=[FFMPEG,'-hide_banner','-loglevel','error']
-    inopts=[]
-    if HAS_CROP_CUDA:
-        if cuvid:
-            inopts += ['-c:v',cuvid,'-hwaccel_device','0','-hwaccel_output_format','cuda']
-        else:
-            inopts += ['-hwaccel','cuda','-hwaccel_device','0','-hwaccel_output_format','cuda']
-        vf=f'crop_cuda=w={w}:h={h}:x={x}:y={y},setsar=1:1,format=nv12'
-        vfopts=['-vf',vf]
-    elif cuvid:
-        top=y; bottom=oh-(y+h); left=x; right=ow-(x+w)
-        inopts+=['-c:v',cuvid,'-hwaccel_device','0','-crop',f'{top}x{bottom}x{left}x{right}']
-        vfopts=['-vf','setsar=1:1,format=nv12']
-    else:
-        raise RuntimeError('No GPU crop path available')
-    outopts=['-c:v','h264_nvenc','-preset','p5','-tune','hq','-cq','23','-c:a','copy',
-             '-movflags','+faststart','-y',dst]
-    cmd=base+inopts+['-i',src]+vfopts+outopts
+    # base=[FFMPEG,'-hide_banner','-loglevel','error']
+    # inopts=[]
+    # if HAS_CROP_CUDA:
+    #     inopts += ['-hwaccel','cuda','-hwaccel_device','0','-hwaccel_output_format','cuda']
+    #     vf = f'crop_cuda=w={w}:h={h}:x={x}:y={y},setsar=1:1,format=nv12'
+    #     vfopts = ['-vf', vf]
+    # elif cuvid:
+    #     top,y1 = y, oh-(y+h)
+    #     left,x1 = x, ow-(x+w)
+    #     inopts += [
+    #         '-hwaccel', 'cuda',
+    #         '-hwaccel_device', '0',
+    #         '-hwaccel_output_format', 'cuda',
+    #         '-c:v', cuvid,
+    #         '-crop', f'{top}x{y1}x{left}x{x1}'
+    #     ]
+    #     vfopts = ['-vf', 'setsar=1:1,format=nv12']
+    # else:
+    #     raise RuntimeError('No GPU crop path available')
+    # ————————————————————————————————————————————————————————————
+    # ALWAYS do CPU decode + crop, then GPU encode via h264_nvenc
+    base    = [FFMPEG, '-hide_banner', '-loglevel', 'error']
+    inopts  = ['-i', src]
+    vfopts  = ['-vf', f'crop=w={w}:h={h}:x={x}:y={y},setsar=1:1,format=nv12']
+    outopts = ['-c:v','h264_nvenc','-preset','p5','-tune','hq','-cq','23','-c:a','copy',
+               '-movflags','+faststart','-y', dst]
+    cmd = base + inopts + vfopts + outopts
     subprocess.run(cmd,check=True)
 
-# ─── worker for Phase 1 ──────────────────────────────────────────────────────
+# ─── worker for Phase 1 ──────────────────────────────────────────────────────
 
 def handle(src:Path)->str:
     ow,oh=map(int,ffprobe_val(str(src),'width,height').split(','))
@@ -182,7 +191,7 @@ def handle(src:Path)->str:
     shutil.copy2(src,dst)
     return 'copy'
 
-# ─── Phase 2 – bring functions from frames.py (slightly trimmed) ─────────────
+# ─── Phase 2 – bring functions from frames.py (slightly trimmed) ─────────────
 
 def detect_image_crop(img:np.ndarray,tol:int=10):
     h,w=img.shape[:2]
@@ -201,7 +210,10 @@ def ffmpeg_scene_jpgs(video:str,tmpdir:Path,thresh:float)->List[Path]:
     cmd=[FFMPEG,'-hide_banner','-loglevel','error','-i',video,
          '-vf',f"select='gt(scene\,{thresh})'",'-vsync','vfr','-frame_pts','1','-q:v','2',pat]
     subprocess.run(cmd,check=True)
-    return sorted(Path(tmpdir).glob('*.png'), key=lambda p:int(p.stem))
+    return sorted(
+        Path(tmpdir).glob('*.png'),
+        key=lambda p: int(p.stem.split('_', 1)[0])
+    )
 
 def extract_frames(video:Path):
     base=video.stem
@@ -218,7 +230,8 @@ def extract_frames(video:Path):
             x,y,w,h=rect; img=img[y:y+h,x:x+w]
         gray=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
         if np.all(gray==gray[0,0]): jpg.unlink(); continue
-        frame_no=int(jpg.stem)
+        prefix = jpg.stem.split('_', 1)[0]
+        frame_no=int(prefix)
         ts=frame_no/fps
         newname=f"{idx}_{ts:.2f}.png"
         cv2.imwrite(str(Path(outdir)/newname),img)
@@ -259,7 +272,7 @@ def phase1_crop():
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
             list(pool.map(handle,vids))
-    print(f'Phase 1 done in {time.time()-start:.1f}s')
+    print(f'Phase 1 done in {time.time()-start:.1f}s')
 
 
 def phase2_extract():
@@ -270,7 +283,7 @@ def phase2_extract():
     print(f'Extracting scene frames from {len(cropped)} cropped videos…')
     for vid in cropped:
         extract_frames(vid)
-    print('Phase 2 done.')
+    print('Phase 2 done.')
     if REMOVE_TMP:
         print('REMOVE_TMP = True → deleting temporary cropped videos…')
         for vid in cropped: vid.unlink()
