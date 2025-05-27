@@ -12,6 +12,6 @@
     "moduleResolution": "node",
     "resolveJsonModule": true
   },
-  "include": ["./*.ts"],
+  "include": ["./*.ts", "deprecated/count_frames_dirs.ts"],
   "exclude": ["node_modules", "dist"]
 }

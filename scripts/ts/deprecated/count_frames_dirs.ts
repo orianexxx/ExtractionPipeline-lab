@@ -1,6 +1,8 @@
 /*** DEPRECATED 
  * because frames are now stored in a separate bucket
- * no longer in oriane-contents, now uses oriane-frames s3 ***/
+ * no longer in oriane-contents, now uses oriane-frames s3 
+ * ***/
+
 import { 
   S3Client,
   ListObjectsV2Command,

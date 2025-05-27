@@ -1,6 +1,7 @@
 /*** DEPRECATED
  * because frames are now stored in a separate bucket
- * no longer in oriane-contents, now uses oriane-frames s3 ***/
+ * no longer in oriane-contents, now uses oriane-frames s3 
+ ***/
 
 /* It will remove all frames from S3. 
 /* BE CAREFUL RUNNING THIS! */
