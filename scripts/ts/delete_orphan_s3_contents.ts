@@ -1,4 +1,4 @@
-import { S3Client, ListObjectsV2Command, DeleteObjectsCommand } from '@aws-sdk/client-s3';
+import { S3Client, ListObjectsV2Command, DeleteObjectsCommand, ListObjectsV2CommandOutput } from '@aws-sdk/client-s3';
 import { readFileSync, writeFileSync } from 'fs';
 import { createInterface } from 'readline';
 import path from 'path';
@@ -31,7 +31,7 @@ async function deleteFolder(prefix: string) {
   let totalDeleted = 0;
 
   do {
-    const listResp = await s3.send(
+    const listResp: ListObjectsV2CommandOutput = await s3.send(
       new ListObjectsV2Command({
         Bucket: BUCKET,
         Prefix: prefix,

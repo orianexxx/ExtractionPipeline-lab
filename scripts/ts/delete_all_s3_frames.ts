@@ -4,13 +4,14 @@
 import { 
   S3Client,
   ListObjectsV2Command,
-  DeleteObjectsCommand
+  DeleteObjectsCommand,
+  ListObjectsV2CommandOutput
 } from "@aws-sdk/client-s3";
 import * as readline from "readline";
 import dotenv from "dotenv";
 dotenv.config();
 
-const BUCKET = process.env.S3_BUCKET_FRAMES || "oriane-contents";
+const BUCKET = process.env.S3_VIDEOS_BUCKET || "oriane-contents";
 const s3 = new S3Client({});
 
 /**
@@ -22,7 +23,7 @@ async function deleteAllFrames() {
   let ContinuationToken: string | undefined = undefined;
   do {
     // 1) List up to 1,000 objects at a time
-    const listResp = await s3.send(
+    const listResp: ListObjectsV2CommandOutput = await s3.send(
       new ListObjectsV2Command({
         Bucket: BUCKET,
         ContinuationToken,

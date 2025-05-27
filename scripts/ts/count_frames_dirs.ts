@@ -1,13 +1,14 @@
 import { 
   S3Client,
-  ListObjectsV2Command
+  ListObjectsV2Command,
+  ListObjectsV2CommandOutput
 } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
 import { writeFileSync } from 'fs';
 import path from 'path';
 dotenv.config();
 
-const BUCKET = process.env.S3_BUCKET_FRAMES || 'oriane-contents';
+const BUCKET = process.env.S3_VIDEOS_BUCKET || 'oriane-contents';
 const s3 = new S3Client({});
 
 const PLATFORMS = ['instagram', 'tiktok', 'youtube'];
@@ -20,7 +21,7 @@ async function scanPlatform(platform: string) {
 
   do {
     batch++;
-    const listResp = await s3.send(
+    const listResp: ListObjectsV2CommandOutput = await s3.send(
       new ListObjectsV2Command({
         Bucket: BUCKET,
         Prefix: `${platform}/`,

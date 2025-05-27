@@ -8,7 +8,7 @@ import { writeFileSync } from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 // ─── Configuration ────────────────────────────────────────────────────────────
 const {
@@ -17,7 +17,7 @@ const {
   DB_NAME,
   DB_USER,
   DB_PASSWORD,
-  S3_BUCKET_VIDEOS: S3_BUCKET,
+  S3_VIDEOS_BUCKET: S3_BUCKET,
   AWS_REGION = 'us-east-1',
 } = process.env;
 
