@@ -1,3 +1,7 @@
+/*** DEPRECATED
+ * because frames are now stored in a separate bucket
+ * no longer in oriane-contents, now uses oriane-frames s3 ***/
+
 /* It will remove all frames from S3. 
 /* BE CAREFUL RUNNING THIS! */
 
@@ -8,8 +12,10 @@ import {
   ListObjectsV2CommandOutput
 } from "@aws-sdk/client-s3";
 import * as readline from "readline";
+import path from "path";
 import dotenv from "dotenv";
-dotenv.config();
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const BUCKET = process.env.S3_VIDEOS_BUCKET || "oriane-contents";
 const s3 = new S3Client({});

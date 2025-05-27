@@ -1,12 +1,16 @@
+/*** DEPRECATED 
+ * because frames are now stored in a separate bucket
+ * no longer in oriane-contents, now uses oriane-frames s3 ***/
 import { 
   S3Client,
   ListObjectsV2Command,
   ListObjectsV2CommandOutput
 } from '@aws-sdk/client-s3';
-import dotenv from 'dotenv';
 import { writeFileSync } from 'fs';
 import path from 'path';
-dotenv.config();
+import dotenv from 'dotenv';
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const BUCKET = process.env.S3_VIDEOS_BUCKET || 'oriane-contents';
 const s3 = new S3Client({});

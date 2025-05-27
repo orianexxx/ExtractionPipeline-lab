@@ -1,13 +1,15 @@
 import { 
   S3Client,
-  ListObjectsV2Command
+  ListObjectsV2Command,
+  ListObjectsV2CommandOutput
 } from '@aws-sdk/client-s3';
 import { writeFileSync } from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
-dotenv.config();
 
-const BUCKET = process.env.S3_BUCKET_FRAMES || 'oriane-contents';
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+const BUCKET = process.env.S3_VIDEOS_BUCKET || 'oriane-contents';
 const s3 = new S3Client({});
 
 /**
@@ -24,7 +26,7 @@ async function countTopLevelPlatformShortcodeFolders() {
   do {
     batch++;
     console.log(`📄 Fetching batch ${batch}...`);
-    const listResp = await s3.send(
+    const listResp: ListObjectsV2CommandOutput = await s3.send(
       new ListObjectsV2Command({
         Bucket: BUCKET,
         ContinuationToken,

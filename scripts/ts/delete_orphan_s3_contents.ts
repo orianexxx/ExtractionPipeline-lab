@@ -3,10 +3,11 @@ import { readFileSync, writeFileSync } from 'fs';
 import { createInterface } from 'readline';
 import path from 'path';
 import dotenv from 'dotenv';
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const s3 = new S3Client({ region: 'us-east-1' });
-const BUCKET = process.env.S3_BUCKET_VIDEOS!;
+const BUCKET = process.env.S3_VIDEOS_BUCKET || 'oriane-contents';
 const CSV_PATH = path.resolve(__dirname, 'verify_s3_and_db_integrity.csv');
 
 const PARALLEL_LIMIT = 12;
