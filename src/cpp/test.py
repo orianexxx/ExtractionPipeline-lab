@@ -17,7 +17,7 @@ def run(sample_items):
     cmd = [
         "docker","run","--rm",
         "--gpus","all",
-        "--env-file",".env",                 # local creds for S3 / Supabase
+        "--env-file",".env",                 # local creds for S3 / PostgreSQL
         "-e", f"JOB_INPUT={payload}",
         IMAGE
     ]

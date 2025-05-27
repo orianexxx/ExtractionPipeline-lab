@@ -6,45 +6,61 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import boto3
 from botocore.exceptions import ClientError
-from supabase import create_client
 from dotenv import load_dotenv
+import psycopg2
 
 # ─── Configuration ────────────────────────────────────────────────────────────
 load_dotenv()
 
-S3_BUCKET         = os.getenv('S3_BUCKET_VIDEOS', 'oriane-contents')
-AWS_REGION        = os.getenv('AWS_REGION', 'us-east-1')
-SUPABASE_URL      = os.getenv('SUPABASE_URL')
-SUPABASE_KEY      = os.getenv('SUPABASE_KEY')
+S3_BUCKET   = os.getenv('S3_BUCKET_VIDEOS', 'oriane-contents')
+AWS_REGION  = os.getenv('AWS_REGION', 'us-east-1')
 
-BATCH_SIZE        = 1000
-MAX_WORKERS       = 12
-CHUNK_SIZE        = 100
+DB_HOST     = os.getenv("DB_HOST", "")
+DB_PORT     = os.getenv("DB_PORT", "5432")
+DB_NAME     = os.getenv("DB_NAME", "")
+DB_USER     = os.getenv("DB_USER", "")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise RuntimeError("SUPABASE_URL and SUPABASE_KEY must be set")
+BATCH_SIZE  = 1000
+MAX_WORKERS = 12
+CHUNK_SIZE  = 100
+
+if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
+    raise RuntimeError("DB_HOST, DB_NAME, DB_USER and DB_PASSWORD must be set")
 
 # ─── Logging & Clients ────────────────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
 s3_client = boto3.client('s3', region_name=AWS_REGION)
-supabase  = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+# open a single shared DB connection
+_pg_conn = psycopg2.connect(
+    host=DB_HOST,
+    port=DB_PORT,
+    dbname=DB_NAME,
+    user=DB_USER,
+    password=DB_PASSWORD
+)
+_pg_conn.autocommit = True
+
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def fetch_pending_codes(limit: int) -> List[str]:
     """Page through up to `limit` rows where is_downloaded is False."""
-    resp = (
-        supabase
-          .table('insta_content')
-          .select('code')
-          .eq('is_downloaded', False)
-          .limit(limit)
-          .execute()
-    )
-    data = resp.data or []
-    return [row['code'] for row in data if 'code' in row]
+    with _pg_conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT code
+              FROM insta_content
+             WHERE is_downloaded = FALSE
+             LIMIT %s
+            """,
+            (limit,)
+        )
+        return [row[0] for row in cur.fetchall()]
+
 
 def video_exists(code: str) -> bool:
     """Return True if instagram/<code>/video.mp4 exists in S3."""
@@ -59,6 +75,7 @@ def video_exists(code: str) -> bool:
         # transient error: re-raise so we can log+skip
         raise
 
+
 # ─── Main Loop ────────────────────────────────────────────────────────────────
 
 def main():
@@ -72,10 +89,10 @@ def main():
             break
 
         logger.info(f"🔎 Checking batch of {len(codes)} codes…")
-        found = []
+        found: List[str] = []
 
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            futures: Dict = { pool.submit(video_exists, code): code for code in codes }
+            futures: Dict = {pool.submit(video_exists, code): code for code in codes}
             for fut in as_completed(futures):
                 code = futures[fut]
                 try:
@@ -84,22 +101,29 @@ def main():
                 except Exception as e:
                     logger.error(f"⚠️ Transient S3 error for {code}: {e}")
 
-        # Batch-update all the found videos in one Supabase call:
+        # Batch-update all the found videos in chunks
         if found:
-          logger.info(f"🚀 Marking {len(found)} videos as downloaded in {math.ceil(len(found)/CHUNK_SIZE)} chunks")
-          for i in range(0, len(found), CHUNK_SIZE):
-              chunk = found[i:i+CHUNK_SIZE]
-              supabase \
-                .table('insta_content') \
-                .update({'is_downloaded': True}) \
-                .in_('code', chunk) \
-                .execute()
-              logger.info(f"   → chunk {i//CHUNK_SIZE+1}: marked {len(chunk)} codes")
+            num_chunks = math.ceil(len(found) / CHUNK_SIZE)
+            logger.info(f"🚀 Marking {len(found)} videos as downloaded in {num_chunks} chunks")
+            for idx in range(num_chunks):
+                chunk = found[idx * CHUNK_SIZE : (idx + 1) * CHUNK_SIZE]
+                with _pg_conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE insta_content
+                           SET is_downloaded = TRUE
+                         WHERE code = ANY(%s)
+                        """,
+                        (chunk,)
+                    )
+                logger.info(f"   → chunk {idx+1}/{num_chunks}: marked {len(chunk)} codes")
+            total_marked += len(found)
 
         total_checked += len(codes)
         logger.info(f"➡️ Batch done: checked={len(codes)}, marked={len(found)}")
 
     logger.info(f"🏁 Finished: total_checked={total_checked}, total_marked={total_marked}")
+
 
 if __name__ == '__main__':
     main()

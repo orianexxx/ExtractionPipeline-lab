@@ -2,7 +2,7 @@ resource "aws_iam_role" "batch_task" {
   name = "batch-gpu-task"
   assume_role_policy = data.aws_iam_policy_document.batch_assume.json
 }
-# inline policies: s3 read/write + Supabase secret (ssm:GetParameter) …
+# inline policies: s3 read/write + Database secret (ssm:GetParameter) …
 
 resource "aws_batch_compute_environment" "gpu" {
   compute_environment_name = "gpu-prod"
@@ -37,8 +37,11 @@ resource "aws_batch_job_definition" "extract" {
     environment = [
       { name="AWS_REGION" , value=var.aws_region },
       { name="S3_BUCKET"  , value=var.s3_bucket },
-      { name="SUPABASE_URL" , value=aws_ssm_parameter.supabase_url.name },
-      { name="SUPABASE_ANON_KEY" , value=aws_ssm_parameter.supabase_key.name }
+      { name="DB_HOST" , value=aws_ssm_parameter.db_host.name },
+      { name="DB_PORT" , value=aws_ssm_parameter.db_port.name },
+      { name="DB_USER" , value=aws_ssm_parameter.db_user.name },
+      { name="DB_PASSWORD" , value=aws_ssm_parameter.db_password.name },
+      { name="DB_NAME" , value=aws_ssm_parameter.db_name.name }
     ]
   })
 }

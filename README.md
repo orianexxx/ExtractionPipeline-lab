@@ -10,7 +10,7 @@ This repository contains a production-grade video processing pipeline that:
 - Crops videos to remove black bars
 - Extracts frames at specified intervals
 - Uploads processed frames back to S3
-- Tracks processing status in Supabase
+- Tracks processing status in PostgreSQL database
 
 ## Architecture
 
@@ -21,7 +21,7 @@ The pipeline is built on AWS infrastructure with the following components:
 - GPU-enabled compute environment (g5.xlarge, g4dn.xlarge instances)
 - S3 buckets for video storage and frame output
 - IAM roles and policies for secure access
-- Supabase integration for status tracking
+- PostgreSQL database integration for status tracking
 
 ### Core Components
 
@@ -101,8 +101,11 @@ Required environment variables:
 - `AWS_REGION`: AWS region for S3 and Batch
 - `S3_VIDEOS_BUCKET`: S3 bucket for input videos
 - `S3_FRAMES_BUCKET`: S3 bucket for output frames
-- `SUPABASE_URL`: Supabase instance URL
-- `SUPABASE_KEY`: Supabase API key
+- `DB_HOST`: Database host address
+- `DB_PORT`: Database port number
+- `DB_USER`: Database username
+- `DB_PASSWORD`: Database password
+- `DB_NAME`: Database name
 
 ## Usage
 
@@ -124,7 +127,7 @@ Jobs are submitted to AWS Batch with input in the following format:
 2. Video is processed through the cropping pipeline
 3. Frames are extracted at specified intervals
 4. Processed frames are uploaded to S3
-5. Processing status is updated in Supabase
+5. Processing status is updated in the database
 
 ## Directory Structure
 
@@ -150,3 +153,11 @@ Jobs are submitted to AWS Batch with input in the following format:
 3. Commit your changes
 4. Push to the branch
 5. Create a Pull Request
+
+## License
+
+[Add your license information here]
+
+## Support
+
+[Add support information here]
