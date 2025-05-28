@@ -12,18 +12,17 @@ import os
 import sys
 import tempfile
 import traceback
+import importlib
 from pathlib import Path
 from typing import Dict, Any
-
-from dotenv import load_dotenv
 import boto3
 from botocore import UNSIGNED
 from botocore.client import Config
 import psycopg2
 from psycopg2 import sql
 from psycopg2.errors import ForeignKeyViolation
+from dotenv import load_dotenv
 
-import importlib
 
 # ---------------------------------------------------------------------------
 # initialisation
