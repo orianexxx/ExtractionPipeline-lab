@@ -36,7 +36,8 @@ resource "aws_batch_job_definition" "extract" {
     resourceRequirements = [{type="GPU",value="1"}]
     environment = [
       { name="AWS_REGION" , value=var.aws_region },
-      { name="S3_BUCKET"  , value=var.s3_bucket },
+      { name="S3_VIDEOS_BUCKET"  , value=var.s3_bucket },
+      { name="S3_FRAMES_BUCKET"  , value=var.s3_bucket_frames },
       { name="DB_HOST" , value=aws_ssm_parameter.db_host.name },
       { name="DB_PORT" , value=aws_ssm_parameter.db_port.name },
       { name="DB_USER" , value=aws_ssm_parameter.db_user.name },

@@ -12,7 +12,7 @@ import psycopg2
 # ─── Configuration ────────────────────────────────────────────────────────────
 load_dotenv()
 
-S3_BUCKET   = os.getenv('S3_BUCKET_VIDEOS', 'oriane-contents')
+S3_BUCKET   = os.getenv('S3_VIDEOS_BUCKET', 'oriane-contents')
 AWS_REGION  = os.getenv('AWS_REGION', 'us-east-1')
 
 DB_HOST     = os.getenv("DB_HOST", "")
