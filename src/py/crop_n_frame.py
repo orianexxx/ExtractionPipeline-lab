@@ -3,7 +3,7 @@
  crop_n_frame.py – ONE‑SHOT pipeline
  ======================================
  ▸ Phase 1 – smart GPU border crop (see original gpu_batch_crop.py)
- ▸ Phase 2 – scene‑frame extraction with non-informational frame removal (chronologically sorted)
+ ▸ Phase 2 – scene‑frame extraction with non-informational frame removal (chronologically sorted, corrected timestamp calculation)
  ▸ Phase 3 – duplicate frame removal
 
  After the frames are written you can optionally wipe the temporary
@@ -209,28 +209,22 @@ def is_monochrome_solid_frame(img: np.ndarray) -> bool:
 
 def detect_image_crop(img:np.ndarray,tol:int=TOLERANCE):
     """Detects letterbox/pillarbox borders in an image (from original script)."""
-    if img is None: return None # Added check for None image
+    if img is None: return None 
     h,w=img.shape[:2]
-    if h == 0 or w == 0: return None # Added check for empty image
+    if h == 0 or w == 0: return None 
 
-    # Ensure image is 3-channel for blank check logic expecting img[:,x,:]
-    if len(img.shape) == 2 or img.shape[2] == 1: # Grayscale image
-        # Convert to BGR for compatibility with blank function
-        img_bgr = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR if len(img.shape) == 2 else cv2.COLOR_GRAY2BGR) # Handle both 2D and 3D single channel
-    elif img.shape[2] == 4: # BGRA image
+    if len(img.shape) == 2 or img.shape[2] == 1: 
+        img_bgr = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR if len(img.shape) == 2 else cv2.COLOR_GRAY2BGR) 
+    elif img.shape[2] == 4: 
         img_bgr = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
-    elif img.shape[2] == 3: # Already BGR
+    elif img.shape[2] == 3: 
         img_bgr = img
-    else: # Unexpected number of channels
+    else: 
         return None
 
 
     def blank(line):
-        # line is (dim, 3)
-        med=np.median(line,axis=0) # Median across pixels for each channel
-        # Compare each pixel to the median for its channel bundle
-        # Sum of absolute differences for R, G, B channels for a pixel
-        # Check if this sum is <= tol
+        med=np.median(line,axis=0) 
         return np.all(np.sum(np.abs(line.astype(np.int32)-med.astype(np.int32)),axis=1)<=tol)
 
     x0=next((x for x in range(w) if not blank(img_bgr[:,x,:])),w)
@@ -254,7 +248,6 @@ def _process_and_save_frame(img_to_process: np.ndarray, outdir: Path,
     if img_to_process is None: return False
 
     processed_img = img_to_process
-    # Attempt to crop letterbox/pillarbox from the frame
     rect = detect_image_crop(img_to_process) 
     if rect:
         x, y, w_crop, h_crop = rect
@@ -263,16 +256,14 @@ def _process_and_save_frame(img_to_process: np.ndarray, outdir: Path,
             return False
         processed_img = img_to_process[y:y + h_crop, x:x + w_crop]
     
-    # Check if image became empty after crop
     if processed_img.shape[0] < 1 or processed_img.shape[1] < 1:
         print(f"    Skipping frame from source {source_frame_id_log} as it became empty after crop")
         return False
 
-    # Final check for non-informational content on the (potentially cropped) image
     if is_solid_color_frame(processed_img):
         print(f"    Skipping save for non-informational (solid color) post-crop frame from source {source_frame_id_log}")
         return False
-    if is_monochrome_solid_frame(processed_img): # This also covers pure black/white
+    if is_monochrome_solid_frame(processed_img): 
         print(f"    Skipping save for non-informational (monochrome) post-crop frame from source {source_frame_id_log}")
         return False
     
@@ -290,44 +281,21 @@ def ffmpeg_scene_jpgs(video:str,tmpdir:Path,thresh:float)->List[Path]:
     """Extracts scene keyframes using ffmpeg."""
     tmpdir.mkdir(parents=True,exist_ok=True)
     pat=str(tmpdir/'%d.png') 
-    # The -frame_pts 1 option with %d.png means ffmpeg should name files based on the integer part of their PTS in seconds.
-    # However, to be absolutely sure about the timestamp for sorting, we will re-calculate it from this number / fps,
-    # assuming this number represents the original frame number from the video.
-    # If it represents integer seconds, then `num / fps` is incorrect.
-    # The robust solution (implemented in extract_frames) is to use this filename stem to get frame number,
-    # calculate TS = frame_num / fps, and sort by that TS.
-    cmd=[FFMPEG,'-hide_banner','-loglevel','error','-i',video,
-         '-vf',f"select='gt(scene\,{thresh})'",'-vsync','vfr',
-         # '-frame_pts','1', # Removing this to rely on default sequential naming from select filter,
-                           # then using the number as original frame number.
-         '-q:v','2',pat]
-    # If -frame_pts 1 is removed, ffmpeg's %d.png for selected frames will be 0.png, 1.png, ... for the *selected* frames.
-    # This 'd' is NOT the original video frame number. This makes it harder.
-    # Let's revert to trying to make ffmpeg output original frame numbers.
-    # The `showinfo` filter can output `n` (frame number).
-    # A common way is to use `ffmpeg -i input -vf "select='expr',showinfo" -vsync 0 output-%04d.png`
-    # The `showinfo` output goes to stderr. We need filenames that directly give us original frame number or PTS.
-    #
-    # The most reliable way to get frame number for `select` is often to pass it through `setpts` and use that.
-    # Or, if `%d` from `select` output IS the original frame number.
-    # Let's assume for now that the `%d.png` when used with `select` filter output refers to original video frame numbers.
-    # This is a common behavior if no re-timing is done.
-    # If this assumption is wrong, the `timestamp = ffmpeg_frame_num / fps` will be wrong.
-    # The user's output (e.g. `_6.46.png`) suggests `timestamp` calc was correct.
     
-    # Re-adding -frame_pts 1 as it *should* mean filenames are based on timestamps.
-    # If 0.png, 1.png, 6.png are created (integer part of timestamp), then sorting by these is chronological.
-    # The timestamp for suffix should then be float(stem).
+    # Corrected f-string to avoid SyntaxWarning for invalid escape sequence
+    # The comma in gt(scene,0.18) needs to be escaped for ffmpeg's select filter.
+    # Using \\, ensures Python produces a literal string with \ before ,
+    select_filter_expression = f"select='gt(scene\\,{thresh})'"
+
     cmd_final=[FFMPEG,'-hide_banner','-loglevel','error','-i',video,
-         '-vf',f"select='gt(scene\,{thresh})'",'-vsync','vfr',
-         '-frame_pts','1', # Filenames are integer part of PTS in seconds
+         '-vf',select_filter_expression,'-vsync','vfr',
+         '-frame_pts','1', 
          '-q:v','2',pat]
     subprocess.run(cmd_final,check=True)
     
-    # Sort by the integer value of the filename stem (which should be ~timestamp in seconds)
     return sorted(
         tmpdir.glob('*.png'), 
-        key=lambda p: int(p.stem) # Assuming stem is '0', '1', '6', etc.
+        key=lambda p: int(p.stem) 
     )
 
 
@@ -339,8 +307,7 @@ def extract_frames(video_path:Path):
 
     print(f"  Extracting frames for {video_path.name} → {output_dir}")
     
-    ffmpeg_temp_outdir = output_dir / "_ffmpeg_scene_frames" # Temp dir for ffmpeg's initial output
-    # Ensure it's clean if it exists from a previous run
+    ffmpeg_temp_outdir = output_dir / "_ffmpeg_scene_frames" 
     if ffmpeg_temp_outdir.exists():
         shutil.rmtree(ffmpeg_temp_outdir)
     ffmpeg_temp_outdir.mkdir(parents=True, exist_ok=True)
@@ -348,21 +315,24 @@ def extract_frames(video_path:Path):
     initial_ffmpeg_png_paths = ffmpeg_scene_jpgs(str(video_path), ffmpeg_temp_outdir, SCENE_THRESH)
     
     cap_check = cv2.VideoCapture(str(video_path))
-    fps = cap_check.get(cv2.CAP_PROP_FPS) or 25.0
+    fps = cap_check.get(cv2.CAP_PROP_FPS) or 25.0 
     total_frames_in_video = int(cap_check.get(cv2.CAP_PROP_FRAME_COUNT))
     cap_check.release()
 
     candidate_frames_data: List[Tuple[float, Union[str, np.ndarray], str, Optional[np.ndarray]]] = []
-    # Tuple: (timestamp, frame_source_path_or_data, source_type, loaded_image_for_precheck)
 
-    # Process frames from ffmpeg scene detection
     for ffmpeg_png_path in initial_ffmpeg_png_paths:
         try:
-            # Assuming filename stem from ffmpeg with -frame_pts 1 is integer part of timestamp in seconds
-            ffmpeg_pts_int_str = ffmpeg_png_path.stem 
-            actual_timestamp = float(ffmpeg_pts_int_str) # This is the timestamp in seconds
+            original_frame_number_str = ffmpeg_png_path.stem
+            
+            if fps > 0:
+                actual_timestamp = float(original_frame_number_str) / fps
+            else:
+                print(f"    Warning: Invalid FPS ({fps}) for {video_path.name}. Treating ffmpeg stem '{original_frame_number_str}' as seconds for now.")
+                actual_timestamp = float(original_frame_number_str)
+                
         except ValueError:
-            print(f"    Warning: Could not parse timestamp from ffmpeg filename {ffmpeg_png_path.name}, skipping.")
+            print(f"    Warning: Could not parse frame number from ffmpeg filename {ffmpeg_png_path.name}, skipping.")
             continue
             
         img_original = cv2.imread(str(ffmpeg_png_path))
@@ -370,15 +340,12 @@ def extract_frames(video_path:Path):
             print(f"    Warning: Could not read ffmpeg frame {ffmpeg_png_path.name}, skipping.")
             continue
 
-        # Pre-check for non-informational content before adding to sort list
         if is_solid_color_frame(img_original) or is_monochrome_solid_frame(img_original):
             print(f"    Skipping non-informational ffmpeg frame {ffmpeg_png_path.name} (TS: {actual_timestamp:.2f}s) during collection.")
-            # No need to unlink yet, ffmpeg_temp_outdir will be cleaned later
             continue
         
         candidate_frames_data.append((actual_timestamp, str(ffmpeg_png_path), "ffmpeg_scene", img_original))
 
-    # Fallback logic if not enough frames
     current_candidate_count = len(candidate_frames_data)
     if current_candidate_count < MIN_FRAMES:
         print(f'    Too few frames ({current_candidate_count}), fallback grabbing more to reach {MIN_FRAMES}…')
@@ -387,14 +354,11 @@ def extract_frames(video_path:Path):
             print(f"    Error: Could not open video {video_path.name} for fallback.")
         else:
             frames_needed_from_fallback = MIN_FRAMES - current_candidate_count
-            
-            # Try to pick frames somewhat evenly
             step = max(1, total_frames_in_video // (frames_needed_from_fallback + 1)) if total_frames_in_video > 0 else 1
             attempted_fallback_grabs = 0
-            # Max attempts to avoid infinite loops on problematic videos
             max_attempts_for_fallback = frames_needed_from_fallback * 5 if total_frames_in_video > 0 else 0 
-            
             fallback_added_count = 0
+
             while fallback_added_count < frames_needed_from_fallback and attempted_fallback_grabs < max_attempts_for_fallback:
                 current_pos = (attempted_fallback_grabs * step)
                 if total_frames_in_video > 0:
@@ -409,24 +373,20 @@ def extract_frames(video_path:Path):
                     print(f"    Fallback: cap.read() failed at pos {current_pos}. May be end of video.")
                     break 
                 
-                actual_timestamp = current_pos / fps
+                actual_timestamp_fallback = current_pos / fps if fps > 0 else float(current_pos) 
                 
-                # Pre-check for non-informational content for fallback frames
                 if is_solid_color_frame(frame_raw) or is_monochrome_solid_frame(frame_raw):
-                    print(f"    Skipping non-informational fallback frame at TS: {actual_timestamp:.2f}s during collection.")
+                    print(f"    Skipping non-informational fallback frame at TS: {actual_timestamp_fallback:.2f}s during collection.")
                     continue
 
-                candidate_frames_data.append((actual_timestamp, frame_raw, "fallback", frame_raw))
+                candidate_frames_data.append((actual_timestamp_fallback, frame_raw, "fallback", frame_raw))
                 fallback_added_count +=1
             cap.release()
 
-    # Sort all collected candidate frames by their actual timestamp
     candidate_frames_data.sort(key=lambda x: x[0])
 
-    # Process and save sorted frames
     final_saved_count = 0
     for idx, (actual_ts, frame_source_or_data, source_type, img_for_processing) in enumerate(candidate_frames_data):
-        # If source is path, img_for_processing is already loaded. If source is data, it's also img_for_processing.
         log_source_id = f"{source_type}_origTS_{actual_ts:.2f}"
         
         if _process_and_save_frame(img_for_processing, output_dir, log_source_id, actual_ts, final_saved_count + 1):
@@ -434,7 +394,6 @@ def extract_frames(video_path:Path):
             
     print(f'    Kept {final_saved_count} frames for {base_name} (after sorting and final processing).')
 
-    # Clean up the temporary directory for ffmpeg frames
     if ffmpeg_temp_outdir.exists():
         try:
             shutil.rmtree(ffmpeg_temp_outdir)
@@ -459,13 +418,11 @@ def dhash(image: np.ndarray, hash_size: int = DHASH_SIZE) -> int:
 
 def remove_duplicates_in_folder(folder_path: Path):
     """Removes duplicate image files in a given folder based on dHash."""
-    hashes = {} # Store hash -> filepath to keep the first occurrence
+    hashes = {} 
     frames_to_remove: List[Path] = []
     
-    # Files are already named 1_ts.png, 2_ts.png etc. in chronological order.
-    # Sorting by the integer prefix ensures we process them in that order.
     frame_files = sorted(list(folder_path.glob('*.png')), 
-                         key=lambda p: int(p.stem.split('_')[0]) if '_' in p.stem else -1) # sort by prefix
+                         key=lambda p: int(p.stem.split('_')[0]) if '_' in p.stem else -1) 
     
     if not frame_files:
         print(f"    No .png frames found in {folder_path.name} to deduplicate.")
@@ -485,16 +442,14 @@ def remove_duplicates_in_folder(folder_path: Path):
             current_hash = dhash(img)
             
             if current_hash in hashes:
-                # If hash seen, this is a duplicate of `hashes[current_hash]`
                 frames_to_remove.append(frame_file)
                 removed_count += 1
                 print(f"      Marking duplicate: {frame_file.name} (same as {hashes[current_hash].name})")
             else:
-                hashes[current_hash] = frame_file # Store first occurrence
+                hashes[current_hash] = frame_file 
                 kept_count += 1
         except Exception as e:
             print(f"      Error processing {frame_file.name} for dhash: {e}. Keeping file.")
-            # To be safe, treat as unique if hashing fails unexpectedly by giving it a unique hash
             hashes[str(frame_file.name)] = frame_file 
             kept_count +=1
 
@@ -532,7 +487,7 @@ def phase1_crop():
     print(f'Phase 1 done in {time.time()-start_time:.1f}s')
 
 
-def phase2_extract_sorted_frames(): # Renamed for clarity
+def phase2_extract_sorted_frames(): 
     """Phase 2: Extract, sort, and save frames from cropped videos."""
     cropped_videos = sorted(list(CROPPED_DIR.glob('*.mp4'))) 
     if not cropped_videos:
@@ -574,7 +529,6 @@ def phase3_deduplicate_frames():
 
     for video_frame_dir in FRAMES_DIR.iterdir():
         if video_frame_dir.is_dir() and not video_frame_dir.name.startswith("_"): 
-            # print(f"  Processing directory for deduplication: {video_frame_dir.name}") # Moved inside remove_duplicates
             remove_duplicates_in_folder(video_frame_dir)
             processed_video_dirs += 1
     
@@ -596,7 +550,7 @@ if __name__=='__main__':
     overall_start_time = time.time()
     
     phase1_crop()
-    phase2_extract_sorted_frames() # Updated name
+    phase2_extract_sorted_frames() 
     phase3_deduplicate_frames()
     
     print(f'\nAll phases complete. Total time: {time.time() - overall_start_time:.1f}s')
