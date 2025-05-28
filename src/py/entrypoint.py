@@ -71,7 +71,6 @@ crop_mod = importlib.import_module("crop_n_frame")
 def log(msg: str) -> None:
     print(msg, flush=True)
 
-
 # ---------------------------------------------------------------------------
 # S3 helpers
 # ---------------------------------------------------------------------------
@@ -94,7 +93,6 @@ def upload_frames(platform: str, code: str, framedir: Path) -> None:
             key,
             ExtraArgs={"ContentType": "image/png"}
         )
-
 
 # ---------------------------------------------------------------------------
 # Aurora Postgres helpers
@@ -149,8 +147,8 @@ def process_item(item: Dict[str, Any], workdir: Path) -> None:
         crop_mod.FRAMES_DIR  = workdir / "frames"
 
         crop_mod.phase1_crop()
-        crop_mod.phase2_extract()
-
+        crop_mod.phase2_extract_sorted_frames()
+        
         cropped_file = crop_mod.CROPPED_DIR / f"{code}.mp4"
         cropped      = cropped_file.exists()
 
