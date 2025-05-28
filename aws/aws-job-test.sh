@@ -20,7 +20,7 @@ EOF
 )
 
 aws batch submit-job \
-    --job-name final-test-extraction \
+    --job-name test-job-extraction \
     --job-queue ExtractionGPU_Queue \
     --job-definition ExtractionGPU_JobDef:3 \
     --container-overrides "$CONTAINER_OVERRIDES_JSON" \
