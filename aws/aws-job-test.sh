@@ -1,27 +1,33 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Define the JOB_INPUT JSON string.
-# The double quotes INSIDE this string must be escaped because this whole string
-# will become the *value* of another JSON key.
-JOB_INPUT_JSON_PAYLOAD='[{\"platform\":\"instagram\", \"code\":\"DItvhtuNp3S\"}, {\"platform\":\"instagram\", \"code\":\"DHCGVSRSHIZ\"}, {\"platform\":\"instagram\", \"code\":\"DHeBFLmNZxg\"}, {\"platform\":\"instagram\", \"code\":\"DltuHThtEj2\"}, {\"platform\":\"instagram\", \"code\":\"DI4OwIVNDZb\"}, {\"platform\":\"instagram\", \"code\":\"DI9qE0xvyy1\"}, {\"platform\":\"instagram\", \"code\":\"DI9EtaEpVHE\"}, {\"platform\":\"instagram\", \"code\":\"DI8F7Rfz2M5\"}, {\"platform\":\"instagram\", \"code\":\"DI7V6wOvw7S\"}, {\"platform\":\"instagram\", \"code\":\"DI3bolRzbRS\"}]'
+# Ensure jq is available
+command -v jq >/dev/null || { echo "ERROR: jq is required but not installed" >&2; exit 1; }
 
-# Construct the container overrides JSON using the variable
-# The $JOB_INPUT_JSON_PAYLOAD is embedded as a string value, so its internal quotes are already escaped.
-CONTAINER_OVERRIDES_JSON=$(cat <<EOF
-{
-  "environment": [
-    {
-      "name": "JOB_INPUT",
-      "value": "$JOB_INPUT_JSON_PAYLOAD"
-    }
-  ]
-}
+PAYLOAD_FILE="sample.json"
+[[ -f "$PAYLOAD_FILE" ]] || { echo "ERROR: Payload file '$PAYLOAD_FILE' not found" >&2; exit 1; }
+
+# Read and JSON-encode the entire file (escaping quotes and newlines)
+ENCODED_PAYLOAD=$(jq -Rs . "$PAYLOAD_FILE")
+
+echo ">>> Encoded JOB_INPUT payload:"
+echo "$ENCODED_PAYLOAD"
+
+# Build the overrides JSON with a simple cat-heredoc
+OVERRIDES=$(cat <<EOF
+{"environment":[{"name":"JOB_INPUT","value":$ENCODED_PAYLOAD}]}
 EOF
 )
 
+echo ">>> Container overrides:"
+echo "$OVERRIDES"
+
+echo "Submitting Batch job..."
 aws batch submit-job \
-    --job-name test-job-extraction \
-    --job-queue ExtractionGPU_Queue \
-    --job-definition ExtractionGPU_JobDef:3 \
-    --container-overrides "$CONTAINER_OVERRIDES_JSON" \
-    --region us-east-1
+  --job-name test-job-extraction \
+  --job-queue ExtractionGPU_Queue \
+  --job-definition ExtractionGPU_JobDef \
+  --container-overrides "$OVERRIDES" \
+  --region us-east-1
+
+echo "✅ Submitted successfully"
