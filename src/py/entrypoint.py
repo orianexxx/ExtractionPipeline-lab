@@ -23,7 +23,6 @@ from psycopg2 import sql
 from psycopg2.errors import ForeignKeyViolation
 from dotenv import load_dotenv
 
-
 # ---------------------------------------------------------------------------
 # initialisation
 # ---------------------------------------------------------------------------
@@ -65,7 +64,8 @@ _pg_conn = psycopg2.connect(
 _pg_conn.autocommit = True  # we commit per statement
 
 # heavy CV pipeline – import lazily to avoid CUDA init if job fails early
-crop_mod = importlib.import_module("crop_n_frame")
+crop_n_frame = importlib.import_module("crop_n_frame")
+frames_embeddings = importlib.import_module("frames_embeddings")
 
 
 def log(msg: str) -> None:
@@ -142,18 +142,21 @@ def process_item(item: Dict[str, Any], workdir: Path) -> None:
         video_path = download_video(platform, code, workdir)
 
         # configure crop module directories
-        crop_mod.INPUT_DIR   = workdir
-        crop_mod.CROPPED_DIR = workdir / "tmp"
-        crop_mod.FRAMES_DIR  = workdir / "frames"
+        crop_n_frame.INPUT_DIR   = workdir
+        crop_n_frame.CROPPED_DIR = workdir / "tmp"
+        crop_n_frame.FRAMES_DIR  = workdir / "frames"
 
-        crop_mod.phase1_crop()
-        crop_mod.phase2_extract_sorted_frames()
+        crop_n_frame.phase1_crop()
+        crop_n_frame.phase2_extract_sorted_frames()
+        crop_n_frame.phase3_deduplicate_frames()
         
-        cropped_file = crop_mod.CROPPED_DIR / f"{code}.mp4"
+        cropped_file = crop_n_frame.CROPPED_DIR / f"{code}.mp4"
         cropped      = cropped_file.exists()
 
-        frame_dir = crop_mod.FRAMES_DIR / code
+        frame_dir = crop_n_frame.FRAMES_DIR / code
         upload_frames(platform, code, frame_dir)
+
+        frames_embeddings.embed_directory(frame_dir, platform=platform, video=code)
 
         frame_count = len(list(frame_dir.glob("*.png")))
         mark_done(code, cropped, frame_count)

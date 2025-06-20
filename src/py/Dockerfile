@@ -59,6 +59,7 @@ RUN python3 -m pip install --no-cache-dir -r requirements.txt
 # ---- Application Code ----
 WORKDIR /app
 COPY crop_n_frame.py ./
+COPY frames_embeddings.py ./
 COPY entrypoint.py   ./
 
 # Keep Python logs unbuffered
