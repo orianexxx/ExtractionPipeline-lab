@@ -48,7 +48,10 @@ def main() -> None:
     crop_mod.phase1_crop()
 
     # Phase 2: extract frames into FRAMES_DIR (default ../output) fileciteturn5file4
-    crop_mod.phase2_extract()
+    crop_mod.phase2_extract_sorted_frames()
+
+    # Phase 3: deduplicate frames
+    crop_mod.phase3_deduplicate_frames()
 
     # upload frames for each video subfolder under FRAMES_DIR
     for code_dir in crop_mod.FRAMES_DIR.iterdir():

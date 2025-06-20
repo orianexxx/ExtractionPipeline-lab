@@ -8,8 +8,8 @@ from glob import glob
 # ─── Config ──────────────────────────────────────────────────────────────────
 INPUT_DIR       = '../tmp/cropped'
 OUTPUT_DIR      = '../output'
-MIN_FRAMES      = 4             # at least this many frames per video
-THRESHOLD       = 0.12          # FFmpeg scene threshold
+MIN_FRAMES      = 3             # at least this many frames per video
+THRESHOLD       = 0.2           # FFmpeg scene threshold
 FFMPEG_PATH     = 'ffmpeg'      # or full path to ffmpeg binary
 IMAGE_CROP_TOL  = 10            # pixel‐difference threshold for cropping margins
 # ───────────────────────────────────────────────────────────────────────────────

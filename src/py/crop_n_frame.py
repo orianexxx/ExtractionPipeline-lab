@@ -31,14 +31,14 @@ MAX_WORKERS     = 4        # parallel GPU workers for Phase 1
 TOLERANCE       = 5        # For detect_image_crop (original script)
 EDGE_THRESH     = 10       # For detect_gradient
 MIN_CROP_RATIO  = 0.10
-DOWNSCALE       = 0.5
+DOWNSCALE       = 0.5      # Used to reduce the size for cropping detection
 FFMPEG_PROBES   = 3
 PROBE_CLIP_SECS = 2
 SAFE_MARGIN_PX  = 4
 
 # scene‑frame extract
-MIN_FRAMES      = 4
-SCENE_THRESH    = 0.18
+MIN_FRAMES      = 3
+SCENE_THRESH    = 0.22
 
 # Non-informational frame detection
 SOLID_COLOR_STD_THRESHOLD = 5.0  # Std dev below this per channel suggests solid color
