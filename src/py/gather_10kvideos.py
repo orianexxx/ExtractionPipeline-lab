@@ -25,16 +25,16 @@ from dotenv import load_dotenv
 # --------------------------------------------------------------------------- #
 # env / CLI                                                                   #
 # --------------------------------------------------------------------------- #
-load_dotenv(".env")                           # grabs DB_HOST, DB_USER, …
+load_dotenv("../../.env")                           # grabs DB_HOST, DB_USER, …
 
 parser = argparse.ArgumentParser(
     description="Dump a JOB_INPUT JSON list from insta_contents."
 )
-parser.add_argument("--limit",     type=int, default=10_000,
+parser.add_argument("--limit",     type=int, default=1_000,
                     help="How many most-recent rows to export")
 parser.add_argument("--order-col", default="created_at",
                     help="Timestamp column used for recency sorting")
-parser.add_argument("--outfile",   default="-",
+parser.add_argument("--outfile",   default="job_input.json",
                     help="Path to write JSON (- for stdout)")
 args = parser.parse_args()
 
@@ -72,8 +72,7 @@ with conn, conn.cursor() as cur:
     cur.execute(
         f"""
         SELECT code
-        FROM   insta_contents
-        WHERE  platform = 'instagram'
+        FROM   insta_content
         ORDER  BY {order_col} DESC
         LIMIT  %s
         """,
@@ -86,7 +85,7 @@ job_input = [{"platform": "instagram", "code": r["code"]} for r in rows]
 # --------------------------------------------------------------------------- #
 # output                                                                      #
 # --------------------------------------------------------------------------- #
-out_json = json.dumps(job_input, separators=(",", ":"))
+out_json = json.dumps(job_input, separators=(",", ":"), indent=2)
 if args.outfile == "-" or args.outfile == "":
     print(out_json)
 else:
