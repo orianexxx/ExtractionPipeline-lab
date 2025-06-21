@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """
-init_qdrant_collection.py
-─────────────────────────
 Create (if absent) the 'video_frames' collection on your remote Qdrant cluster.
 """
 

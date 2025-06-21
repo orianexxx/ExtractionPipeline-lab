@@ -5,6 +5,7 @@ A high-performance video processing pipeline that performs smart GPU-accelerated
 ## Features
 
 - **Phase 1 - Smart GPU Border Crop**
+
   - GPU-accelerated video processing using NVIDIA CUDA
   - Intelligent border detection using multiple methods:
     - FFmpeg cropdetect
@@ -22,21 +23,25 @@ A high-performance video processing pipeline that performs smart GPU-accelerated
 ## Requirements
 
 ### System Requirements
+
 - NVIDIA GPU with CUDA support
 - FFmpeg with CUDA support
-- Python 3.6 or higher
+- Python 3.6 or higher (3.10 or 3.11 is recommended)
 
 ### Python Dependencies
+
 - numpy >= 1.21.0
 - opencv-python >= 4.5.0
 
 ### FFmpeg Requirements
+
 - FFmpeg with CUDA support
 - FFprobe
 
 ## Installation
 
 1. Ensure you have FFmpeg with CUDA support installed:
+
    ```bash
    # Ubuntu/Debian
    sudo apt update
@@ -70,6 +75,7 @@ A high-performance video processing pipeline that performs smart GPU-accelerated
    ```
 
 The script will:
+
 1. Process all videos in the input directory
 2. Create cropped versions in the temporary directory
 3. Extract meaningful frames to the output directory
@@ -79,6 +85,7 @@ The script will:
 The script includes several configurable parameters in `main.py`:
 
 ### Phase 1 (Cropping)
+
 - `SAMPLE_FPS`: Frame sampling rate for analysis (default: 0.1)
 - `MAX_WORKERS`: Number of parallel GPU workers (default: 3)
 - `TOLERANCE`: Border detection tolerance (default: 5)
@@ -87,15 +94,18 @@ The script includes several configurable parameters in `main.py`:
 - `DOWNSCALE`: Downscaling factor for analysis (default: 0.5)
 
 ### Phase 2 (Frame Extraction)
+
 - `MIN_FRAMES`: Minimum frames to extract (default: 4)
 - `SCENE_THRESH`: Scene change threshold (default: 0.12)
 
 ### Housekeeping
+
 - `REMOVE_TMP`: Whether to delete temporary cropped videos (default: False)
 
 ## Output
 
 The extracted frames are saved in the `output` directory, organized in subdirectories named after the source videos. Each frame is named with its sequence number and timestamp:
+
 ```
 output/
 └── video_name/
@@ -114,10 +124,12 @@ output/
 ## Troubleshooting
 
 1. **CUDA/GPU Issues**
+
    - Ensure NVIDIA drivers are up to date
    - Verify CUDA support in FFmpeg: `ffmpeg -hide_banner -filters | grep cuda`
 
 2. **Performance Issues**
+
    - Adjust `MAX_WORKERS` based on your GPU memory
    - Modify `SAMPLE_FPS` for faster/slower processing
 
