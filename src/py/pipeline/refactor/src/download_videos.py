@@ -21,6 +21,7 @@ from typing import Dict, Iterable, List, Optional
 import boto3
 from botocore import UNSIGNED
 from botocore.client import Config
+from botocore.exceptions import ClientError
 
 from config.env_config          import settings
 from config.logging_config  import configure_logging
@@ -30,18 +31,19 @@ log = configure_logging()
 __all__ = ["download_video", "batch_download"]
 
 # ─────────────────────── S3 client helper ──────────────────────────
-def _s3_client():
-    """Return a boto3 S3 client; unsigned when no creds present."""
-    if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
-        return boto3.client("s3", region_name=settings.aws_region)
-    return boto3.client(
-        "s3",
-        region_name=settings.aws_region,
-        config=Config(signature_version=UNSIGNED),
-    )
+_S3: boto3.client | None = None     # start empty
 
-_S3 = _s3_client()   # singleton
-
+def _get_s3():
+    global _S3
+    if _S3 is None:                 # build exactly once, but *after* .env loaded
+        if os.getenv("AWS_ACCESS_KEY_ID"):
+            _S3 = boto3.client("s3", region_name=settings.aws_region)
+        else:
+            _S3 = boto3.client(
+                "s3", region_name=settings.aws_region,
+                config=Config(signature_version=UNSIGNED),
+            )
+    return _S3  # singleton
 
 # ─────────────────────── public helpers ────────────────────────────
 @profile
@@ -50,37 +52,31 @@ def download_video(platform: str,
                    workdir: Path,
                    *,
                    overwrite: bool = False) -> Optional[Path]:
-    """
-    Download one video and return its local path, or None if unavailable.
 
-    * When `platform == "local"` we simply look for `workdir/<code>.mp4` and
-      never touch S3 – handy for laptop testing.
-    * Otherwise we hit S3 (`settings.s3_videos_bucket`).
-    """
     workdir.mkdir(parents=True, exist_ok=True)
     dst = workdir / f"{code}.mp4"
 
     # local short-circuit
     if platform == "local":
-        if dst.exists():
-            log.debug(f"[download] using local file {dst.name}")
-            return dst
-        log.warning(f"[download] local file {dst.name} missing")
-        return None
+        return dst if dst.exists() else None
 
-    # S3 fetch
     if dst.exists() and not overwrite:
-        log.debug(f"[download] skip existing {dst.name}")
         return dst
 
     key = f"{platform}/{code}/video.mp4"
     log.info(f"[download] ↓ s3://{settings.s3_videos_bucket}/{key}")
+
     try:
-        _S3.download_file(settings.s3_videos_bucket, key, str(dst))
+        _get_s3().download_file(settings.s3_videos_bucket, key, str(dst))
         return dst
-    except _S3.exceptions.NoSuchKey:                       # type: ignore[attr-defined]
-        log.warning(f"[download] {key} not found in {settings.s3_videos_bucket}")
-        return None
+
+    except ClientError as e:
+        err_code = e.response.get("Error", {}).get("Code", "")
+        if err_code in ("404", "NoSuchKey", "403", "Forbidden"):
+            log.warning(f"[download] access denied or not found: {key} ({err_code})")
+            return None
+        raise
+
     except Exception as ex:
         log.exception(f"[download] failed: {ex}")
         return None

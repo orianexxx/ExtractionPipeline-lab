@@ -3,6 +3,6 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
-export JOB_INPUT="$(< job_input.json)"
+export JOB_INPUT="$(< test/job_input.json)"
 
 python entrypoint.py

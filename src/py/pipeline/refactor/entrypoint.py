@@ -27,11 +27,11 @@ from psycopg2.errors import ForeignKeyViolation
 # ── internal packages ───────────────────────────────────────────
 from config.env_config      import settings
 from config.logging_config  import configure_logging
-from src.download_video     import download_video
+from src.download_videos    import download_video
 from src.pipeline           import VideoPipeline
 
 # ── initialisation ─────────────────────────────────────────────────
-load_dotenv(".env", override=False)
+load_dotenv(".env", override=True)
 log = configure_logging()
 
 # ---------- ENV / secrets ----------

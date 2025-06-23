@@ -20,9 +20,6 @@ class Settings:
     logs_dir:   Path = _env_path("VP_LOGS_DIR",   output_root / "logs")
     reports_dir:Path = _env_path("VP_REPORTS_DIR",output_root / "reports")
 
-    # optional local raw-video folder (not used by AWS Batch)
-    input_dir: Path = _env_path("VP_INPUT_DIR", output_root / "incoming_videos")
-
     # ───────────── AWS / S3 ─────────────────────────────────────────
     aws_region:       str = os.getenv("AWS_REGION", "us-east-1")
     s3_videos_bucket: str = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
@@ -78,7 +75,6 @@ class Settings:
                 self.frames_dir,
                 self.logs_dir,
                 self.reports_dir,
-                self.input_dir,
             ),
         )
         for d in self._dirs:

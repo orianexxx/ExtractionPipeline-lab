@@ -1,6 +1,8 @@
 # outputs
 output/
+.output/
 tmp/
+.tmp/
 
 # CUDA installer
 cuda_12.4.1_550.54.15_linux.run

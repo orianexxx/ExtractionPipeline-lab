@@ -36,9 +36,9 @@ torchvision==0.18.0+cu121
 ############  Jina-CLIP v2 model & friends ############
 # sentence-transformers pulls in transformers + safetensors automatically,
 # but we pin them explicitly to stay reproducible.
-sentence-transformers>=3.2,<3.3
+sentence-transformers>=3.3,<3.4
 transformers==4.50.0
-einops>=0.8,<0.9
-timm>=0.9,<0.10
-pillow>=10.2,<11.0
-safetensors>=0.4,<0.5
+einops>=0.8
+timm>=0.9
+pillow>=10.2
+safetensors>=0.4

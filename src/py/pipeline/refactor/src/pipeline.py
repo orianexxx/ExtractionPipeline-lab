@@ -30,13 +30,13 @@ class VideoPipeline:
         work_clip = video
         if settings.crop_enabled:
             work_clip = settings.tmp_dir / video.name
-            crop.crop_video(video, work_clip)
+            border_cropping.crop_video(video, work_clip)
         else:
             log.info(f"[vid] crop disabled via VP_ENABLE_CROP=0")
 
         # ---------- Phase 2: scene extraction ----------
         frame_dir = settings.frames_dir / video.stem
-        frames = scene_extract.extract_frames(work_clip, frame_dir)
+        frames = scene_framing.extract_frames(work_clip, frame_dir)
 
         if not frames:
             log.warning(f"[vid] {video.name}: 0 candidate frames – skipping")
@@ -44,7 +44,7 @@ class VideoPipeline:
 
         # ---------- Phase 3: deduplicate (optional) ----------
         if settings.dedup_enabled:
-            frames = deduplicate.remove_duplicates(frames)
+            frames = deduplicate_frames.remove_duplicates(frames)
         else:
             log.info(f"[vid] dedup disabled via VP_ENABLE_DEDUP=0")
 
@@ -53,10 +53,10 @@ class VideoPipeline:
             return
 
         # ---------- Phase 4: CLIP embeddings ----------
-        vectors = embeddings.encode_batch(frames)
+        vectors = infer_embeds.encode_batch(frames)
 
         # ---------- Phase 5: Qdrant upsert ----------
-        storage.upsert_embeddings(self._make_points(video, frames, vectors))
+        store_embeds.upsert_embeddings(self._make_points(video, frames, vectors))
 
         duration = time.perf_counter() - t0
         log.info(f"[vid] ✅ {video.name} done in {duration:.1f}s  "
