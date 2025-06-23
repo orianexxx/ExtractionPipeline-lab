@@ -42,7 +42,11 @@ def _load_model() -> SentenceTransformer:
         name   = getattr(settings, "clip_model", "jinaai/jina-clip-v2")
         device = "cuda" if torch.cuda.is_available() else "cpu"
         t0     = time.perf_counter()
-        _MODEL = SentenceTransformer(name, device=device)
+        _MODEL = SentenceTransformer(
+          name,
+          device=device,
+          trust_remote_code=True,
+        )
         log.info(f"[clip] loaded {name} on {device} in {time.perf_counter()-t0:.1f}s")
     return _MODEL
 

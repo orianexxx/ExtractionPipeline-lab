@@ -1,180 +1,176 @@
 #!/usr/bin/env python3
 """
-AWS Batch job wrapper
-Expects one env var, JOB_INPUT:
-  '[{"platform":"instagram", "code":"abddb8"}, …]'
-"""
+Video-pipeline job driver
+─────────────────────────
+Reads JOB_INPUT (JSON list of {"platform","code"})
+┌── Phase 0 ── download video from S3  (or use existing local .mp4)
+├── Phase 1-4 ─ process video through     video_pipeline.*
+└── Phase 5 ──  upload frames to S3  +  mark row in Aurora PG
 
+Everything heavy lives in *video_pipeline/*.  This script is just glue.
+"""
 from __future__ import annotations
 
-import json
-import os
-import sys
-import tempfile
-import traceback
-import importlib
+import json, os, sys, tempfile, traceback
 from pathlib import Path
-from typing import Dict, Any
+from typing  import Any, Dict, List, Optional
+
+# ── third-party deps ────────────────────────────────────────────────
+from dotenv import load_dotenv
 import boto3
-from botocore import UNSIGNED
 from botocore.client import Config
+from botocore import UNSIGNED
 import psycopg2
 from psycopg2 import sql
 from psycopg2.errors import ForeignKeyViolation
-from dotenv import load_dotenv
 
-# ---------------------------------------------------------------------------
-# initialisation
-# ---------------------------------------------------------------------------
-load_dotenv(".env")
+# ── internal packages ───────────────────────────────────────────
+from config.env_config      import settings
+from config.logging_config  import configure_logging
+from src.download_videos    import download_video
+from src.pipeline           import VideoPipeline
 
-# AWS / S3 config
+# ── initialisation ─────────────────────────────────────────────────
+load_dotenv(".env", override=True)
+log = configure_logging()
+
+# ---------- ENV / secrets ----------
 AWS_REGION        = os.getenv("AWS_REGION", "us-east-1")
 S3_VIDEOS_BUCKET  = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
 S3_FRAMES_BUCKET  = os.getenv("S3_FRAMES_BUCKET", "oriane-frames")
 
-# DB config (Aurora Postgres)
 DB_HOST     = os.getenv("DB_HOST", "")
-DB_PORT     = os.getenv("DB_PORT", "5432")
+DB_PORT     = int(os.getenv("DB_PORT", "5432"))
 DB_NAME     = os.getenv("DB_NAME", "")
 DB_USER     = os.getenv("DB_USER", "")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
-if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
-    raise RuntimeError("DB_HOST, DB_NAME, DB_USER and DB_PASSWORD must be set")
+LOCAL_MODE  = bool(int(os.getenv("LOCAL_MODE", "0")))  # 1 → skip Aurora writes
+SKIP_UPLOAD = bool(int(os.getenv("SKIP_UPLOAD", "0"))) # 1 → skip S3 frame upload
 
-# choose signed or unsigned S3 access depending on whether credentials exist
+# ---------- AWS clients ----------
 if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
     s3 = boto3.client("s3", region_name=AWS_REGION)
-else:
-    s3 = boto3.client(
-        "s3",
-        region_name=AWS_REGION,
-        config=Config(signature_version=UNSIGNED)
+else:  # anonymous
+    s3 = boto3.client("s3",
+                      region_name=AWS_REGION,
+                      config=Config(signature_version=UNSIGNED))
+
+# ---------- Aurora PG ----------
+_pg = None
+if not LOCAL_MODE:
+    if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
+        sys.exit("DB_* env-vars must be set (or LOCAL_MODE=1)")
+
+    _pg = psycopg2.connect(host=DB_HOST, port=DB_PORT,
+                           dbname=DB_NAME, user=DB_USER, password=DB_PASSWORD)
+    _pg.autocommit = True
+
+
+# ───────────── Postgres helpers (no-ops when LOCAL_MODE) ────────────
+def _exec(query: str, params: List[Any]) -> None:
+    if LOCAL_MODE:
+        return
+    with _pg.cursor() as cur:
+        cur.execute(query, params)
+
+
+def mark_done(code: str, cropped: bool, frame_count: int) -> None:
+    _exec(
+        """
+        UPDATE insta_content
+           SET is_extracted = TRUE,
+               is_cropped   = %s,
+               frames       = %s
+         WHERE code = %s
+        """,
+        [cropped, frame_count, code],
     )
-
-# open a single shared DB connection
-_pg_conn = psycopg2.connect(
-    host=DB_HOST,
-    port=DB_PORT,
-    dbname=DB_NAME,
-    user=DB_USER,
-    password=DB_PASSWORD
-)
-_pg_conn.autocommit = True  # we commit per statement
-
-# heavy CV pipeline – import lazily to avoid CUDA init if job fails early
-crop_n_frame = importlib.import_module("crop_n_frame")
-frames_embeddings = importlib.import_module("frames_embeddings")
-
-
-def log(msg: str) -> None:
-    print(msg, flush=True)
-
-# ---------------------------------------------------------------------------
-# S3 helpers
-# ---------------------------------------------------------------------------
-
-def download_video(platform: str, code: str, workdir: Path) -> Path:
-    key = f"{platform}/{code}/video.mp4"
-    dst = workdir / f"{code}.mp4"
-    log(f"  ↓ {S3_VIDEOS_BUCKET}/{key}")
-    try:
-        s3.download_file(S3_VIDEOS_BUCKET, key, dst)
-    except s3.exceptions.NoSuchKey:
-        print(f"[warn] {S3_VIDEOS_BUCKET}/{key} does not exist – skipping")
-        return None
-    return dst
-
-def upload_frames(platform: str, code: str, framedir: Path) -> None:
-    for p in framedir.glob("*.png"):
-        key = f"{platform}/{code}/{p.name}"
-        log(f"  ↑ {S3_FRAMES_BUCKET}/{key}")
-        s3.upload_file(
-            str(p),
-            S3_FRAMES_BUCKET,
-            key,
-            ExtraArgs={"ContentType": "image/png"}
-        )
-
-# ---------------------------------------------------------------------------
-# Aurora Postgres helpers
-# ---------------------------------------------------------------------------
-
-def mark_done(code: str, cropped: bool, number_of_frames: int) -> None:
-    """Update insta_content row for this code."""
-    with _pg_conn.cursor() as cur:
-        cur.execute(
-            sql.SQL("""
-                UPDATE insta_content
-                SET is_extracted = TRUE,
-                    is_cropped   = %s,
-                    frames       = %s
-                WHERE code = %s
-            """),
-            [cropped, number_of_frames, code]
-        )
 
 
 def record_err(code: str, err: Exception) -> None:
-    """
-    Insert into extraction_errors; skip if FK constraint blocks us.
-    """
     try:
-        with _pg_conn.cursor() as cur:
-            cur.execute(
-                sql.SQL("""
-                  INSERT INTO extraction_errors(code, error)
-                  VALUES (%s, %s)
-                """),
-                [code, str(err)]
-            )
+        _exec(
+            "INSERT INTO extraction_errors(code, error) VALUES (%s, %s)",
+            [code, str(err)],
+        )
     except ForeignKeyViolation:
-        # insta_content row may not exist yet—ignore
-        log(f"[warn] could not record error for {code}: foreign key violation")
+        log.warning(f"[db] FK violation while recording error for {code}")
 
 
-# ---------------------------------------------------------------------------
-# main pipeline
-# ---------------------------------------------------------------------------
+# ───────────── S3 upload helper (no-op when SKIP_UPLOAD) ────────────
+def upload_frames(platform: str, code: str) -> int:
+    if SKIP_UPLOAD:
+        return 0
 
+    frame_dir = settings.output_dir / code
+    if not frame_dir.exists():
+        return 0
+
+    uploaded = 0
+    for p in frame_dir.glob("*.png"):
+        key = f"{platform}/{code}/{p.name}"
+        s3.upload_file(str(p), S3_FRAMES_BUCKET, key,
+                       ExtraArgs={"ContentType": "image/png"})
+        uploaded += 1
+
+    log.info(f"[upload] {uploaded} frames → s3://{S3_FRAMES_BUCKET}/{platform}/{code}/")
+    return uploaded
+
+
+# ───────────── single item orchestrator ────────────────────────────
 def process_item(item: Dict[str, Any], workdir: Path) -> None:
-    platform: str = item["platform"]
-    code: str      = item["code"]
+    platform = item["platform"]
+    code     = item["code"]
+
     try:
-        video_path = download_video(platform, code, workdir)
+        # ----- 0) fetch or locate source video -----------------------
+        local_mp4 = workdir / f"{code}.mp4"
+        if not local_mp4.exists():
+            # download (handles anonymous or signed clients automatically)
+            found = download_video(platform, code, workdir, overwrite=False)
+            if found is None:
+                raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+            local_mp4 = found
 
-        # configure crop module directories
-        crop_n_frame.INPUT_DIR   = workdir
-        crop_n_frame.CROPPED_DIR = workdir / "tmp"
-        crop_n_frame.FRAMES_DIR  = workdir / "frames"
+        # ----- 1-4) computer-vision pipeline -------------------------
+        VideoPipeline().run(local_mp4)
 
-        crop_n_frame.phase1_crop()
-        crop_n_frame.phase2_extract_sorted_frames()
-        crop_n_frame.phase3_deduplicate_frames()
-        
-        cropped_file = crop_n_frame.CROPPED_DIR / f"{code}.mp4"
-        cropped      = cropped_file.exists()
+        # ----- 5) upload frames & DB status -------------------------
+        frames   = upload_frames(platform, code)
+        cropped  = (settings.tmp_dir / local_mp4.name).exists()
+        mark_done(code, cropped, frames)
 
-        frame_dir = crop_n_frame.FRAMES_DIR / code
-        upload_frames(platform, code, frame_dir)
+        log.info(f"[ok] {code}: frames={frames}")
 
-        frames_embeddings.embed_directory(frame_dir, platform=platform, video=code)
-
-        frame_count = len(list(frame_dir.glob("*.png")))
-        mark_done(code, cropped, frame_count)
-
-    except Exception as e:  # noqa: BLE001  (broad but we then log)
+    except Exception as exc:
+        log.error(f"[fail] {code}: {exc}")
         traceback.print_exc()
-        record_err(code, e)
+        record_err(code, exc)
 
 
+# ───────────── entrypoint ───────────────────────────────────────────
 def main() -> None:
-    items = json.loads(os.environ["JOB_INPUT"])
+    raw = os.getenv("JOB_INPUT")
+    if not raw:
+        sys.exit("JOB_INPUT env var missing (should be JSON list of {platform,code})")
+
+    try:
+        items: List[Dict[str, Any]] = json.loads(raw)
+    except json.JSONDecodeError as e:
+        sys.exit(f"JOB_INPUT is not valid JSON: {e}")
+
+    log.info(f"[batch] {len(items)} item(s) received  |  "
+             f"LOCAL_MODE={LOCAL_MODE}  SKIP_UPLOAD={SKIP_UPLOAD}")
+
+    # use a temp dir for videos; frames/tmp dirs are already configured in settings
     with tempfile.TemporaryDirectory() as td:
         workdir = Path(td)
-        for item in items:
-            process_item(item, workdir)
+        for itm in items:
+            if not {"platform", "code"} <= itm.keys():
+                log.warning(f"[skip] bad item structure: {itm}")
+                continue
+            process_item(itm, workdir)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ def _env_path(var: str, default: Path) -> Path:
 @dataclass(slots=True, frozen=True)
 class Settings:
     # ───────────── base root (all artefacts live here) ─────────────
-    output_root: Path = _env_path("VP_OUTPUT_DIR", Path("output"))
+    output_root: Path = _env_path("VP_OUTPUT_DIR", Path(".output"))
 
     # ───────────── derived sub-folders (can be overridden) ─────────
     tmp_dir:    Path = _env_path("VP_TMP_DIR",    output_root / "tmp" / "videos")
