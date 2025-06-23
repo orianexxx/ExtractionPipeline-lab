@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-import hashlib, re, time
+import uuid, hashlib, re, time
 from pathlib import Path
 from typing import List
 
-from config.env_config          import settings
-from config.logging_config  import configure_logging
-from config.profiler        import profile
+from config.env_config       import settings
+from config.logging_config   import configure_logging
+from config.profiler         import profile
 import src.border_cropping       as border_cropping
 import src.scene_framing         as scene_framing
 import src.deduplicate_frames    as deduplicate_frames
+import src.upload_frames         as upload_frames
 import src.infer_embeds          as infer_embeds
 import src.store_embeds          as store_embeds
 
@@ -52,6 +53,14 @@ class VideoPipeline:
             log.warning(f"[vid] {video.name}: 0 frames after dedup – skipping")
             return
 
+        # ─── kick-off asynchronous S3 upload ───
+        upload_frames.upload_frames_async(
+            frames,
+            platform="instagram",     # or pass variable if you ingest other platforms
+            code=video.stem,          # video.stem == the IG shortcode
+            max_workers=settings.max_workers  # reuse same thread count
+        )
+
         # ---------- Phase 4: CLIP embeddings ----------
         vectors = infer_embeds.encode_batch(frames)
 
@@ -76,9 +85,10 @@ class VideoPipeline:
             idx = int(m["idx"])
             sec = float(m["sec"])
             sha = hashlib.sha1(f"{video.stem}:{idx}".encode()).hexdigest()
+            point_id = str(uuid.UUID(sha[:32]))        # RFC-4122, deterministic
             items.append(
                 {
-                    "id": sha,
+                    "id": point_id,
                     "vector": vec,
                     "payload": {
                         "video": video.name,

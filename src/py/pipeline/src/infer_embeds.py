@@ -55,49 +55,82 @@ def _load_model() -> SentenceTransformer:
 # public helpers                                                              #
 # --------------------------------------------------------------------------- #
 @profile
-def encode_batch(images: Sequence[Union[str, Path, Image.Image]],
-                 *,
-                 batch_size: int | None = None,
-                 normalize: bool = True) -> List[List[float]]:
+def encode_batch(
+    images: Sequence[Union[str, Path, Image.Image]],
+    *,
+    batch_size: int | None = None,
+    normalize: bool = True,
+) -> List[List[float]]:
     """
-    Encode a batch of RGB images into 512-d vectors.
+    Encode images to 512-d CLIP vectors with automatic OOM back-off.
 
-    Parameters
-    ----------
-    images : Sequence[Path | str | PIL.Image]
-        Either file paths or already-opened PIL.Image objects.
-    batch_size : int, default `settings.batch_size`
-        Micro-batch size for GPU/CPU inference.
-    normalize : bool, default True
-        L2-normalise embeddings (needed for cosine distance).
-
-    Returns
-    -------
-    list[list[float]]
-        One list of floats per image, ready for Qdrant JSON upload.
+    Strategy
+    --------
+    1. Try the requested `batch_size` on GPU.
+    2. On CUDA OOM → halve the batch until 1.
+    3. If still OOM at 1 → move model to CPU, warn about ETA.
+    4. Any other RuntimeError propagates upward.
     """
-    batch_size = batch_size or settings.batch_size
-    model      = _load_model()
+    # ---------- prepare inputs ------------------------------------
+    pil_imgs: list[Image.Image] = [
+        (img.convert("RGB") if isinstance(img, Image.Image)
+         else Image.open(Path(img)).convert("RGB"))
+        for img in images
+    ]
 
-    # -- ensure everything is a PIL.Image in RGB ---------------------------
-    pil_imgs: List[Image.Image] = []
-    for item in images:
-        if isinstance(item, Image.Image):
-            pil_imgs.append(item.convert("RGB"))
-        else:
-            pil_imgs.append(Image.open(Path(item)).convert("RGB"))
+    model       = _load_model()
+    device_type = model.device.type
+    bs_requested = batch_size or settings.batch_size
+    bs_current   = max(1, bs_requested)
+    tried_cpu    = False
+    warned_cpu   = False
 
-    with torch.inference_mode(), torch.cuda.amp.autocast():
-        vecs = model.encode(
-            pil_imgs,
-            batch_size=batch_size,
-            convert_to_numpy=True,
-            normalize_embeddings=normalize,
-        )
+    while True:
+        try:
+            autocast_ctx = (
+                torch.cuda.amp.autocast() if model.device.type == "cuda"
+                else contextlib.nullcontext()
+            )
+            with torch.inference_mode(), autocast_ctx:
+                vecs = model.encode(
+                    pil_imgs,
+                    batch_size=bs_current,
+                    convert_to_numpy=True,
+                    normalize_embeddings=normalize,
+                    show_progress_bar=False,
+                )
+            torch.cuda.empty_cache()
+            return [v.tolist() for v in vecs]       # ← SUCCESS
 
-    torch.cuda.empty_cache()        # free some GPU VRAM
+        # ---------- CUDA OOM: back-off -----------------------------
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if bs_current > 1:
+                bs_current //= 2
+                log.warning(
+                    f"[embed] CUDA OOM – retrying with batch_size={bs_current}"
+                )
+                continue
+            if not tried_cpu:
+                log.warning("[embed] switching to CPU after repeated OOM")
+                model.to("cpu")
+                tried_cpu = True
+                device_type = "cpu"
+                continue
+            raise                                            # already on CPU
 
-    return [v.tolist() for v in vecs]
+        # ---------- CPU OOM (rare) -------------------------------
+        except RuntimeError as e:
+            if "out of memory" in str(e).lower() and device_type == "cpu":
+                if not warned_cpu:
+                    warned_cpu = True
+                    eta = len(pil_imgs) * 6        # rough: 6 s / img on laptop
+                    log.warning(
+                        f"[embed] CPU out of mem but continuing; "
+                        f"expect ~{eta}s for {len(pil_imgs)} frame(s)"
+                    )
+                raise
+            raise                                   # propagate other errors
 
 
 @profile

@@ -7,8 +7,8 @@
 rich>=13.7,<14
 click>=8.1,<9
 python-dotenv>=1.0,<2.0
-psutil>=5.9.8,<6.0         # 5.9.8 is the first wheel with cp312 support
 pynvml==11.5.0
+psutil>=5.9.8,<6.0         # 5.9.8 is the first wheel with cp312 support
 
 ############  AWS / S3  ############
 boto3>=1.38,<2.0
@@ -31,7 +31,7 @@ numpy>=1.26,<2.0            # OpenCV 4.x & Torch compiled against NumPy 1.x
 ############  PyTorch + CUDA 12.1 ############
 torch==2.3.0+cu121
 torchvision==0.18.0+cu121
-# torchaudio optional – add if you actually need audio features
+# torchaudio # for future audio features
 
 ############  Jina-CLIP v2 model & friends ############
 # sentence-transformers pulls in transformers + safetensors automatically,
@@ -42,3 +42,8 @@ einops>=0.8
 timm>=0.9
 pillow>=10.2
 safetensors>=0.4
+
+############  OPTIONAL GPU speed-ups ############
+# Installed later via extras_gpu.sh so they never break the core env.
+# flash-attention
+# xformers
