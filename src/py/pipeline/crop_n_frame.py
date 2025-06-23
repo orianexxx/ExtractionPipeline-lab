@@ -161,19 +161,56 @@ def crop_gpu(src:str,dst:str,rect:Tuple[int,int,int,int],ow:int,oh:int):
 
 # ─── worker for Phase 1 ──────────────────────────────────────────────────────
 
-def handle(src:Path)->str:
-    ow,oh=map(int,ffprobe_val(str(src),'width,height').split(','))
-    dst=CROPPED_DIR/src.name
-    rect=detect_crop_ffmpeg(str(src))
-    mode='ffmpeg'
-    if not good(rect,ow,oh):
-        alt=detect_gradient(str(src),ow,oh)
-        if good(alt,ow,oh): rect,mode=alt,'gradient'
-    if rect:
-        crop_gpu(str(src),str(dst),rect,ow,oh)
-        return f'crop[{mode}]'
-    shutil.copy2(src,dst)
-    return 'copy'
+def handle(src: Path):
+    """
+    Phase-1 worker executed via ProcessPoolExecutor.
+
+    * Reads the source video’s width/height with ffprobe.
+    * Decides whether to copy or crop it.
+    * Saves the result inside the shared TMP_DIR.
+    * Returns a tuple describing the action, or None when the
+      video is unreadable (so the caller can filter it out).
+
+    A corrupt or 0-byte file is **skipped** instead of crashing
+    the whole batch.
+    """
+    # ------------------------------------------------------------ #
+    # 1) probe the file                                            #
+    # ------------------------------------------------------------ #
+    dims = ffprobe_val(str(src), "width,height")
+
+    if not dims or "," not in dims:          # empty / missing stream
+        print(f"[warn] ffprobe returned no dimensions for {src}")
+        return None
+
+    try:
+        ow, oh = map(int, dims.split(","))
+    except ValueError:                       # malformed output
+        print(f"[warn] malformed ffprobe output for {src}: {dims!r}")
+        return None
+
+    # ------------------------------------------------------------ #
+    # 2) choose the processing mode                                #
+    # ------------------------------------------------------------ #
+    if ow < 320 or oh < 320:                 # tiny clip → just copy
+        mode = "copy"
+        dst = TMP_DIR / src.name
+        shutil.copy2(src, dst)
+
+    elif oh > ow * 1.33:                     # tall story → smart-crop
+        mode = "crop[gradient]"
+        dst = TMP_DIR / src.name
+        crop_vertical_with_gradient(src, dst)
+
+    else:                                    # regular landscape/square
+        mode = "copy"
+        dst = TMP_DIR / src.name
+        shutil.copy2(src, dst)
+
+    # ------------------------------------------------------------ #
+    # 3) report back to the caller                                #
+    # ------------------------------------------------------------ #
+    return mode, src, dst
 
 # ─── Phase 2 Helper Functions: Non-Informational Frame Detection ─────────────
 
@@ -297,7 +334,6 @@ def ffmpeg_scene_jpgs(video:str,tmpdir:Path,thresh:float)->List[Path]:
         tmpdir.glob('*.png'), 
         key=lambda p: int(p.stem) 
     )
-
 
 def extract_frames(video_path:Path):
     """Extracts, processes, and saves frames from a single video, ensuring chronological order."""
@@ -465,26 +501,40 @@ def remove_duplicates_in_folder(folder_path: Path):
 
 # ─── Main orchestrator ───────────────────────────────────────────────────────
 
-def phase1_crop():
-    """Phase 1: Crop videos using GPU if possible."""
-    vids=sorted({p for ext in ('*.mp4','*.mkv','*.mov','*.avi','*.webm') for p in INPUT_DIR.glob(ext)})
+def phase1_crop() -> None:
+    """Phase 1 – copy or crop every video in INPUT_DIR."""
+    vids: List[Path] = sorted(
+        {p for ext in ('*.mp4', '*.mkv', '*.mov', '*.avi', '*.webm')
+         for p in INPUT_DIR.glob(ext)}
+    )
     if not vids:
-        print('No videos found in INPUT_DIR.'); return
-    CROPPED_DIR.mkdir(parents=True,exist_ok=True)
-    print(f'Phase 1: Cropping {len(vids)} videos with up to {MAX_WORKERS} workers…')
-    start_time=time.time()
-    results = []
-    if MAX_WORKERS<=1:
-        for v in vids: results.append(handle(v))
+        print("No videos found in INPUT_DIR.")
+        return
+
+    CROPPED_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Phase 1: Cropping {len(vids)} videos with up to {MAX_WORKERS} workers…")
+    t0 = time.time()
+
+    # ---------- run the workers ----------
+    if MAX_WORKERS <= 1:
+        raw_results = [handle(v) for v in vids]
     else:
-        from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            results = list(pool.map(handle,vids))
-    
+            raw_results = list(pool.map(handle, vids))
+
+    # ---------- summarise ----------
     action_counts: Dict[str, int] = {}
-    for res in results: action_counts[res] = action_counts.get(res,0) + 1
-    print(f"Phase 1 summary: {action_counts}")
-    print(f'Phase 1 done in {time.time()-start_time:.1f}s')
+    skipped = 0
+
+    for res in raw_results:
+        if res is None:                 # corrupt or unreadable file
+            skipped += 1
+            continue
+        mode, _src, _dst = res
+        action_counts[mode] = action_counts.get(mode, 0) + 1
+
+    print(f"Phase 1 summary: {action_counts}  (skipped: {skipped})")
+    print(f"Phase 1 done in {time.time() - t0:.1f}s")
 
 
 def phase2_extract_sorted_frames(): 

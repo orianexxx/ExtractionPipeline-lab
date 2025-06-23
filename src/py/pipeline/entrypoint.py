@@ -79,9 +79,12 @@ def download_video(platform: str, code: str, workdir: Path) -> Path:
     key = f"{platform}/{code}/video.mp4"
     dst = workdir / f"{code}.mp4"
     log(f"  ↓ {S3_VIDEOS_BUCKET}/{key}")
-    s3.download_file(S3_VIDEOS_BUCKET, key, str(dst))
+    try:
+        s3.download_file(S3_VIDEOS_BUCKET, key, dst)
+    except s3.exceptions.NoSuchKey:
+        print(f"[warn] {S3_VIDEOS_BUCKET}/{key} does not exist – skipping")
+        return None
     return dst
-
 
 def upload_frames(platform: str, code: str, framedir: Path) -> None:
     for p in framedir.glob("*.png"):

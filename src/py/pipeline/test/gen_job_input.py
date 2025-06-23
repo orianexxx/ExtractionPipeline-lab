@@ -25,7 +25,7 @@ from dotenv import load_dotenv
 # --------------------------------------------------------------------------- #
 # env / CLI                                                                   #
 # --------------------------------------------------------------------------- #
-load_dotenv("../../.env")                           # grabs DB_HOST, DB_USER, …
+load_dotenv("../../../../.env")                           # grabs DB_HOST, DB_USER, …
 
 parser = argparse.ArgumentParser(
     description="Dump a JOB_INPUT JSON list from insta_contents."
@@ -73,6 +73,7 @@ with conn, conn.cursor() as cur:
         f"""
         SELECT code
         FROM   insta_content
+        WHERE  is_downloaded = true
         ORDER  BY {order_col} DESC
         LIMIT  %s
         """,

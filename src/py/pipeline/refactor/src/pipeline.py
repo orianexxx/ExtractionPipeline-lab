@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+import hashlib, re, time
+from pathlib import Path
+from typing import List
+
+from config.env_config          import settings
+from config.logging_config  import configure_logging
+from config.profiler        import profile
+import src.border_cropping       as border_cropping
+import src.scene_framing         as scene_framing
+import src.deduplicate_frames    as deduplicate_frames
+import src.infer_embeds          as infer_embeds
+import src.store_embeds          as store_embeds
+
+log = configure_logging()
+_FRAME_RE = re.compile(r"^(?P<idx>\d+)_(?P<sec>\d+\.\d+)\.png$")
+
+
+class VideoPipeline:
+    """Process one video through the 5 logical stages (with optional 1 & 3)."""
+
+    # ─────────────────── orchestrator ────────────────────
+    @profile
+    def run(self, video: Path) -> None:
+        t0 = time.perf_counter()
+        log.info(f"[vid] ▶ {video.name}")
+
+        # ---------- Phase 1: crop (optional) ----------
+        work_clip = video
+        if settings.crop_enabled:
+            work_clip = settings.tmp_dir / video.name
+            crop.crop_video(video, work_clip)
+        else:
+            log.info(f"[vid] crop disabled via VP_ENABLE_CROP=0")
+
+        # ---------- Phase 2: scene extraction ----------
+        frame_dir = settings.frames_dir / video.stem
+        frames = scene_extract.extract_frames(work_clip, frame_dir)
+
+        if not frames:
+            log.warning(f"[vid] {video.name}: 0 candidate frames – skipping")
+            return
+
+        # ---------- Phase 3: deduplicate (optional) ----------
+        if settings.dedup_enabled:
+            frames = deduplicate.remove_duplicates(frames)
+        else:
+            log.info(f"[vid] dedup disabled via VP_ENABLE_DEDUP=0")
+
+        if not frames:
+            log.warning(f"[vid] {video.name}: 0 frames after dedup – skipping")
+            return
+
+        # ---------- Phase 4: CLIP embeddings ----------
+        vectors = embeddings.encode_batch(frames)
+
+        # ---------- Phase 5: Qdrant upsert ----------
+        storage.upsert_embeddings(self._make_points(video, frames, vectors))
+
+        duration = time.perf_counter() - t0
+        log.info(f"[vid] ✅ {video.name} done in {duration:.1f}s  "
+                 f"(frames={len(frames)})")
+
+    # ─────────────────── helper ─────────────────────────
+    def _make_points(self,
+                     video: Path,
+                     frames: List[Path],
+                     vectors: List[List[float]]) -> List[dict]:
+        """Prepare Qdrant points with deterministic SHA-1 IDs."""
+        items = []
+        for fp, vec in zip(frames, vectors, strict=True):
+            m = _FRAME_RE.match(fp.name)
+            if not m:           # should never happen with our naming
+                continue
+            idx = int(m["idx"])
+            sec = float(m["sec"])
+            sha = hashlib.sha1(f"{video.stem}:{idx}".encode()).hexdigest()
+            items.append(
+                {
+                    "id": sha,
+                    "vector": vec,
+                    "payload": {
+                        "video": video.name,
+                        "timestamp_s": sec,
+                        "frame_idx": idx,
+                        "path": str(fp.relative_to(settings.frames_dir)),
+                    },
+                }
+            )
+        return items
