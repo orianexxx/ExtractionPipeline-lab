@@ -18,6 +18,9 @@ from pathlib import Path
 from typing import Iterable, List, Sequence, Union
 
 import torch
+if not hasattr(torch.backends.cuda, "is_flash_attention_available"):
+    torch.backends.cuda.is_flash_attention_available = lambda: False
+
 from PIL import Image
 from sentence_transformers import SentenceTransformer
 
@@ -100,6 +103,8 @@ def encode_batch(
                     show_progress_bar=False,
                 )
             torch.cuda.empty_cache()
+            if vecs.shape[1] != settings.dim:
+                vecs = vecs[:, : settings.dim]
             return [v.tolist() for v in vecs]       # ← SUCCESS
 
         # ---------- CUDA OOM: back-off -----------------------------

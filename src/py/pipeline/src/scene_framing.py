@@ -22,28 +22,25 @@ from typing import List, Optional, Tuple, Iterable
 import cv2
 import numpy as np
 
-from config.env_config          import settings
+from config.env_config      import settings
 from config.logging_config  import configure_logging
 from config.profiler        import profile
 
 log = configure_logging()
 __all__ = ["extract_frames"]
 
-# ───────────────────────── internal constants ──────────────────────────
-STD_THR   = 5.0      # solid-colour threshold (std-dev per channel)
-MIN_DIM   = 10       # min edge for solid-colour checks
 
 # ────────────────────────── non-informational checks ───────────────────
 def _is_solid_color(img: np.ndarray) -> bool:
     if img is None:
         return True
     h, w = img.shape[:2]
-    if h < MIN_DIM or w < MIN_DIM:
+    if h < settings.solid_min_dim or w < settings.solid_min_dim:
         return _is_mono(img)
     b, g, r = cv2.split(img)
-    return (np.std(b) < STD_THR and
-            np.std(g) < STD_THR and
-            np.std(r) < STD_THR)
+    return (np.std(b) < settings.solid_std_thresh and
+            np.std(g) < settings.solid_std_thresh and
+            np.std(r) < settings.solid_std_thresh)
 
 def _is_mono(img: np.ndarray) -> bool:
     if img is None:

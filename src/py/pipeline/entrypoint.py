@@ -103,7 +103,7 @@ def upload_frames(platform: str, code: str) -> int:
     if SKIP_UPLOAD:
         return 0
 
-    frame_dir = settings.output_dir / code
+    frame_dir = settings.frames_dir / code
     if not frame_dir.exists():
         return 0
 

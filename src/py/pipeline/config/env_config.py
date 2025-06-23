@@ -40,23 +40,27 @@ class Settings:
     collection: str = "video_frames"
     dim:        int = 512
 
-    # ───────────── ffmpeg knobs (env-override) ─────────────────────
-    crop_probes:      int  = int(os.getenv("VP_CROP_PROBES",       3))
-    crop_clip_secs:   int  = int(os.getenv("VP_CROP_CLIP_SECS",    2))
-    crop_safe_margin: int  = int(os.getenv("VP_CROP_SAFE_MARGIN",  4))
-    crop_hwaccel:     str  = os.getenv("VP_CROP_HWACCEL",      "cuda")
-    crop_detect_args: str  = os.getenv("VP_CROP_CROPDETECT",  "24:16:0")
-    crop_encoder:     str  = os.getenv("VP_CROP_ENCODER",     "h264_nvenc")
-    crop_preset:      str  = os.getenv("VP_CROP_PRESET",      "p5")
-    crop_tune:        str  = os.getenv("VP_CROP_TUNE",        "hq")
-    crop_cq:          str  = os.getenv("VP_CROP_CQ",          "23")
+     # ─────────────── ffmpeg cropping knobs ─────────────────────
+    crop_probes:      int   = int(  os.getenv("VP_CROP_PROBES",       3))
+    crop_clip_secs:   int   = int(  os.getenv("VP_CROP_CLIP_SECS",    2))
+    crop_safe_margin: int   = int(  os.getenv("VP_CROP_SAFE_MARGIN",  4))
+    crop_hwaccel:     str   =       os.getenv("VP_CROP_HWACCEL",  "cuda")
+    crop_detect_args: str   =       os.getenv("VP_CROP_CROPDETECT","24:16:0")
+    crop_encoder:     str   =       os.getenv("VP_CROP_ENCODER",   "h264_nvenc")
+    crop_preset:      str   =       os.getenv("VP_CROP_PRESET",    "p5")
+    crop_tune:        str   =       os.getenv("VP_CROP_TUNE",      "hq")
+    crop_cq:          str   =       os.getenv("VP_CROP_CQ",        "23")
+    min_crop_ratio:   float = float(os.getenv("VP_MIN_CROP_RATIO",  0.10))
+    downscale:        float = float(os.getenv("VP_DOWNSCALE",       0.5))
 
-    # ───────────── CV thresholds ───────────────────────────────────
-    scene_thresh: float = float(os.getenv("VP_SCENE_THRESH", 0.30))
-    min_frames:   int   = int(os.getenv("VP_MIN_FRAMES",   12))
-    tolerance:    int   = int(os.getenv("VP_TOLERANCE",     5))
-    edge_thresh:  int   = int(os.getenv("VP_EDGE_THRESH",  10))
-    dhash_size:   int   = int(os.getenv("VP_DHASH_SIZE",    8))
+    # ─────────────── CV thresholds / filters ───────────────────
+    scene_thresh: float = float(os.getenv("VP_SCENE_THRESH", 0.22))
+    min_frames:   int   = int(  os.getenv("VP_MIN_FRAMES",      3))
+    tolerance:    int   = int(  os.getenv("VP_TOLERANCE",       5))
+    edge_thresh:  int   = int(  os.getenv("VP_EDGE_THRESH",    10))
+    dhash_size:   int   = int(  os.getenv("VP_DHASH_SIZE",      8))
+    solid_std_thresh: float = float(os.getenv("VP_SOLID_STD",      5.0))
+    solid_min_dim:    int   = int(  os.getenv("VP_SOLID_MIN_DIM", 10))
 
     # ───────────── model selection ─────────────────────────────────
     clip_model: str = os.getenv("CLIP_MODEL", "jinaai/jina-clip-v2")
