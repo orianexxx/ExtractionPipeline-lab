@@ -2,6 +2,9 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(".env", override=True)
 
 
 def _env_path(var: str, default: Path) -> Path:
@@ -37,8 +40,8 @@ class Settings:
     # ───────────── Qdrant / vectors ────────────────────────────────
     qdrant_url: str = os.getenv("QDRANT_URL", "")
     qdrant_key: str = os.getenv("QDRANT_KEY", "")
-    collection: str = "video_frames"
-    dim:        int = 512
+    collection: str = os.getenv("QDRANT_COLLECTION", "video_frames")
+    dim:        int = int(os.getenv("QDRANT_DIM", 512))
 
      # ─────────────── ffmpeg cropping knobs ─────────────────────
     crop_probes:      int   = int(  os.getenv("VP_CROP_PROBES",       3))

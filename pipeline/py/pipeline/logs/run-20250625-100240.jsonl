@@ -1,0 +1,21 @@
+{"time": "2025-06-25T10:02:50", "level": "INFO", "module": "botocore.credentials", "msg": "Found credentials in environment variables."}
+{"time": "2025-06-25T10:02:52", "level": "INFO", "module": "video-pipeline", "msg": "[batch] 1711 item(s) received  |  LOCAL_MODE=False  SKIP_UPLOAD=False"}
+{"time": "2025-06-25T10:02:52", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DJb-70ohR49/video.mp4"}
+{"time": "2025-06-25T10:02:53", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ▶ DJb-70ohR49.mp4"}
+{"time": "2025-06-25T10:02:56", "level": "WARNING", "module": "video-pipeline", "msg": "[crop] DJb-70ohR49.mp4 no crop detected – copying"}
+{"time": "2025-06-25T10:02:57", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJb-70ohR49.mp4 → frames/DJb-70ohR49"}
+{"time": "2025-06-25T10:02:58", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJb-70ohR49.mp4: kept 3 frames"}
+{"time": "2025-06-25T10:02:58", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] processing 3 frames for duplicates"}
+{"time": "2025-06-25T10:02:58", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] kept 3, removed 0 duplicates"}
+{"time": "2025-06-25T10:02:58", "level": "INFO", "module": "video-pipeline", "msg": "[upload] → s3://oriane-frames/instagram/DJb-70ohR49/  (3 frames)"}
+{"time": "2025-06-25T10:02:59", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "Load pretrained SentenceTransformer: jinaai/jina-clip-v2"}
+{"time": "2025-06-25T10:03:00", "level": "INFO", "module": "video-pipeline", "msg": "[upload] done  DJb-70ohR49"}
+{"time": "2025-06-25T10:03:30", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "1 prompts are loaded, with the keys: ['retrieval.query']"}
+{"time": "2025-06-25T10:03:30", "level": "INFO", "module": "video-pipeline", "msg": "[clip] loaded jinaai/jina-clip-v2 on cuda in 31.6s"}
+{"time": "2025-06-25T10:03:32", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] connected → https://qdrant.admin.oriane.xyz:6333/"}
+{"time": "2025-06-25T10:03:32", "level": "ERROR", "module": "video-pipeline", "msg": "[fail] DJb-70ohR49: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = "failed to connect to all addresses; last error: UNKNOWN: ipv4:44.222.164.61:6334: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER: Invalid certificate verification context"
+	debug_error_string = "UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:44.222.164.61:6334: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER: Invalid certificate verification context"}"
+>"}
+{"time": "2025-06-25T10:03:32", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DJTECtOTn0J/video.mp4"}

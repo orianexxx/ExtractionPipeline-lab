@@ -38,7 +38,6 @@ log = configure_logging()
 
 _QD: QdrantClient | None = None  # singleton
 
-
 def _client() -> QdrantClient:
     """Lazy initialiser – prefer gRPC for speed, fall back to REST."""
     global _QD
