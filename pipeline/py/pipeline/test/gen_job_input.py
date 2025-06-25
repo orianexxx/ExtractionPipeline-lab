@@ -30,7 +30,7 @@ load_dotenv("../../../../.env")                           # grabs DB_HOST, DB_US
 parser = argparse.ArgumentParser(
     description="Dump a JOB_INPUT JSON list from insta_contents."
 )
-parser.add_argument("--limit",     type=int, default=1_000,
+parser.add_argument("--limit",     type=int, default=10_000,
                     help="How many most-recent rows to export")
 parser.add_argument("--order-col", default="created_at",
                     help="Timestamp column used for recency sorting")
