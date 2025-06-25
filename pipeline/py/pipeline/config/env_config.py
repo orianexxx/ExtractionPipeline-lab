@@ -44,7 +44,7 @@ class Settings:
     crop_probes:      int   = int(  os.getenv("VP_CROP_PROBES",       3))
     crop_clip_secs:   int   = int(  os.getenv("VP_CROP_CLIP_SECS",    2))
     crop_safe_margin: int   = int(  os.getenv("VP_CROP_SAFE_MARGIN",  4))
-    crop_hwaccel:     str   =       os.getenv("VP_CROP_HWACCEL",  "cuda")
+    crop_hwaccel:     str   =       os.getenv("VP_CROP_HWACCEL",   "cuda")
     crop_detect_args: str   =       os.getenv("VP_CROP_CROPDETECT","24:16:0")
     crop_encoder:     str   =       os.getenv("VP_CROP_ENCODER",   "h264_nvenc")
     crop_preset:      str   =       os.getenv("VP_CROP_PRESET",    "p5")
