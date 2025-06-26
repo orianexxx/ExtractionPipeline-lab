@@ -83,8 +83,8 @@ def main():
     print(f"\n✅ Found {len(hits)} results for '{args.image.name}':")
     for i, hit in enumerate(hits):
         print(f"\n--- Result {i+1} ---")
-        print(f"  ID:    {hit.id}")
-        print(f"  Smiliarity score: {hit.score:.4f}")
+        print(f"  ID             : {hit.id}")
+        print(f"  Smiliarity     : {hit.score:.4f}")
         # Pretty print the payload dictionary
         payload = hit.payload or {}
         for key, value in payload.items():

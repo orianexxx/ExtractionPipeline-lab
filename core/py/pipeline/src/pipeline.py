@@ -62,7 +62,7 @@ class VideoPipeline:
         )
 
         # ---------- Phase 4: CLIP embeddings ----------
-        vectors = infer_embeds.encode_batch(frames)
+        vectors = infer_embeds.encode_image_batch(frames)
 
         # ---------- Phase 5: Qdrant upsert ----------
         store_embeds.upsert_embeddings(self._make_points(video, frames, vectors))
