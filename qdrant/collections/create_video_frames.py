@@ -17,7 +17,7 @@ NAME = "video_frames_10k"
 # --------------------------------------------------------------------------- #
 # env + connect                                                               #
 # --------------------------------------------------------------------------- #
-load_dotenv("../../.env")                                    # expects QDRANT_URL, QDRANT_KEY
+load_dotenv("../../core/py/pipeline/.env")
 
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_KEY = os.getenv("QDRANT_KEY")

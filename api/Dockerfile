@@ -1,4 +1,5 @@
 FROM nvidia/cuda:12.3.0-runtime-ubuntu20.04
+FROM python:3.10-slim
 
 # System deps
 RUN apt-get update && \
