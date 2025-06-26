@@ -84,7 +84,7 @@ def main():
     for i, hit in enumerate(hits):
         print(f"\n--- Result {i+1} ---")
         print(f"  ID:    {hit.id}")
-        print(f"  Score: {hit.score:.4f} (higher is better)")
+        print(f"  Smiliarity score: {hit.score:.4f}")
         # Pretty print the payload dictionary
         payload = hit.payload or {}
         for key, value in payload.items():
