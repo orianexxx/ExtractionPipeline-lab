@@ -25,7 +25,7 @@ from dotenv import load_dotenv
 # --------------------------------------------------------------------------- #
 # env / CLI                                                                   #
 # --------------------------------------------------------------------------- #
-load_dotenv("../../../../.env")                           # grabs DB_HOST, DB_USER, …
+load_dotenv("../.env")
 
 parser = argparse.ArgumentParser(
     description="Dump a JOB_INPUT JSON list from insta_contents."

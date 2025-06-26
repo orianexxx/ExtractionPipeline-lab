@@ -40,7 +40,7 @@ class Settings:
     # ───────────── Qdrant / vectors ────────────────────────────────
     qdrant_url: str = os.getenv("QDRANT_URL", "")
     qdrant_key: str = os.getenv("QDRANT_KEY", "")
-    collection: str = os.getenv("QDRANT_COLLECTION", "video_frames")
+    collection: str = os.getenv("QDRANT_COLLECTION", "watched_frames")
     dim:        int = int(os.getenv("QDRANT_DIM", 512))
 
      # ─────────────── ffmpeg cropping knobs ─────────────────────

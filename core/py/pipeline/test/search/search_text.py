@@ -1,51 +1,74 @@
 #!/usr/bin/env python3
 """
-Encodes a text prompt using Jina CLIP (or your own infer_embeddings) 
-and queries the Qdrant 'video_frames' collection.
-Usage: python3 search_text.py --text "dogs flying"
+Encodes a text prompt using the project's centralized embedding model
+and queries the Qdrant 'watched_frames' collection.
+
+Usage: python3 test/search/search_text.py --text "a dog playing on the grass"
 """
 import os
 import sys
 import argparse
+from pathlib import Path
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient
 
-# pick your encoder: either from src/infer_embeddings or models/jina_clip_v2
-sys.path.append(os.path.join(os.path.dirname(__file__), "src"))
-# from infer_embeddings import embed_texts as encode_texts
-sys.path.append(os.path.join(os.path.dirname(__file__), "models"))
-from jina_clip_v2 import encode_texts
+# --- Fix Python's Import Path ---
+# Add the project's root directory (the one containing 'src', 'config', 'models')
+# to the system path. This allows us to import modules from anywhere in the project.
+project_root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(project_root))
+# --------------------------------
+
+# Use the centralized embedding function from your pipeline's source code
+from src.infer_embeds import encode_text_batch
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Search video_frames by text prompt.")
+    parser = argparse.ArgumentParser(description="Search watched_frames by text prompt.")
     parser.add_argument("--text", required=True, help="Text query to embed.")
     parser.add_argument("--limit", type=int, default=5, help="Number of results to return.")
+    parser.add_argument(
+        "--collection",
+        default="watched_frames",
+        help="Name of the Qdrant collection to search."
+    )
     args = parser.parse_args()
 
-    load_dotenv()
+    # Load environment variables from the project root .env file
+    load_dotenv(project_root / ".env")
     url = os.getenv("QDRANT_URL")
     key = os.getenv("QDRANT_KEY")
     if not url or not key:
-        print("❌ QDRANT_URL and QDRANT_KEY must be set in your environment or .env file.")
+        print("❌ QDRANT_URL and QDRANT_KEY must be set in your .env file.")
         sys.exit(1)
 
+    print(f"Connecting to Qdrant at {url}...")
     client = QdrantClient(url=url, api_key=key)
 
-    # Embed the text prompt
-    vector = encode_texts([args.text])[0].tolist()
+    # Embed the text prompt using the same function as the main pipeline
+    print(f"Embedding text: '{args.text}'...")
+    # encode_batch expects a list of items to encode
+    vector = encode_text_batch([args.text])[0]
 
-    # Perform search
+    # Perform search on the correct collection
+    print(f"Searching collection '{args.collection}'...")
     hits = client.search(
-        collection_name="video_frames",
+        collection_name=args.collection,
         query_vector=vector,
         limit=args.limit,
-        with_payload=True,
-        with_vector=False,
+        with_payload=True,  # Include the payload data in the results
+        with_vectors=False, # We usually don't need to see the vector itself
     )
 
-    # Display results
-    for hit in hits:
-        print(f"id: {hit.id}, score: {hit.score:.4f}, payload: {hit.payload}")
+    # Display results cleanly
+    print(f"\n✅ Found {len(hits)} results:")
+    for i, hit in enumerate(hits):
+        print(f"\n--- Result {i+1} ---")
+        print(f"  ID:    {hit.id}")
+        print(f"  Score: {hit.score:.4f}")
+        # Pretty print the payload dictionary
+        for key, value in hit.payload.items():
+            print(f"  {key:<15}: {value}")
 
 if __name__ == "__main__":
     main()

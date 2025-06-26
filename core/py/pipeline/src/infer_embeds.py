@@ -29,7 +29,7 @@ from config.logging_config import configure_logging
 from config.profiler       import profile
 
 log = configure_logging()
-__all__ = ["encode_batch", "encode_directory"]
+__all__ = ["encode_image_batch", "encode_text_batch", "encode_directory"]
 
 # --------------------------------------------------------------------------- #
 # globals                                                                     #
@@ -57,8 +57,33 @@ def _load_model() -> SentenceTransformer:
 # --------------------------------------------------------------------------- #
 # public helpers                                                              #
 # --------------------------------------------------------------------------- #
+
 @profile
-def encode_batch(
+def encode_text_batch(
+    texts: Sequence[str],
+    *,
+    batch_size: int | None = None,
+    normalize: bool = True,
+) -> List[List[float]]:
+    """
+    Encode a list of text strings to CLIP vectors.
+    """
+    model = _load_model()
+    # This directly encodes text without trying to open files
+    vecs = model.encode(
+        texts,
+        batch_size=batch_size or settings.batch_size,
+        convert_to_numpy=True,
+        normalize_embeddings=normalize,
+        show_progress_bar=False,
+    )
+    if vecs.shape[1] != settings.dim:
+        vecs = vecs[:, : settings.dim]
+    return [v.tolist() for v in vecs]
+
+
+@profile
+def encode_image_batch(
     images: Sequence[Union[str, Path, Image.Image]],
     *,
     batch_size: int | None = None,
@@ -157,7 +182,7 @@ def encode_directory(frames_dir: Path,
         return []
 
     log.info(f"[embed] encoding {len(paths)} frames from {frames_dir.name}")
-    return encode_batch(paths, batch_size=batch_size, normalize=normalize)
+    return encode_image_batch(paths, batch_size=batch_size, normalize=normalize)
 
 
 # --------------------------------------------------------------------------- #

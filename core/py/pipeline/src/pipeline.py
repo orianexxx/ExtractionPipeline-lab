@@ -84,6 +84,9 @@ class VideoPipeline:
                 continue
             idx = int(m["idx"])
             sec = float(m["sec"])
+            platform = video.stem.split("/")[0]
+            print(f"platform: {platform}")
+            print(f"video.stem: {video}")
             sha = hashlib.sha1(f"{video.stem}:{idx}".encode()).hexdigest()
             point_id = str(uuid.UUID(sha[:32]))        # RFC-4122, deterministic
             items.append(
@@ -91,10 +94,10 @@ class VideoPipeline:
                     "id": point_id,
                     "vector": vec,
                     "payload": {
-                        "video": video.name,
-                        "timestamp_s": sec,
-                        "frame_idx": idx,
-                        "path": str(fp.relative_to(settings.frames_dir)),
+                        "video_code": video.stem,
+                        "frame_number": idx,
+                        "frame_second": sec,
+                        "path": f"{settings.s3_frames_bucket}/{str(fp.relative_to(settings.frames_dir))}",
                     },
                 }
             )

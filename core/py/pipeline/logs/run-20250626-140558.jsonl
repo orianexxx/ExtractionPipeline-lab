@@ -1,0 +1,54 @@
+{"time": "2025-06-26T14:06:10", "level": "INFO", "module": "botocore.credentials", "msg": "Found credentials in environment variables."}
+{"time": "2025-06-26T14:06:11", "level": "INFO", "module": "video-pipeline", "msg": "[batch] 352 item(s) received  |  LOCAL_MODE=False  SKIP_UPLOAD=False"}
+{"time": "2025-06-26T14:06:11", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DJASt9qNHuC/video.mp4"}
+{"time": "2025-06-26T14:06:14", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ▶ DJASt9qNHuC.mp4"}
+{"time": "2025-06-26T14:06:14", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJASt9qNHuC.mp4 → frames/DJASt9qNHuC"}
+{"time": "2025-06-26T14:06:29", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJASt9qNHuC.mp4: kept 60 frames"}
+{"time": "2025-06-26T14:06:29", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] processing 60 frames for duplicates"}
+{"time": "2025-06-26T14:06:32", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] kept 53, removed 7 duplicates"}
+{"time": "2025-06-26T14:06:32", "level": "INFO", "module": "video-pipeline", "msg": "[upload] → s3://oriane-frames/instagram/DJASt9qNHuC/  (53 frames)"}
+{"time": "2025-06-26T14:06:35", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "Load pretrained SentenceTransformer: jinaai/jina-clip-v2"}
+{"time": "2025-06-26T14:06:42", "level": "INFO", "module": "video-pipeline", "msg": "[upload] done  DJASt9qNHuC"}
+{"time": "2025-06-26T14:07:11", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "1 prompts are loaded, with the keys: ['retrieval.query']"}
+{"time": "2025-06-26T14:07:11", "level": "INFO", "module": "video-pipeline", "msg": "[clip] loaded jinaai/jina-clip-v2 on cuda in 36.0s"}
+{"time": "2025-06-26T14:07:13", "level": "WARNING", "module": "video-pipeline", "msg": "[embed] CUDA OOM – retrying with batch_size=4"}
+{"time": "2025-06-26T14:07:25", "level": "INFO", "module": "httpx", "msg": "HTTP Request: GET http://qdrant.admin.oriane.xyz:6333 "HTTP/1.1 200 OK""}
+{"time": "2025-06-26T14:07:25", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] connected → http://qdrant.admin.oriane.xyz:6333/"}
+{"time": "2025-06-26T14:07:26", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] upserted 53/53 pts in 0.81s"}
+{"time": "2025-06-26T14:07:26", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ✅ DJASt9qNHuC.mp4 done in 72.5s  (frames=53)"}
+{"time": "2025-06-26T14:07:50", "level": "INFO", "module": "video-pipeline", "msg": "[upload] 53 frames → s3://oriane-frames/instagram/DJASt9qNHuC/"}
+{"time": "2025-06-26T14:07:50", "level": "INFO", "module": "video-pipeline", "msg": "[ok] DJASt9qNHuC: frames=53"}
+{"time": "2025-06-26T14:07:50", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DI3l1xMJOyR/video.mp4"}
+{"time": "2025-06-26T14:07:52", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ▶ DI3l1xMJOyR.mp4"}
+{"time": "2025-06-26T14:07:52", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DI3l1xMJOyR.mp4 → frames/DI3l1xMJOyR"}
+{"time": "2025-06-26T14:07:57", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DI3l1xMJOyR.mp4: kept 3 frames"}
+{"time": "2025-06-26T14:07:57", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] processing 3 frames for duplicates"}
+{"time": "2025-06-26T14:07:57", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] kept 3, removed 0 duplicates"}
+{"time": "2025-06-26T14:07:57", "level": "INFO", "module": "video-pipeline", "msg": "[upload] → s3://oriane-frames/instagram/DI3l1xMJOyR/  (3 frames)"}
+{"time": "2025-06-26T14:07:58", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] upserted 3/3 pts in 0.10s"}
+{"time": "2025-06-26T14:07:58", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ✅ DI3l1xMJOyR.mp4 done in 6.3s  (frames=3)"}
+{"time": "2025-06-26T14:07:59", "level": "INFO", "module": "video-pipeline", "msg": "[upload] done  DI3l1xMJOyR"}
+{"time": "2025-06-26T14:08:01", "level": "INFO", "module": "video-pipeline", "msg": "[upload] 3 frames → s3://oriane-frames/instagram/DI3l1xMJOyR/"}
+{"time": "2025-06-26T14:08:01", "level": "INFO", "module": "video-pipeline", "msg": "[ok] DI3l1xMJOyR: frames=3"}
+{"time": "2025-06-26T14:08:01", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DI34tq5sNMX/video.mp4"}
+{"time": "2025-06-26T14:08:02", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ▶ DI34tq5sNMX.mp4"}
+{"time": "2025-06-26T14:08:02", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DI34tq5sNMX.mp4 → frames/DI34tq5sNMX"}
+{"time": "2025-06-26T14:08:06", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DI34tq5sNMX.mp4: kept 18 frames"}
+{"time": "2025-06-26T14:08:06", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] processing 18 frames for duplicates"}
+{"time": "2025-06-26T14:08:07", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] kept 18, removed 0 duplicates"}
+{"time": "2025-06-26T14:08:07", "level": "INFO", "module": "video-pipeline", "msg": "[upload] → s3://oriane-frames/instagram/DI34tq5sNMX/  (18 frames)"}
+{"time": "2025-06-26T14:08:10", "level": "WARNING", "module": "video-pipeline", "msg": "[embed] CUDA OOM – retrying with batch_size=4"}
+{"time": "2025-06-26T14:08:11", "level": "INFO", "module": "video-pipeline", "msg": "[upload] done  DI34tq5sNMX"}
+{"time": "2025-06-26T14:08:15", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] upserted 18/18 pts in 0.40s"}
+{"time": "2025-06-26T14:08:15", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ✅ DI34tq5sNMX.mp4 done in 12.9s  (frames=18)"}
+{"time": "2025-06-26T14:08:23", "level": "INFO", "module": "video-pipeline", "msg": "[upload] 18 frames → s3://oriane-frames/instagram/DI34tq5sNMX/"}
+{"time": "2025-06-26T14:08:23", "level": "INFO", "module": "video-pipeline", "msg": "[ok] DI34tq5sNMX: frames=18"}
+{"time": "2025-06-26T14:08:23", "level": "INFO", "module": "video-pipeline", "msg": "[download] ↓ s3://oriane-contents/instagram/DJkjUweh-cJ/video.mp4"}
+{"time": "2025-06-26T14:08:24", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ▶ DJkjUweh-cJ.mp4"}
+{"time": "2025-06-26T14:08:25", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJkjUweh-cJ.mp4 → frames/DJkjUweh-cJ"}
+{"time": "2025-06-26T14:08:28", "level": "INFO", "module": "video-pipeline", "msg": "[extract] DJkjUweh-cJ.mp4: kept 3 frames"}
+{"time": "2025-06-26T14:08:28", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] processing 3 frames for duplicates"}
+{"time": "2025-06-26T14:08:28", "level": "INFO", "module": "video-pipeline", "msg": "[dedup] kept 3, removed 0 duplicates"}
+{"time": "2025-06-26T14:08:28", "level": "INFO", "module": "video-pipeline", "msg": "[upload] → s3://oriane-frames/instagram/DJkjUweh-cJ/  (3 frames)"}
+{"time": "2025-06-26T14:08:30", "level": "INFO", "module": "video-pipeline", "msg": "[qdrant] upserted 3/3 pts in 0.10s"}
+{"time": "2025-06-26T14:08:30", "level": "INFO", "module": "video-pipeline", "msg": "[vid] ✅ DJkjUweh-cJ.mp4 done in 5.0s  (frames=3)"}
