@@ -1,10 +1,21 @@
-# api/controllers/add-content/video.py
+from __future__ import annotations
+
+"""Video controller
+
+Provides thin convenience wrappers around the central CLIP embedding
+utilities that live under `core/py/pipeline/src` so that the API layer
+can stay agnostic of the underlying module layout.
+"""
+
 import uuid
 from fastapi import APIRouter, UploadFile, File, BackgroundTasks, Path
 from pydantic import BaseModel
 
 # Assuming your s3 upload service can handle raw video uploads
-from ...services import upload_to_s3, batch_service
+try:
+    from ...services import upload_to_s3, batch_service
+except ImportError:
+    from services import upload_to_s3, batch_service
 
 router = APIRouter()
 

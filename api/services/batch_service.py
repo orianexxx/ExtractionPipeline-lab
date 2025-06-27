@@ -1,7 +1,15 @@
-# api/services/batch_service.py
+from __future__ import annotations
+
+"""Batch service
+
+Provides thin convenience wrappers around the central CLIP embedding
+utilities that live under `core/py/pipeline/src` so that the API layer
+can stay agnostic of the underlying module layout.
+"""
+
 import boto3
 from fastapi import HTTPException
-from ..config import settings
+from config.env_config import settings
 
 batch_client = boto3.client(
     "batch",

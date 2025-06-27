@@ -1,5 +1,5 @@
 {
-  "collection_name": "users_videos",
+  "collection_name": "user_images",
   "vector_params": {
     "size": 512,
     "distance": "Cosine"
@@ -14,7 +14,7 @@
       "field_schema": "keyword"
     },
     {
-      "field_name": "video_id",
+      "field_name": "image_id",
       "field_schema": "keyword"
     },
     {
@@ -26,14 +26,6 @@
     {
       "field_name": "path",
       "field_schema": "keyword"
-    },
-    {
-      "field_name": "frame_number",
-      "field_schema": "integer"
-    },
-    {
-      "field_name": "frame_second",
-      "field_schema": "float"
     }
   ]
 }
