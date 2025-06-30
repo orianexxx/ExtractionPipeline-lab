@@ -50,9 +50,12 @@ aws ecr get-login-password --region "${AWS_REGION}" | docker login --username AW
 export DOCKER_BUILDKIT=0
 export DOCKER_CLI_EXPERIMENTAL=enabled
 
-# Navigate to project root for build context
+# Get current directory and navigate to project root for build context
 echo -e "${YELLOW}Setting build context to project root...${NC}"
-cd ..
+ORIGINAL_DIR=$(pwd)
+if [[ "$(basename $(pwd))" == "api" ]]; then
+    cd ..
+fi
 
 # Build Docker image with proper context and build args
 echo -e "${YELLOW}Building Docker image with GPU support...${NC}"
@@ -75,8 +78,8 @@ if ! docker build \
   exit 1
 fi
 
-# Return to api directory
-cd api
+# Return to original directory
+cd "${ORIGINAL_DIR}"
 
 # Save Docker image to tar file
 echo -e "${YELLOW}Saving Docker image to tar file...${NC}"
