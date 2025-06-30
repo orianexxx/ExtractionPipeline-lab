@@ -75,7 +75,7 @@ class VideoPipeline:
 
     # ─────────────────── helper ─────────────────────────
     def _make_points(
-        self, video: Path, frames: List[Path], vectors: List[List[float]]
+        self, video: Path, frames: List[Path], vectors: List[List[float]], platform: str = 'instagram'
     ) -> List[dict]:
         """Prepare Qdrant points with deterministic SHA-1 IDs."""
         items = []
@@ -85,9 +85,6 @@ class VideoPipeline:
                 continue
             idx = int(m["idx"])
             sec = float(m["sec"])
-            platform = video.stem.split("/")[0]
-            print(f"platform: {platform}")
-            print(f"video.stem: {video}")
             sha = hashlib.sha1(f"{video.stem}:{idx}".encode()).hexdigest()
             point_id = str(uuid.UUID(sha[:32]))  # RFC-4122, deterministic
             items.append(
@@ -95,6 +92,7 @@ class VideoPipeline:
                     "id": point_id,
                     "vector": vec,
                     "payload": {
+                        "platform": platform,
                         "video_code": video.stem,
                         "frame_number": idx,
                         "frame_second": sec,
