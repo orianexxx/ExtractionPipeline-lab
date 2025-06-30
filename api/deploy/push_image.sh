@@ -114,16 +114,16 @@ fi
 # Tag and push each version
 for tag in "${TAGS[@]}"; do
   echo -e "${YELLOW}Processing tag: ${tag}${NC}"
-  
+
   # Remove any existing ECR tags
   docker rmi "${ECR_REPO}:${tag}" 2>/dev/null || true
-  
+
   # Tag the image
   if ! docker tag "${IMAGE_NAME}:latest" "${ECR_REPO}:${tag}"; then
     echo "Error: Failed to tag image with ${tag}"
     exit 1
   fi
-  
+
   # Push with timeout
   echo -e "${YELLOW}Pushing ${ECR_REPO}:${tag} (this may take a few minutes)...${NC}"
   if command -v timeout &> /dev/null; then
@@ -142,7 +142,7 @@ for tag in "${TAGS[@]}"; do
       exit 1
     fi
   fi
-  
+
   echo -e "${GREEN}Successfully pushed ${ECR_REPO}:${tag}${NC}"
 done
 
