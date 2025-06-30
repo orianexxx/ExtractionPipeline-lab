@@ -50,12 +50,33 @@ aws ecr get-login-password --region "${AWS_REGION}" | docker login --username AW
 export DOCKER_BUILDKIT=0
 export DOCKER_CLI_EXPERIMENTAL=enabled
 
-# Build Docker image
-echo -e "${YELLOW}Building Docker image...${NC}"
-if ! docker build --platform linux/amd64 --tag "${IMAGE_NAME}" .; then
+# Navigate to project root for build context
+echo -e "${YELLOW}Setting build context to project root...${NC}"
+cd ..
+
+# Build Docker image with proper context and build args
+echo -e "${YELLOW}Building Docker image with GPU support...${NC}"
+echo -e "Build details:"
+echo -e "  - Image: ${IMAGE_NAME}:${VERSION}"
+echo -e "  - Build Date: ${BUILD_DATE}"
+echo -e "  - Git Commit: ${GIT_COMMIT}"
+echo -e "  - Git Branch: ${GIT_BRANCH}"
+
+if ! docker build \
+  --platform linux/amd64 \
+  --build-arg BUILD_DATE="${BUILD_DATE}" \
+  --build-arg VERSION="${VERSION}" \
+  --build-arg GIT_COMMIT="${GIT_COMMIT}" \
+  --tag "${IMAGE_NAME}:latest" \
+  --tag "${IMAGE_NAME}:${VERSION}" \
+  --tag "${IMAGE_NAME}:${GIT_COMMIT}" \
+  -f api/Dockerfile .; then
   echo "Error: Docker build failed"
   exit 1
 fi
+
+# Return to api directory
+cd api
 
 # Save Docker image to tar file
 echo -e "${YELLOW}Saving Docker image to tar file...${NC}"
@@ -75,47 +96,62 @@ if ! docker load -i "${IMAGE_NAME}.tar"; then
   exit 1
 fi
 
-# Tag and push image to ECR
-echo -e "${YELLOW}Tagging and pushing image to ECR...${NC}"
-echo -e "${YELLOW}Source image: ${IMAGE_NAME}:latest${NC}"
-echo -e "${YELLOW}Target image: ${ECR_REPO}:latest${NC}"
+# Tag and push images to ECR (multiple tags)
+echo -e "${YELLOW}Tagging and pushing images to ECR...${NC}"
+
+# Define tags to push
+TAGS=("latest" "${VERSION}" "${GIT_COMMIT}")
 
 # Ensure the source image exists
-if ! docker image inspect "${IMAGE_NAME}:latest" >/dev/null 2>&1; then
+if ! docker image inspect "${IMAGE_NAME}:latest" > /dev/null 2>&1; then
   echo "Error: Source image ${IMAGE_NAME}:latest does not exist"
   exit 1
 fi
 
-# Remove any existing tags for the target image
-docker rmi "${ECR_REPO}:latest" 2>/dev/null || true
-
-# Tag the image
-if ! docker tag "${IMAGE_NAME}:latest" "${ECR_REPO}:latest"; then
-  echo "Error: Failed to tag image"
-  exit 1
-fi
-
-# Push with timeout (use `timeout` if available)
-echo -e "${YELLOW}Pushing image to ECR (this may take a few minutes)...${NC}"
-if command -v timeout &>/dev/null; then
-  timeout 3000 docker push "${ECR_REPO}:latest"
-  status=$?
-  if [ $status -eq 124 ]; then
-    echo "Error: Docker push timed out after 50 minutes"
-    exit 1
-  elif [ $status -ne 0 ]; then
-    echo "Error: Failed to push image to ECR"
-    exit $status
-  fi
-else
-  echo -e "${YELLOW}Warning: 'timeout' command not found. Proceeding without timeout...${NC}"
-  if ! docker push "${ECR_REPO}:latest"; then
-    echo "Error: Failed to push image to ECR"
+# Tag and push each version
+for tag in "${TAGS[@]}"; do
+  echo -e "${YELLOW}Processing tag: ${tag}${NC}"
+  
+  # Remove any existing ECR tags
+  docker rmi "${ECR_REPO}:${tag}" 2>/dev/null || true
+  
+  # Tag the image
+  if ! docker tag "${IMAGE_NAME}:latest" "${ECR_REPO}:${tag}"; then
+    echo "Error: Failed to tag image with ${tag}"
     exit 1
   fi
-fi
+  
+  # Push with timeout
+  echo -e "${YELLOW}Pushing ${ECR_REPO}:${tag} (this may take a few minutes)...${NC}"
+  if command -v timeout &> /dev/null; then
+    timeout 3000 docker push "${ECR_REPO}:${tag}"
+    status=$?
+    if [ $status -eq 124 ]; then
+      echo "Error: Docker push timed out after 50 minutes for tag ${tag}"
+      exit 1
+    elif [ $status -ne 0 ]; then
+      echo "Error: Failed to push image with tag ${tag} to ECR"
+      exit $status
+    fi
+  else
+    if ! docker push "${ECR_REPO}:${tag}"; then
+      echo "Error: Failed to push image with tag ${tag} to ECR"
+      exit 1
+    fi
+  fi
+  
+  echo -e "${GREEN}Successfully pushed ${ECR_REPO}:${tag}${NC}"
+done
 
 # Clean up temporary files
 cleanup
 
 echo -e "${GREEN}Image deployment completed successfully!${NC}"
+echo -e "${YELLOW}=== IMAGE SUMMARY ===${NC}"
+echo -e "Repository: ${ECR_REPO}"
+echo -e "Available tags:"
+for tag in "${TAGS[@]}"; do
+  echo -e "  - ${ECR_REPO}:${tag}"
+done
+echo -e "${YELLOW}====================${NC}"
+echo -e "${GREEN}You can now use these images in your deployments!${NC}"
