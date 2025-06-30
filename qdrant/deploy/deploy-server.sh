@@ -16,4 +16,3 @@ echo "✅ Files transferred"
 
 echo "🚀 Running remote setup..."
 ssh -i "$SSH_KEY" "$HOST" 'bash /tmp/remote-setup.sh'
-

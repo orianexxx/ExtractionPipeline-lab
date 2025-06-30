@@ -38,11 +38,11 @@ resource "aws_batch_job_definition" "extract" {
       { name="AWS_REGION" , value=var.aws_region },
       { name="S3_VIDEOS_BUCKET"  , value=var.s3_bucket },
       { name="S3_FRAMES_BUCKET"  , value=var.s3_bucket_frames },
-      { name="DB_HOST" , value=aws_ssm_parameter.db_host.name },
-      { name="DB_PORT" , value=aws_ssm_parameter.db_port.name },
-      { name="DB_USER" , value=aws_ssm_parameter.db_user.name },
-      { name="DB_PASSWORD" , value=aws_ssm_parameter.db_password.name },
-      { name="DB_NAME" , value=aws_ssm_parameter.db_name.name }
+      { name="DB_HOST" , value=aws_ssm_parameter.db_host.value },
+      { name="DB_PORT" , value=aws_ssm_parameter.db_port.value },
+      { name="DB_USER" , value=aws_ssm_parameter.db_user.value },
+      { name="DB_PASSWORD" , value=aws_ssm_parameter.db_password.value },
+      { name="DB_NAME" , value=aws_ssm_parameter.db_name.value }
     ]
   })
 }

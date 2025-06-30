@@ -11,25 +11,27 @@ Phase 4 – Frame-level CLIP embeddings
 This replaces the stand-alone *frames_embeddings.py* while keeping the identical
 algorithmic behaviour (same model, same 512-D cosine-normalised vectors). :contentReference[oaicite:0]{index=0}
 """
+
 from __future__ import annotations
 
-import re, time
+import re
+import time
 from pathlib import Path
 from typing import Iterable, List, Sequence, Union
 
 import torch
+
 if not hasattr(torch.backends.cuda, "is_flash_attention_available"):
     torch.backends.cuda.is_flash_attention_available = lambda: False
 
+from config.env_config import settings
+from config.logging_config import configure_logging
+from config.profiler import profile
 from PIL import Image
 from sentence_transformers import SentenceTransformer
 
-from config.env_config         import settings
-from config.logging_config import configure_logging
-from config.profiler       import profile
-
 log = configure_logging()
-__all__ = ["encode_batch", "encode_directory"]
+__all__ = ["encode_image_batch", "encode_text_batch", "encode_directory"]
 
 # --------------------------------------------------------------------------- #
 # globals                                                                     #
@@ -42,13 +44,13 @@ def _load_model() -> SentenceTransformer:
     """Singleton initialiser for jina-clip-v2."""
     global _MODEL
     if _MODEL is None:
-        name   = getattr(settings, "clip_model", "jinaai/jina-clip-v2")
+        name = getattr(settings, "clip_model", "jinaai/jina-clip-v2")
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        t0     = time.perf_counter()
+        t0 = time.perf_counter()
         _MODEL = SentenceTransformer(
-          name,
-          device=device,
-          trust_remote_code=True,
+            name,
+            device=device,
+            trust_remote_code=True,
         )
         log.info(f"[clip] loaded {name} on {device} in {time.perf_counter()-t0:.1f}s")
     return _MODEL
@@ -57,8 +59,34 @@ def _load_model() -> SentenceTransformer:
 # --------------------------------------------------------------------------- #
 # public helpers                                                              #
 # --------------------------------------------------------------------------- #
+
+
 @profile
-def encode_batch(
+def encode_text_batch(
+    texts: Sequence[str],
+    *,
+    batch_size: int | None = None,
+    normalize: bool = True,
+) -> List[List[float]]:
+    """
+    Encode a list of text strings to CLIP vectors.
+    """
+    model = _load_model()
+    # This directly encodes text without trying to open files
+    vecs = model.encode(
+        texts,
+        batch_size=batch_size or settings.batch_size,
+        convert_to_numpy=True,
+        normalize_embeddings=normalize,
+        show_progress_bar=False,
+    )
+    if vecs.shape[1] != settings.dim:
+        vecs = vecs[:, : settings.dim]
+    return [v.tolist() for v in vecs]
+
+
+@profile
+def encode_image_batch(
     images: Sequence[Union[str, Path, Image.Image]],
     *,
     batch_size: int | None = None,
@@ -76,22 +104,26 @@ def encode_batch(
     """
     # ---------- prepare inputs ------------------------------------
     pil_imgs: list[Image.Image] = [
-        (img.convert("RGB") if isinstance(img, Image.Image)
-         else Image.open(Path(img)).convert("RGB"))
+        (
+            img.convert("RGB")
+            if isinstance(img, Image.Image)
+            else Image.open(Path(img)).convert("RGB")
+        )
         for img in images
     ]
 
-    model       = _load_model()
+    model = _load_model()
     device_type = model.device.type
     bs_requested = batch_size or settings.batch_size
-    bs_current   = max(1, bs_requested)
-    tried_cpu    = False
-    warned_cpu   = False
+    bs_current = max(1, bs_requested)
+    tried_cpu = False
+    warned_cpu = False
 
     while True:
         try:
             autocast_ctx = (
-                torch.cuda.amp.autocast() if model.device.type == "cuda"
+                torch.cuda.amp.autocast()
+                if model.device.type == "cuda"
                 else contextlib.nullcontext()
             )
             with torch.inference_mode(), autocast_ctx:
@@ -105,16 +137,14 @@ def encode_batch(
             torch.cuda.empty_cache()
             if vecs.shape[1] != settings.dim:
                 vecs = vecs[:, : settings.dim]
-            return [v.tolist() for v in vecs]       # ← SUCCESS
+            return [v.tolist() for v in vecs]  # ← SUCCESS
 
         # ---------- CUDA OOM: back-off -----------------------------
         except torch.cuda.OutOfMemoryError:
             torch.cuda.empty_cache()
             if bs_current > 1:
                 bs_current //= 2
-                log.warning(
-                    f"[embed] CUDA OOM – retrying with batch_size={bs_current}"
-                )
+                log.warning(f"[embed] CUDA OOM – retrying with batch_size={bs_current}")
                 continue
             if not tried_cpu:
                 log.warning("[embed] switching to CPU after repeated OOM")
@@ -122,27 +152,26 @@ def encode_batch(
                 tried_cpu = True
                 device_type = "cpu"
                 continue
-            raise                                            # already on CPU
+            raise  # already on CPU
 
         # ---------- CPU OOM (rare) -------------------------------
         except RuntimeError as e:
             if "out of memory" in str(e).lower() and device_type == "cpu":
                 if not warned_cpu:
                     warned_cpu = True
-                    eta = len(pil_imgs) * 6        # rough: 6 s / img on laptop
+                    eta = len(pil_imgs) * 6  # rough: 6 s / img on laptop
                     log.warning(
                         f"[embed] CPU out of mem but continuing; "
                         f"expect ~{eta}s for {len(pil_imgs)} frame(s)"
                     )
                 raise
-            raise                                   # propagate other errors
+            raise  # propagate other errors
 
 
 @profile
-def encode_directory(frames_dir: Path,
-                     *,
-                     batch_size: int | None = None,
-                     normalize: bool = True) -> List[List[float]]:
+def encode_directory(
+    frames_dir: Path, *, batch_size: int | None = None, normalize: bool = True
+) -> List[List[float]]:
     """
     Convenience helper – encode **all** `<n>_<sec>.png` frames in a folder.
 
@@ -157,23 +186,20 @@ def encode_directory(frames_dir: Path,
         return []
 
     log.info(f"[embed] encoding {len(paths)} frames from {frames_dir.name}")
-    return encode_batch(paths, batch_size=batch_size, normalize=normalize)
+    return encode_image_batch(paths, batch_size=batch_size, normalize=normalize)
 
 
 # --------------------------------------------------------------------------- #
 # CLI convenience                                                             #
 # --------------------------------------------------------------------------- #
 if __name__ == "__main__":
-    import argparse, json
+    import argparse
+    import json
 
-    parser = argparse.ArgumentParser(
-        description="Encode frames in a directory with jina-clip-v2."
-    )
+    parser = argparse.ArgumentParser(description="Encode frames in a directory with jina-clip-v2.")
     parser.add_argument("framedir", type=Path, help="directory of n_*.png frames")
-    parser.add_argument("-o", "--out", type=Path,
-                        help="write embeddings to this JSON lines file")
-    parser.add_argument("--no-normalize", action="store_true",
-                        help="skip L2 normalisation")
+    parser.add_argument("-o", "--out", type=Path, help="write embeddings to this JSON lines file")
+    parser.add_argument("--no-normalize", action="store_true", help="skip L2 normalisation")
     parser.add_argument("--bs", type=int, help="override batch size")
     args = parser.parse_args()
 

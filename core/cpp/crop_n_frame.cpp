@@ -146,10 +146,10 @@ CropRect detect_crop_ffmpeg(const std::string& src_path) {
         cmd_ss << FFMPEG << " -hide_banner -loglevel error -ss " << std::fixed << std::setprecision(3) << ts
                << " -t " << PROBE_CLIP_SECS << " -hwaccel cuda -i \"" << src_path << "\""
                << " -vf cropdetect=24:16:0 -an -f null -";
-        
+
         // Capture stderr because cropdetect logs there
-        std::string output = execute_command(cmd_ss.str(), true); 
-        
+        std::string output = execute_command(cmd_ss.str(), true);
+
         std::regex crop_regex("crop=([0-9]+):([0-9]+):([0-9]+):([0-9]+)");
         std::smatch match;
         std::string last_match_str;
@@ -187,7 +187,7 @@ CropRect detect_crop_ffmpeg(const std::string& src_path) {
         max_x_plus_w = std::max(max_x_plus_w, rects[i].x + rects[i].w);
         max_y_plus_h = std::max(max_y_plus_h, rects[i].y + rects[i].h);
     }
-    
+
     int final_x = std::max(0, min_x - SAFE_MARGIN_PX);
     int final_y = std::max(0, min_y - SAFE_MARGIN_PX);
     int final_w = max_x_plus_w - final_x + SAFE_MARGIN_PX; // Recalculate width based on overall extent
@@ -325,7 +325,7 @@ void crop_gpu(const std::string& src_path, const std::string& dst_path, const Cr
         std::cerr << "Warning: No direct GPU crop path available for " << src_path << ". Falling back to CPU crop or ffmpeg's default." << std::endl;
         // Fallback: let ffmpeg handle it, might be slower or use CPU crop
     }
-    
+
     cmd_ss << "-i \"" << src_path << "\" ";
 
     // Video filter options
@@ -393,7 +393,7 @@ std::string handle_video_phase1(const fs::path& src_path_fs) {
 
     if (rect.valid && is_good_crop(rect, ow, oh)) { // Ensure rect is valid before using
         try {
-            std::cout << "  Cropping " << src_path_fs.filename() << " using " << mode 
+            std::cout << "  Cropping " << src_path_fs.filename() << " using " << mode
                       << " to x:" << rect.x << " y:" << rect.y << " w:" << rect.w << " h:" << rect.h << std::endl;
             crop_gpu(src_path, dst_path, rect, ow, oh);
             return "crop[" + mode + "]";
@@ -420,7 +420,7 @@ CropRect detect_image_crop_cv(const cv::Mat& img, int tol = TOLERANCE) {
 
     auto is_blank_line = [&](const cv::Mat& line_roi, bool is_row) {
         if (line_roi.empty() || line_roi.total() == 0) return true;
-        
+
         cv::Mat medians;
         // Calculate median along the appropriate axis
         // For a row (line_roi is 1xW or Hx1), reduce to 1x1 median per channel
@@ -429,7 +429,7 @@ CropRect detect_image_crop_cv(const cv::Mat& img, int tol = TOLERANCE) {
         // A simple approximation: check if most pixels are very similar to the first pixel.
         // Or, for simplicity, check against a fixed color like black or white if that's common.
         // The Python version is more robust. This is a simplified version.
-        
+
         // Let's try a more direct translation of the Python logic:
         // For each pixel in the line, compare to median of that line.
         // This is computationally intensive if done per pixel naively.
@@ -451,7 +451,7 @@ CropRect detect_image_crop_cv(const cv::Mat& img, int tol = TOLERANCE) {
         }
         return true;
     };
-    
+
     int x0 = w, x1 = 0, y0 = h, y1 = 0;
 
     for (int x = 0; x < w; ++x) if (!is_blank_line(img.col(x), false)) { x0 = x; break; }
@@ -474,7 +474,7 @@ std::vector<fs::path> ffmpeg_scene_jpgs(const std::string& video_path_str, const
     cmd_ss << FFMPEG << " -hide_banner -loglevel error -i \"" << video_path_str << "\""
            << " -vf \"select='gt(scene\\," << std::fixed << std::setprecision(3) << threshold << ")'\""
            << " -vsync vfr -frame_pts 1 -q:v 2 \"" << out_pattern.string() << "\"";
-    
+
     std::cout << "  Executing scene detection: " << cmd_ss.str() << std::endl;
     int ret = system(cmd_ss.str().c_str());
     if (ret != 0) {
@@ -505,12 +505,12 @@ std::vector<fs::path> ffmpeg_scene_jpgs(const std::string& video_path_str, const
 void extract_frames_for_video(const fs::path& video_file) {
     std::string base_stem = video_file.stem().string();
     fs::path out_dir = FRAMES_DIR / base_stem;
-    
+
     std::cout << "  Extracting frames for " << video_file.filename().string() << " -> " << out_dir.string() << std::endl;
     if (!fs::exists(out_dir)) {
         fs::create_directories(out_dir);
     }
-    
+
     // Temporary directory for ffmpeg's initial scene cuts (will be cleaned up)
     fs::path temp_scene_cut_dir = out_dir / "scene_cuts_temp";
 
@@ -544,7 +544,7 @@ void extract_frames_for_video(const fs::path& video_file) {
             fs::remove(png_path);
             continue;
         }
-        
+
         // Frame number from filename (e.g., "123.png")
         int frame_no = 0;
         try {
@@ -563,7 +563,7 @@ void extract_frames_for_video(const fs::path& video_file) {
         new_name_ss << final_frame_idx << "_" << std::fixed << std::setprecision(2) << timestamp << ".png";
         fs::path final_frame_path = out_dir / new_name_ss.str();
         cv::imwrite(final_frame_path.string(), final_img);
-        
+
         fs::remove(png_path); // Clean up temp png
         final_frame_idx++;
     }
@@ -582,9 +582,9 @@ void extract_frames_for_video(const fs::path& video_file) {
         }
         long total_frames = static_cast<long>(cap.get(cv::CAP_PROP_FRAME_COUNT));
         long step = std::max(1L, total_frames / (MIN_FRAMES + 1));
-        
+
         // Start fallback frames from where scene detection left off, or from 1 if no scenes found
-        int current_fallback_count = final_frame_idx; 
+        int current_fallback_count = final_frame_idx;
 
         for (int i = 0; (current_fallback_count <= MIN_FRAMES) && i < (MIN_FRAMES*2); ++i) { // Limit iterations
             long pos = (current_fallback_count -1) * step; // Use current_fallback_count to determine position
@@ -650,7 +650,7 @@ void phase1_crop() {
     if (!fs::exists(CROPPED_DIR)) {
         fs::create_directories(CROPPED_DIR);
     }
-    
+
     std::cout << "Cropping " << vids.size() << " videos with up to " << MAX_WORKERS << " workers..." << std::endl;
     auto start_time = std::chrono::high_resolution_clock::now();
 
@@ -674,7 +674,7 @@ void phase1_crop() {
                             try { futures[i].get(); } catch (const std::exception& e) { std::cerr << "Thread error: " << e.what() << std::endl; }
                             futures.erase(futures.begin() + i);
                             one_completed = true;
-                            break; 
+                            break;
                         }
                     }
                     if (!one_completed) std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Don't busy-wait
@@ -728,7 +728,7 @@ void phase2_extract() {
             std::cerr << "Error extracting frames from " << vid_path.string() << ": " << e.what() << std::endl;
         }
     }
-    
+
     auto end_time = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> diff = end_time - start_time;
     std::cout << "Phase 2 (frame extraction) done in " << std::fixed << std::setprecision(1) << diff.count() << "s" << std::endl;
@@ -766,7 +766,7 @@ int main() {
         std::cerr << "ffprobe not found in PATH. Please install ffprobe." << std::endl;
         return 1;
     }
-    
+
     HAS_CROP_CUDA = ff_has_filter("crop_cuda"); // Re-check, might be useful
     std::cout << "crop_cuda filter available: " << (HAS_CROP_CUDA ? "Yes" : "No") << std::endl;
 

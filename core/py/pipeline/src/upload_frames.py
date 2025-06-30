@@ -12,6 +12,7 @@ upload_frames_async(
     max_workers: int = 4    # concurrent uploads
 )  → None   # fire-and-forget
 """
+
 from __future__ import annotations
 
 import os
@@ -21,10 +22,9 @@ from pathlib import Path
 from typing import Iterable, List
 
 import boto3
-from botocore.client import Config
 from botocore import UNSIGNED
-
-from config.env_config     import settings
+from botocore.client import Config
+from config.env_config import settings
 from config.logging_config import configure_logging
 
 log = configure_logging()

@@ -1,0 +1,5 @@
+{"time": "2025-06-26T14:45:25", "level": "INFO", "module": "httpx", "msg": "HTTP Request: GET http://qdrant.admin.oriane.xyz:6333/ "HTTP/1.1 200 OK""}
+{"time": "2025-06-26T14:45:25", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "Load pretrained SentenceTransformer: jinaai/jina-clip-v2"}
+{"time": "2025-06-26T14:46:00", "level": "INFO", "module": "sentence_transformers.SentenceTransformer", "msg": "1 prompts are loaded, with the keys: ['retrieval.query']"}
+{"time": "2025-06-26T14:46:00", "level": "INFO", "module": "video-pipeline", "msg": "[clip] loaded jinaai/jina-clip-v2 on cuda in 35.6s"}
+{"time": "2025-06-26T14:46:02", "level": "INFO", "module": "httpx", "msg": "HTTP Request: POST http://qdrant.admin.oriane.xyz:6333/collections/watched_frames/points/search "HTTP/1.1 200 OK""}

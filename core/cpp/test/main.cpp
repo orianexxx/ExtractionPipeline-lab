@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
             if (format_ctx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
                 video_stream_index = i;
                 AVCodecParameters *codecpar = format_ctx->streams[i]->codecpar;
-                
+
                 // Try to find hardware decoder first
                 std::string decoder_name_str;
                 switch (codecpar->codec_id) {
@@ -126,7 +126,7 @@ int main(int argc, char *argv[]) {
         }
 
         // 5. Initialize hardware device and context if using a CUVID decoder
-        bool is_hw_decoder = (decoder && (std::string(decoder->name).find("cuvid") != std::string::npos || 
+        bool is_hw_decoder = (decoder && (std::string(decoder->name).find("cuvid") != std::string::npos ||
                                           std::string(decoder->name).find("nvdec") != std::string::npos));
 
         if (is_hw_decoder) {
@@ -164,10 +164,10 @@ int main(int argc, char *argv[]) {
 
         AVPacket *packet = av_packet_alloc();
         if (!packet) throw std::runtime_error("Failed to allocate AVPacket.");
-        
+
         AVFrame *frame = av_frame_alloc();
         if (!frame) throw std::runtime_error("Failed to allocate AVFrame.");
-        
+
         AVFrame *sw_frame = nullptr; // For frames downloaded from GPU if needed
         if (is_hw_decoder) { // Only allocate if we expect HW frames
             sw_frame = av_frame_alloc();
@@ -253,4 +253,3 @@ int main(int argc, char *argv[]) {
 
     return 0;
 }
-

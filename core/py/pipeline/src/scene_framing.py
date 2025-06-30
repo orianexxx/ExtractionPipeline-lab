@@ -17,14 +17,13 @@ Returns the list of written frame paths (chronological order).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Optional, Tuple, Iterable
+from typing import Iterable, List, Optional, Tuple
 
 import cv2
 import numpy as np
-
-from config.env_config      import settings
-from config.logging_config  import configure_logging
-from config.profiler        import profile
+from config.env_config import settings
+from config.logging_config import configure_logging
+from config.profiler import profile
 
 log = configure_logging()
 __all__ = ["extract_frames"]
@@ -38,9 +37,12 @@ def _is_solid_color(img: np.ndarray) -> bool:
     if h < settings.solid_min_dim or w < settings.solid_min_dim:
         return _is_mono(img)
     b, g, r = cv2.split(img)
-    return (np.std(b) < settings.solid_std_thresh and
-            np.std(g) < settings.solid_std_thresh and
-            np.std(r) < settings.solid_std_thresh)
+    return (
+        np.std(b) < settings.solid_std_thresh
+        and np.std(g) < settings.solid_std_thresh
+        and np.std(r) < settings.solid_std_thresh
+    )
+
 
 def _is_mono(img: np.ndarray) -> bool:
     if img is None:
@@ -53,9 +55,11 @@ def _is_mono(img: np.ndarray) -> bool:
         return False
     return np.all(gray == gray[0, 0])
 
+
 # ───────────────────────── internal crop detector ──────────────────────
-def _detect_inner_crop(img: np.ndarray, tol: int = settings.tolerance
-                       ) -> Optional[Tuple[int, int, int, int]]:
+def _detect_inner_crop(
+    img: np.ndarray, tol: int = settings.tolerance
+) -> Optional[Tuple[int, int, int, int]]:
     """Detect letter-box / pillar-box borders – return (x, y, w, h) or None."""
     if img is None:
         return None
@@ -73,29 +77,26 @@ def _detect_inner_crop(img: np.ndarray, tol: int = settings.tolerance
 
     def _blank(line: np.ndarray) -> bool:
         med = np.median(line, axis=0)
-        return np.all(np.sum(np.abs(line.astype(np.int32) - med.astype(np.int32)),
-                             axis=1) <= tol)
+        return np.all(np.sum(np.abs(line.astype(np.int32) - med.astype(np.int32)), axis=1) <= tol)
 
     x0 = next((x for x in range(w) if not _blank(img_bgr[:, x, :])), w)
-    x1 = next((x for x in range(w - 1, -1, -1)
-               if not _blank(img_bgr[:, x, :])), 0)
+    x1 = next((x for x in range(w - 1, -1, -1) if not _blank(img_bgr[:, x, :])), 0)
     y0 = next((y for y in range(h) if not _blank(img_bgr[y, :, :])), h)
-    y1 = next((y for y in range(h - 1, -1, -1)
-               if not _blank(img_bgr[y, :, :])), 0)
+    y1 = next((y for y in range(h - 1, -1, -1) if not _blank(img_bgr[y, :, :])), 0)
 
     if x0 >= x1 or y0 >= y1:
         return None
     return x0, y0, x1 - x0, y1 - y0
 
+
 # ───────────────────────── ffmpeg scene helper ──────────────────────────
 @profile
-def _ffmpeg_scene_frames(src: str, tmp: Path, thresh: float
-                         ) -> List[Path]:
+def _ffmpeg_scene_frames(src: str, tmp: Path, thresh: float) -> List[Path]:
     """
     Call ffmpeg’s scene filter and return PNG files in `tmp`, sorted by PTS.
     """
-    from shutil import which
     import subprocess
+    from shutil import which
 
     ffmpeg = which("ffmpeg") or "ffmpeg"
 
@@ -106,23 +107,29 @@ def _ffmpeg_scene_frames(src: str, tmp: Path, thresh: float
     select = f"select='gt(scene\\,{thresh})'"
 
     cmd = [
-        ffmpeg, "-hide_banner", "-loglevel", "error",
-        "-i", src,
-        "-vf", select,
-        "-vsync", "vfr",
-        "-frame_pts", "1",
-        "-q:v", "2",
+        ffmpeg,
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        src,
+        "-vf",
+        select,
+        "-vsync",
+        "vfr",
+        "-frame_pts",
+        "1",
+        "-q:v",
+        "2",
         pattern,
     ]
     subprocess.run(cmd, check=True)
 
     return sorted(tmp.glob("*.png"), key=lambda p: int(p.stem))
 
+
 # ───────────────────────── frame save helper ────────────────────────────
-def _process_and_save(img: np.ndarray,
-                      outdir: Path,
-                      ts: float,
-                      seq_idx: int) -> bool:
+def _process_and_save(img: np.ndarray, outdir: Path, ts: float, seq_idx: int) -> bool:
     """
     Crop inner borders, re-check informativeness, write PNG.
     Returns True when the frame is kept.
@@ -136,7 +143,7 @@ def _process_and_save(img: np.ndarray,
         x, y, w, h = rect
         if w <= 0 or h <= 0:
             return False
-        img = img[y:y + h, x:x + w]
+        img = img[y : y + h, x : x + w]
 
     if img.shape[0] < 1 or img.shape[1] < 1:
         return False
@@ -151,20 +158,22 @@ def _process_and_save(img: np.ndarray,
         log.warning(f"[frame-save] could not write {fname}: {e}")
         return False
 
+
 # ─────────────────────────── public API ────────────────────────────────
 @profile
-def extract_frames(video: Path,
-                   outdir: Path | None = None,
-                   min_frames: int | None = None,
-                   scene_thresh: float | None = None
-                   ) -> List[Path]:
+def extract_frames(
+    video: Path,
+    outdir: Path | None = None,
+    min_frames: int | None = None,
+    scene_thresh: float | None = None,
+) -> List[Path]:
     """
     Extract cleaned, chronological PNG frames for *one* video.
 
-    • `outdir` defaults to settings.frames_dir / <video-stem>  
+    • `outdir` defaults to settings.frames_dir / <video-stem>
     • Returns list of written frame paths.
     """
-    min_frames   = min_frames   or settings.min_frames
+    min_frames = min_frames or settings.min_frames
     scene_thresh = scene_thresh or settings.scene_thresh
 
     outdir = outdir or (settings.frames_dir / video.stem)
@@ -241,6 +250,7 @@ def extract_frames(video: Path,
     if tmp_scene.exists():
         try:
             import shutil
+
             shutil.rmtree(tmp_scene)
         except OSError:
             pass

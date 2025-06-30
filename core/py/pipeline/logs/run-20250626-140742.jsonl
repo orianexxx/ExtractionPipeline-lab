@@ -1,0 +1,1 @@
+{"time": "2025-06-26T14:07:42", "level": "INFO", "module": "httpx", "msg": "HTTP Request: GET http://qdrant.admin.oriane.xyz:6333/ "HTTP/1.1 200 OK""}

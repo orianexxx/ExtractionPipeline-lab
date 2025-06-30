@@ -38,4 +38,3 @@ aws batch describe-compute-environments \
 aws batch describe-compute-environments \
   --compute-environments ExtractionGPUComputeEnv \
   --query "computeEnvironments[0].status"
-

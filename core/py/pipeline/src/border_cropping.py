@@ -9,16 +9,17 @@ batch_crop(videos:Iterable[Path])         → list[Path]
 All ffmpeg parameters are picked from `settings` so you can tweak them in
 environment variables without touching code.
 """
+
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Iterable, List, Optional
 
-from lib.ffmpeg_utils import detect_crop_ffmpeg, run_ffmpeg_crop
-from config.env_config    import settings
+from config.env_config import settings
 from config.logging_config import configure_logging
-from config.profiler       import profile
+from config.profiler import profile
+from lib.ffmpeg_utils import detect_crop_ffmpeg, run_ffmpeg_crop
 
 log = configure_logging()
 __all__ = ["crop_video", "batch_crop"]
@@ -96,10 +97,7 @@ def batch_crop(videos: Iterable[Path], max_workers: int | None = None) -> List[P
     out: List[Path] = [None] * len(vids)  # type: ignore
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        fut_map = {
-            pool.submit(crop_video, v): idx
-            for idx, v in enumerate(vids)
-        }
+        fut_map = {pool.submit(crop_video, v): idx for idx, v in enumerate(vids)}
         for fut in as_completed(fut_map):
             idx = fut_map[fut]
             try:
