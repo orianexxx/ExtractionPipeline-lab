@@ -1,4 +1,4 @@
-import { 
+import {
   S3Client,
   ListObjectsV2Command,
   ListObjectsV2CommandOutput
@@ -46,7 +46,7 @@ async function countTopLevelPlatformShortcodeFolders() {
     }
 
     console.log(`✅ Batch ${batch}: Listed ${totalObjectsListed} total objects so far, found ${topLevelFolders.size} unique folders.`);
-    
+
     ContinuationToken = listResp.IsTruncated
       ? listResp.NextContinuationToken
       : undefined;
@@ -55,7 +55,7 @@ async function countTopLevelPlatformShortcodeFolders() {
   console.log(`🎯 Done!`);
   console.log(`📦 Found ${topLevelFolders.size} unique platform/shortcode folders.`);
 
-  const csvContent = 'platform,shortcode\n' + 
+  const csvContent = 'platform,shortcode\n' +
     [...topLevelFolders]
       .map(folder => {
         const [platform, shortcode] = folder.split('/');

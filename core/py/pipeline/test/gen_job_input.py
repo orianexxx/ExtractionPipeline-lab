@@ -15,42 +15,43 @@ python make_job_input_from_db.py --limit 5000 --order-col scraped_at \
 """
 
 from __future__ import annotations
-import argparse, json, os, sys
-from typing import List, Dict
+
+import argparse
+import json
+import os
+import sys
+from typing import Dict, List
 
 import psycopg2
-from psycopg2.extras import DictCursor
 from dotenv import load_dotenv
+from psycopg2.extras import DictCursor
 
 # --------------------------------------------------------------------------- #
 # env / CLI                                                                   #
 # --------------------------------------------------------------------------- #
 load_dotenv("../.env")
 
-parser = argparse.ArgumentParser(
-    description="Dump a JOB_INPUT JSON list from insta_contents."
+parser = argparse.ArgumentParser(description="Dump a JOB_INPUT JSON list from insta_contents.")
+parser.add_argument("--limit", type=int, default=10_000, help="How many most-recent rows to export")
+parser.add_argument(
+    "--order-col", default="created_at", help="Timestamp column used for recency sorting"
 )
-parser.add_argument("--limit",     type=int, default=10_000,
-                    help="How many most-recent rows to export")
-parser.add_argument("--order-col", default="created_at",
-                    help="Timestamp column used for recency sorting")
-parser.add_argument("--outfile",   default="job_input.json",
-                    help="Path to write JSON (- for stdout)")
+parser.add_argument("--outfile", default="job_input.json", help="Path to write JSON (- for stdout)")
 args = parser.parse_args()
 
 try:
-    limit      = int(args.limit)
-    order_col  = args.order_col
+    limit = int(args.limit)
+    order_col = args.order_col
 except ValueError:
     sys.exit("limit must be an integer")
 
 # --------------------------------------------------------------------------- #
 # connect                                                                     #
 # --------------------------------------------------------------------------- #
-DB_HOST     = os.getenv("DB_HOST")
-DB_PORT     = os.getenv("DB_PORT", "5432")
-DB_NAME     = os.getenv("DB_NAME")
-DB_USER     = os.getenv("DB_USER")
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = os.getenv("DB_PORT", "5432")
+DB_NAME = os.getenv("DB_NAME")
+DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):

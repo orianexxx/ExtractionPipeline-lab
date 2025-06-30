@@ -15,21 +15,25 @@ Usage examples (from project root):
   python -m src.search_playground --text "dogs dancing under the rain" --top_k 15
 """
 
-import argparse, os, io, sys, json, pathlib
+import argparse
+import io
+import json
+import os
+import pathlib
+import sys
 from collections import defaultdict
 
 import boto3
 import cv2
 import numpy as np
-from PIL import Image
 import torch
-
+from PIL import Image
 from qdrant_client import QdrantClient, models
 from src.models.jina_clip_v2 import encode_images_pil, encode_texts
 
-DIM   = 512
-COLL  = "video_frames"
-DEV   = "cuda" if torch.cuda.is_available() else "cpu"
+DIM = 512
+COLL = "video_frames"
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
 cl = QdrantClient(host="localhost", port=6333)
 
@@ -39,6 +43,7 @@ def to_payload(hit):
     p = hit.payload
     return f"{p['platform']}/{p['video']} frame={p['frame']} sec={p['second']:.2f}  score={hit.score:.4f}"
 
+
 def search_vec(vec, top_k=10, flt=None):
     return cl.search(
         collection_name=COLL,
@@ -47,14 +52,17 @@ def search_vec(vec, top_k=10, flt=None):
         query_filter=flt,
     )
 
+
 def search_image(path, top_k=10, flt=None):
     img = Image.open(path).convert("RGB")
     vec = encode_images_pil([img], dim=DIM)[0][:DIM]
     return search_vec(vec, top_k, flt)
 
+
 def search_text(prompt, top_k=10, flt=None):
     vec = encode_texts([prompt], dim=DIM)[0][:DIM]
     return search_vec(vec, top_k, flt)
+
 
 def video_to_frames(path, fps=1):
     cap = cv2.VideoCapture(path)
@@ -72,13 +80,14 @@ def video_to_frames(path, fps=1):
         i += 1
     cap.release()
 
+
 def aggregate_video_hits(hits_per_frame, top_k):
     """Collapse many frame-level hits into video-level ranking."""
     scores = defaultdict(float)
     for hits in hits_per_frame:
         for h in hits:
             vid = h.payload["video"]
-            scores[vid] = max(scores[vid], h.score)   # keep best hit score
+            scores[vid] = max(scores[vid], h.score)  # keep best hit score
     return sorted(scores.items(), key=lambda x: -x[1])[:top_k]
 
 
@@ -88,7 +97,7 @@ if __name__ == "__main__":
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--image", help="Path to query image")
     g.add_argument("--video", help="Path to query video (samples --fps)")
-    g.add_argument("--text",  help="Text prompt")
+    g.add_argument("--text", help="Text prompt")
     ap.add_argument("--fps", type=float, default=1.0, help="Frames/sec for video sampling")
     ap.add_argument("--top_k", type=int, default=10)
     args = ap.parse_args()

@@ -1,9 +1,9 @@
-/*** DEPRECATED 
+/*** DEPRECATED
  * because frames are now stored in a separate bucket
- * no longer in oriane-contents, now uses oriane-frames s3 
+ * no longer in oriane-contents, now uses oriane-frames s3
  * ***/
 
-import { 
+import {
   S3Client,
   ListObjectsV2Command,
   ListObjectsV2CommandOutput
@@ -73,7 +73,7 @@ async function countRemainingFramesFoldersOptimized() {
   console.log(`📦 Found ${allPrefixes.size} unique "frames" folders remaining.`);
   console.log([...allPrefixes]);
 
-  const csvContent = 'platform,shortcode\n' + 
+  const csvContent = 'platform,shortcode\n' +
     [...allPrefixes]
       .map(folder => {
         const [platform, shortcode] = folder.split('/');

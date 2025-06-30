@@ -12,6 +12,7 @@ batch_download(items:Iterable[dict], workdir:Path) → list[Path]
 `items` must contain at least {"platform","code"}.
 Network errors are swallowed and logged so the pipeline can keep going.
 """
+
 from __future__ import annotations
 
 import os
@@ -22,36 +23,36 @@ import boto3
 from botocore import UNSIGNED
 from botocore.client import Config
 from botocore.exceptions import ClientError
-
-from config.env_config          import settings
-from config.logging_config  import configure_logging
-from config.profiler        import profile
+from config.env_config import settings
+from config.logging_config import configure_logging
+from config.profiler import profile
 
 log = configure_logging()
 __all__ = ["download_video", "batch_download"]
 
 # ─────────────────────── S3 client helper ──────────────────────────
-_S3: boto3.client | None = None     # start empty
+_S3: boto3.client | None = None  # start empty
+
 
 def _get_s3():
     global _S3
-    if _S3 is None:                 # build exactly once, but *after* .env loaded
+    if _S3 is None:  # build exactly once, but *after* .env loaded
         if os.getenv("AWS_ACCESS_KEY_ID"):
             _S3 = boto3.client("s3", region_name=settings.aws_region)
         else:
             _S3 = boto3.client(
-                "s3", region_name=settings.aws_region,
+                "s3",
+                region_name=settings.aws_region,
                 config=Config(signature_version=UNSIGNED),
             )
     return _S3  # singleton
 
+
 # ─────────────────────── public helpers ────────────────────────────
 @profile
-def download_video(platform: str,
-                   code: str,
-                   workdir: Path,
-                   *,
-                   overwrite: bool = False) -> Optional[Path]:
+def download_video(
+    platform: str, code: str, workdir: Path, *, overwrite: bool = False
+) -> Optional[Path]:
 
     workdir.mkdir(parents=True, exist_ok=True)
     dst = workdir / f"{code}.mp4"
@@ -83,8 +84,7 @@ def download_video(platform: str,
 
 
 @profile
-def batch_download(items: Iterable[Dict[str, str]],
-                   workdir: Path) -> List[Path]:
+def batch_download(items: Iterable[Dict[str, str]], workdir: Path) -> List[Path]:
     """
     Download many videos; preserves order.  Missing files are *not*
     included in the returned list (they're simply skipped).
@@ -92,7 +92,7 @@ def batch_download(items: Iterable[Dict[str, str]],
     paths: List[Path] = []
     for itm in items:
         platform = itm.get("platform")
-        code     = itm.get("code")
+        code = itm.get("code")
         if not platform or not code:
             log.warning(f"[download] bad item {itm} – skipping")
             continue
@@ -106,23 +106,25 @@ def batch_download(items: Iterable[Dict[str, str]],
 
 # ───────────────────────── CLI helper ──────────────────────────────
 if __name__ == "__main__":
-    import argparse, json, sys
+    import argparse
+    import json
+    import sys
 
     parser = argparse.ArgumentParser(description="Download raw videos from S3.")
     parser.add_argument(
-        "items",
-        help='JSON string, e.g. \'[{"platform":"instagram","code":"abcd"}]\''
+        "items", help='JSON string, e.g. \'[{"platform":"instagram","code":"abcd"}]\''
     )
     parser.add_argument(
-        "-o", "--out",
+        "-o",
+        "--out",
         type=Path,
         default=Path("videos"),
-        help="Local working directory for .mp4 files"
+        help="Local working directory for .mp4 files",
     )
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Re-download even if the file already exists locally"
+        help="Re-download even if the file already exists locally",
     )
     args = parser.parse_args()
 

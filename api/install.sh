@@ -10,7 +10,7 @@ VENV_DIR=".venv"
 PYTHON_CMD="python3.12"
 CORE_REQS_PATH="../core/py/pipeline/requirements.txt"
 API_REQS_PATH="requirements.txt"
- 
+
 # --- Helper functions for cleaner output ---
 info() {
     echo "🚀 [INFO] $1"

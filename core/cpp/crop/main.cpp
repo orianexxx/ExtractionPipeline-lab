@@ -109,7 +109,7 @@ static int init_filters(AVCodecContext *dec_ctx_for_filter_props) {
     std::cout << "Buffer Source Args: " << src_args.str() << std::endl;
 
     ret = avfilter_graph_create_filter(&buffersrc_ctx_global,
-                                     buffersrc_filter_ptr, "in", 
+                                     buffersrc_filter_ptr, "in",
                                      src_args.str().c_str(), // Now includes pix_fmt=cuda
                                      nullptr, filter_graph_global);
     if (ret < 0) {
@@ -134,7 +134,7 @@ static int init_filters(AVCodecContext *dec_ctx_for_filter_props) {
     // Now declare pix_fmt_desc and perform logic that might jump to end
     {
         const AVPixFmtDescriptor *pix_fmt_desc = av_pix_fmt_desc_get(AV_PIX_FMT_CUDA);
-        
+
         if (pix_fmt_desc && (pix_fmt_desc->flags & AV_PIX_FMT_FLAG_HWACCEL)) {
             if (dec_ctx_for_filter_props->hw_frames_ctx) {
                 src_par->hw_frames_ctx = av_buffer_ref(dec_ctx_for_filter_props->hw_frames_ctx);
@@ -143,11 +143,11 @@ static int init_filters(AVCodecContext *dec_ctx_for_filter_props) {
                     ret = AVERROR(ENOMEM);
                     goto end;
                 }
-                std::cout << "AVBufferSrcParameters: Will provide hw_frames_ctx with format " 
+                std::cout << "AVBufferSrcParameters: Will provide hw_frames_ctx with format "
                           << av_get_pix_fmt_name(AV_PIX_FMT_CUDA) << std::endl;
             } else {
                 std::cerr << "Error: Using AV_PIX_FMT_CUDA, but dec_ctx_for_filter_props->hw_frames_ctx is NULL." << std::endl;
-                ret = AVERROR(EINVAL); 
+                ret = AVERROR(EINVAL);
                 goto end;
             }
         } else {
@@ -155,7 +155,7 @@ static int init_filters(AVCodecContext *dec_ctx_for_filter_props) {
         }
     }
 
-    std::cout << "Attempting to set AVBufferSrcParameters with hw_frames_ctx " 
+    std::cout << "Attempting to set AVBufferSrcParameters with hw_frames_ctx "
               << (src_par->hw_frames_ctx ? "set" : "NULL") << std::endl;
 
     ret = av_buffersrc_parameters_set(buffersrc_ctx_global, src_par);
@@ -354,7 +354,7 @@ int main(int argc, char *argv[]) {
                     case AV_CODEC_ID_HEVC: preferred_decoder_name = "hevc_cuvid"; break;
                     case AV_CODEC_ID_VP9:  preferred_decoder_name = "vp9_cuvid";  break;
                     // Add other CUDA supported codecs if needed, e.g., AV1, MJPEG
-                    case AV_CODEC_ID_AV1:  preferred_decoder_name = "av1_cuvid";  break; 
+                    case AV_CODEC_ID_AV1:  preferred_decoder_name = "av1_cuvid";  break;
                     default: break;
                 }
                 if (!preferred_decoder_name.empty()) {
@@ -377,9 +377,9 @@ int main(int argc, char *argv[]) {
         if (avcodec_parameters_to_context(decoder_ctx, codecpar) < 0) {
             throw std::runtime_error("Failed to copy codec params to decoder context.");
         }
-        
+
         // Set decoder properties not always copied by parameters_to_context
-        decoder_ctx->width = codecpar->width; 
+        decoder_ctx->width = codecpar->width;
         decoder_ctx->height = codecpar->height;
         if (video_avstream->time_base.num != 0 && video_avstream->time_base.den != 0) {
             decoder_ctx->time_base = video_avstream->time_base;
@@ -469,7 +469,7 @@ int main(int argc, char *argv[]) {
                   << decoder_ctx->width << "x" << decoder_ctx->height
                   << " fmt: " << av_get_pix_fmt_name(decoder_ctx->pix_fmt)
                   << " tb: " << decoder_ctx->time_base.num << "/" << decoder_ctx->time_base.den << std::endl;
-        
+
         // Validate crop parameters against actual video dimensions
         if (CROP_X_val + CROP_W_val > decoder_ctx->width || CROP_Y_val + CROP_H_val > decoder_ctx->height) {
             std::cerr << "Warning: Crop dimensions (X+W or Y+H) exceed video dimensions ("
@@ -486,7 +486,7 @@ int main(int argc, char *argv[]) {
         // Setup Encoder (h264_nvenc)
         const AVCodec *encoder_codec = avcodec_find_encoder_by_name("h264_nvenc");
         if (!encoder_codec) throw std::runtime_error("h264_nvenc encoder not found. Ensure NVIDIA drivers and FFmpeg are correctly installed.");
-        
+
         AVStream *out_stream = avformat_new_stream(output_format_ctx_global, nullptr);
         if (!out_stream) throw std::runtime_error("Failed allocating output stream.");
 
@@ -497,8 +497,8 @@ int main(int argc, char *argv[]) {
         encoder_ctx_global->width = CROP_W_val;
         encoder_ctx_global->height = CROP_H_val;
         // NVENC works with CUDA frames directly or common YUV formats if hw_frames_ctx is set up
-        encoder_ctx_global->pix_fmt = AV_PIX_FMT_CUDA; 
-        
+        encoder_ctx_global->pix_fmt = AV_PIX_FMT_CUDA;
+
         // Timebase: Encoder timebase should match the output stream's timebase for simplicity.
         // A common high-resolution timebase for video is 1/90000.
         // Or, match decoder's framerate if possible.
@@ -526,7 +526,7 @@ int main(int argc, char *argv[]) {
         if (output_format_ctx_global->oformat->flags & AVFMT_GLOBALHEADER) {
             encoder_ctx_global->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
-        
+
         // Prepare a temporary decoder context properties for filter initialization
         // This context describes the data entering the filter graph (i.e., output of the decoder)
         AVPixelFormat temp_decoder_pix_fmt_for_filter_init;
@@ -544,16 +544,16 @@ int main(int argc, char *argv[]) {
                 std::cout << "Warning: SW Decoder pix_fmt still unknown, defaulting to YUV420P for filter init." << std::endl;
             }
         }
-        
+
         AVCodecContext* temp_dec_ctx_for_filter = avcodec_alloc_context3(nullptr); // No need to pass 'decoder' here
         if(!temp_dec_ctx_for_filter) throw std::runtime_error("Failed to alloc temp decoder ctx for filter init");
-        
+
         temp_dec_ctx_for_filter->width = decoder_ctx->width;
         temp_dec_ctx_for_filter->height = decoder_ctx->height;
         temp_dec_ctx_for_filter->time_base = decoder_ctx->time_base; // Use actual decoder time_base
         temp_dec_ctx_for_filter->sample_aspect_ratio = decoder_ctx->sample_aspect_ratio;
         temp_dec_ctx_for_filter->pix_fmt = temp_decoder_pix_fmt_for_filter_init;
-        
+
         std::cout << "Using time_base for filter init: " << temp_dec_ctx_for_filter->time_base.num << "/" << temp_dec_ctx_for_filter->time_base.den << std::endl;
 
         if(is_hw_decoder) {
@@ -612,7 +612,7 @@ int main(int argc, char *argv[]) {
         std::cout << "Encoder " << encoder_codec->name << " opened. Expecting "
                   << av_get_pix_fmt_name(encoder_ctx_global->pix_fmt)
                   << " " << encoder_ctx_global->width << "x" << encoder_ctx_global->height << std::endl;
-        
+
         // Copy encoder parameters to output stream
         if (avcodec_parameters_from_context(out_stream->codecpar, encoder_ctx_global) < 0) {
             throw std::runtime_error("Failed to copy encoder params to output stream.");
@@ -657,7 +657,7 @@ int main(int argc, char *argv[]) {
                         std::cerr << "Error during decoding (receiving frame): " << av_error_to_string(ret) << std::endl;
                         goto end_processing_loop; // Fatal error
                     }
-                    
+
                     // For HW decoded frames, ensure hw_frames_ctx is set
                     if (frame->format == AV_PIX_FMT_CUDA && !frame->hw_frames_ctx) {
                         if (decoder_ctx->hw_frames_ctx) {
@@ -707,13 +707,13 @@ int main(int argc, char *argv[]) {
                              std::cerr << "Error while receiving frame from filtergraph: " << av_error_to_string(ret) << std::endl;
                              goto end_processing_loop;
                         }
-                        
+
                         if (frame_count == 0 && frame_count < 1) { // Log first filtered frame
                              std::cout << "First filtered frame format: " << av_get_pix_fmt_name((AVPixelFormat)filt_frame->format)
                                        << " (width " << filt_frame->width << " height " << filt_frame->height << " pts " << filt_frame->pts
                                        << " hw_ctx: " << (filt_frame->hw_frames_ctx ? "Set" : "NULL") << ")" << std::endl;
                         }
-                        
+
                         // Ensure filtered CUDA frames have hw_frames_ctx for the encoder
                          if (filt_frame->format == AV_PIX_FMT_CUDA && !filt_frame->hw_frames_ctx && encoder_ctx_global->hw_frames_ctx) {
                              filt_frame->hw_frames_ctx = av_buffer_ref(encoder_ctx_global->hw_frames_ctx);
@@ -722,7 +722,7 @@ int main(int argc, char *argv[]) {
                              std::cerr << "Error: Filtered CUDA frame has no hw_frames_ctx, and encoder_ctx has no suitable one." << std::endl;
                              // This could lead to encoder failure.
                         }
-                        
+
                         // If filter messed up PTS, try to restore from original frame's PTS
                         if (filt_frame->pts == AV_NOPTS_VALUE) {
                             filt_frame->pts = frame->pts; // Or a rescaled version if timebases differ
@@ -755,7 +755,7 @@ int main(int argc, char *argv[]) {
             ret = avcodec_receive_frame(decoder_ctx, frame);
             if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) break;
             if (ret < 0) { std::cerr << "Error flushing decoder final frames: " << av_error_to_string(ret) << std::endl; break;}
-            
+
             if (frame->format == AV_PIX_FMT_CUDA && !frame->hw_frames_ctx && decoder_ctx->hw_frames_ctx) {
                 frame->hw_frames_ctx = av_buffer_ref(decoder_ctx->hw_frames_ctx);
             }
@@ -785,7 +785,7 @@ int main(int argc, char *argv[]) {
             }
             av_frame_unref(frame);
         }
-        
+
     end_flush_filter:
         // Flush Filter Graph
         std::cout << "Flushing filter graph..." << std::endl;

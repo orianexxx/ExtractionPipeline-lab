@@ -223,3 +223,11 @@ cython_debug/
 .pypirc
 
 node_modules
+
+# Large test assets
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp

@@ -1,1 +1,387 @@
 # TODO
+
+---
+# Oriane Extraction Pipeline – Kubernetes Manifests
+# This single file contains all the resources required to run the
+# Extraction Pipeline in production.  Feel free to split it into
+# smaller files or integrate with Kustomize/Helm as you see fit.
+#
+# IMPORTANT: Replace every <change-me> / <your_registry> / <api.your-domain.com>
+# placeholder before applying.
+
+# ───────────────────────── 1. Namespace ───────────────────────────────
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oriane
+  labels:
+    app.kubernetes.io/name: oriane
+    environment: production
+---
+# ───────────── 2. ConfigMap – non-sensitive API settings ──────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: oriane
+  labels:
+    app: oriane-api
+    tier: backend
+
+data:
+  API_NAME: "Oriane Search API"
+  API_PORT: "8000"
+  # Vector DB
+  QDRANT_URL: "http://qdrant:6333"
+  QDRANT_COLLECTION: "watched_frames"
+  # Local data paths (mounted as emptyDir or PVC if needed)
+  VP_OUTPUT_DIR: "/data/output"
+  VP_TMP_DIR: "/data/tmp/videos"
+  VP_FRAMES_DIR: "/data/tmp/frames"
+  VP_LOGS_DIR: "/data/logs"
+  VP_REPORTS_DIR: "/data/reports"
+  # Performance knobs
+  VP_SAMPLE_FPS: "0.1"
+  VP_MAX_WORKERS: "4"
+  VP_BATCH_SIZE: "8"
+  # Model selection
+  CLIP_MODEL: "jinaai/jina-clip-v2"
+---
+# ───────────── 3. Secret – sensitive credentials (placeholders) ───────
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-secrets
+  namespace: oriane
+  labels:
+    app: oriane-api
+    tier: backend
+
+type: Opaque
+stringData:
+  API_KEY: "<change-me>"
+  AWS_ACCESS_KEY_ID: "<change-me>"
+  AWS_SECRET_ACCESS_KEY: "<change-me>"
+  QDRANT_KEY: "<change-me>"
+  POSTGRES_PASSWORD: "<change-me>"
+  POSTGRES_USER: "oriane"
+  DATABASE_URL: "postgresql://oriane:<change-me>@postgres:5432/oriandb"
+---
+# ───────────── 4. PostgreSQL – storage claim ──────────────────────────
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: oriane
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: "standard"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: oriane
+  labels:
+    app: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "oriandb"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: api-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: api-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: oriane
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: postgres
+---
+# ───────────── 5. Qdrant – storage claim ──────────────────────────────
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-data
+  namespace: oriane
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: "standard"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qdrant
+  namespace: oriane
+  labels:
+    app: qdrant
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qdrant
+  template:
+    metadata:
+      labels:
+        app: qdrant
+    spec:
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.14.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: QDRANT__SERVICE__API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: api-secrets
+                  key: QDRANT_KEY
+          ports:
+            - containerPort: 6333  # REST
+            - containerPort: 6334  # gRPC
+          volumeMounts:
+            - name: data
+              mountPath: /qdrant/storage
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: qdrant-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: oriane
+  labels:
+    app: qdrant
+spec:
+  type: ClusterIP
+  selector:
+    app: qdrant
+  ports:
+    - name: rest
+      port: 6333
+      targetPort: 6333
+    - name: grpc
+      port: 6334
+      targetPort: 6334
+---
+# ───────────── 6. API Deployment & Service ────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oriane-api
+  namespace: oriane
+  labels:
+    app: oriane-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: oriane-api
+  template:
+    metadata:
+      labels:
+        app: oriane-api
+    spec:
+      containers:
+        - name: api
+          image: "<your_registry>/oriane-api:latest"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: api-config
+            - secretRef:
+                name: api-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: 8000
+            periodSeconds: 10
+            initialDelaySeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 15
+            initialDelaySeconds: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /data/tmp
+      restartPolicy: Always
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oriane-api
+  namespace: oriane
+  labels:
+    app: oriane-api
+spec:
+  type: ClusterIP
+  selector:
+    app: oriane-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+# ───────────── 7. Horizontal Pod Autoscaler ───────────────────────────
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: oriane-api-hpa
+  namespace: oriane
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: oriane-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+# ───────────── 8. Ingress (nginx + cert-manager) ─────────────────────
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: oriane-api-ingress
+  namespace: oriane
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-body-size: "64m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/client-body-buffer-size: "64k"
+    nginx.ingress.kubernetes.io/upstream-keepalive: "32"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+spec:
+  tls:
+    - hosts:
+        - "<api.your-domain.com>"
+      secretName: oriane-api-tls
+  rules:
+    - host: "<api.your-domain.com>"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: oriane-api
+                port:
+                  number: 80
+---
+# ───────────── 9. NetworkPolicy – restrict egress ────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-internal
+  namespace: oriane
+spec:
+  podSelector:
+    matchLabels:
+      app: oriane-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+        - podSelector:
+            matchLabels:
+              app: qdrant
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6333
+        - protocol: TCP
+          port: 6334
+---
+# ───────────── 10. PodDisruptionBudget – API ─────────────────────────
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: oriane-api-pdb
+  namespace: oriane
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: oriane-api

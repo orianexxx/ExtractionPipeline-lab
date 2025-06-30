@@ -1,6 +1,6 @@
 # Oriane Video-to-Embedding Pipeline
 
-![CI](https://img.shields.io/badge/status-alpha-orange)  
+![CI](https://img.shields.io/badge/status-alpha-orange)
 End-to-end extractor that turns raw Instagram videos into searchable CLIP
 embeddings stored in Qdrant.
 
@@ -116,8 +116,8 @@ Adjust them in `.env` or via `docker run -e` flags.
 
 ## 5. Extending / debugging
 
-• **Swap models**: point `CLIP_MODEL` to any 512-dim CLIP variant.  
-• **Experiment with thresholds**: nearly every magic number lives in env vars.  
+• **Swap models**: point `CLIP_MODEL` to any 512-dim CLIP variant.
+• **Experiment with thresholds**: nearly every magic number lives in env vars.
 • **Profiling**: each phase is wrapped by `@profile` – set
 `PROFILE_JSON=run.prof` to dump Chrome-compatible traces.
 

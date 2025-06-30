@@ -54,4 +54,3 @@ message(STATUS "AVCODEC_LIBRARIES: ${AVCODEC_LIBRARIES}")
 message(STATUS "CUDAToolkit_INCLUDE_DIRS: ${CUDAToolkit_INCLUDE_DIRS}")
 message(STATUS "CUDAToolkit_LIBRARIES: ${CUDAToolkit_LIBRARIES}") # This will list CUDA libraries like cudart, etc.
 message(STATUS "CUDA Version: ${CUDAToolkit_VERSION}")
-

@@ -8,15 +8,16 @@ can stay agnostic of the underlying module layout.
 """
 
 import boto3
-from fastapi import HTTPException
 from config.env_config import settings
+from fastapi import HTTPException
 
 batch_client = boto3.client(
     "batch",
     aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
     aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
-    region_name=settings.aws_region
+    region_name=settings.aws_region,
 )
+
 
 def trigger_video_pipeline_job(video_code: str, platform: str = "s3_upload"):
     """
@@ -29,21 +30,23 @@ def trigger_video_pipeline_job(video_code: str, platform: str = "s3_upload"):
         # The command here is what your Docker container in AWS Batch will run.
         # It uses your core pipeline's CLI capabilities.
         command = [
-            "python", "-m", "pipeline_runner", # A new runner script
+            "python",
+            "-m",
+            "pipeline_runner",  # A new runner script
             "process_single",
-            "--platform", platform,
-            "--code", video_code
+            "--platform",
+            platform,
+            "--code",
+            video_code,
         ]
 
         response = batch_client.submit_job(
             jobName=f"video-processing-{platform}-{video_code.replace('.', '-')}",
             jobQueue=settings.BATCH_JOB_QUEUE,
             jobDefinition=settings.BATCH_JOB_DEFINITION,
-            containerOverrides={
-                'command': command
-            }
+            containerOverrides={"command": command},
         )
-        job_id = response['jobId']
+        job_id = response["jobId"]
         print(f"Submitted Batch job {job_id} for video {video_code}")
         return job_id
     except Exception as e:

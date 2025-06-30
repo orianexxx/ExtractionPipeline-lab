@@ -5,10 +5,11 @@ and queries the Qdrant 'watched_frames' collection.
 
 Usage: python3 test/search/search_text.py --text "a dog playing on the grass"
 """
+import argparse
 import os
 import sys
-import argparse
 from pathlib import Path
+
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient
 
@@ -28,9 +29,7 @@ def main():
     parser.add_argument("--text", required=True, help="Text query to embed.")
     parser.add_argument("--limit", type=int, default=5, help="Number of results to return.")
     parser.add_argument(
-        "--collection",
-        default="watched_frames",
-        help="Name of the Qdrant collection to search."
+        "--collection", default="watched_frames", help="Name of the Qdrant collection to search."
     )
     args = parser.parse_args()
 
@@ -57,7 +56,7 @@ def main():
         query_vector=vector,
         limit=args.limit,
         with_payload=True,  # Include the payload data in the results
-        with_vectors=False, # We usually don't need to see the vector itself
+        with_vectors=False,  # We usually don't need to see the vector itself
     )
 
     # Display results cleanly
@@ -69,6 +68,7 @@ def main():
         # Pretty print the payload dictionary
         for key, value in hit.payload.items():
             print(f"  {key:<15}: {value}")
+
 
 if __name__ == "__main__":
     main()

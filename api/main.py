@@ -21,5 +21,5 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(settings.api_port),
         reload=True,
-        reload_dirs=["api"] # Watch for changes only in the 'api' directory
+        reload_dirs=["api"],  # Watch for changes only in the 'api' directory
     )

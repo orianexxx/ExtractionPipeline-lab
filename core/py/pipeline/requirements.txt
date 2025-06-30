@@ -22,7 +22,7 @@ tqdm>=4.66,<5.0
 
 ############  Vector DB  ############
 # 1.x has the stable gRPC implementation; 2.x introduces breaking API changes.
-qdrant-client[grpc]>=1.14,<2.0   
+qdrant-client[grpc]>=1.14,<2.0
 
 ############  Computer-Vision stack ############
 opencv-python-headless>=4.10,<5.0

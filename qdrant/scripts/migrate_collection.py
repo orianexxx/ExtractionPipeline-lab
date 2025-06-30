@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
+import json
 import os
 import sys
-import json
-import requests
 
+import requests
+from dotenv import load_dotenv
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as rest
-from dotenv import load_dotenv
 
 # ─── Load env ────────────────────────────────────────────────────────
 HERE = os.path.dirname(__file__)
 load_dotenv(dotenv_path=os.path.join(HERE, "..", "pipeline/.env"))
 
-LOCAL_URL   = "http://localhost:6333"
-REMOTE_URL  = os.getenv("QDRANT_URL")    # e.g. http://qdrant.admin.oriane.xyz:6333
-API_KEY     = os.getenv("QDRANT_KEY")
-COLLECTION  = "video_frames"
-VECTOR_DIM  = 512
-DISTANCE    = rest.Distance.COSINE      # or rest.Distance.Euclid, etc.
-BATCH_SIZE  = 500
-SCROLL_LIMIT= 1_000_000                 # fetch all locally in one go
+LOCAL_URL = "http://localhost:6333"
+REMOTE_URL = os.getenv("QDRANT_URL")  # e.g. http://qdrant.admin.oriane.xyz:6333
+API_KEY = os.getenv("QDRANT_KEY")
+COLLECTION = "video_frames"
+VECTOR_DIM = 512
+DISTANCE = rest.Distance.COSINE  # or rest.Distance.Euclid, etc.
+BATCH_SIZE = 500
+SCROLL_LIMIT = 1_000_000  # fetch all locally in one go
 
 if not REMOTE_URL or not API_KEY:
     print("❌ QDRANT_URL and QDRANT_KEY must be set in env or .env", file=sys.stderr)

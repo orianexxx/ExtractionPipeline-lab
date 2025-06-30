@@ -1,6 +1,6 @@
 {
     "type": "EC2",
-    "imageId": "ami-0e76a1d67c7ef3543", 
+    "imageId": "ami-0e76a1d67c7ef3543",
     "allocationStrategy": "BEST_FIT_PROGRESSIVE",
     "minvCpus": 0,
     "maxvCpus": 8,

@@ -11,11 +11,13 @@ Usage:
 """
 
 from __future__ import annotations
+
+import argparse
+import json
 import os
 import sys
-import json
-import argparse
 from pathlib import Path
+
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
 
@@ -47,7 +49,7 @@ def create_collection_from_config(config_path: Path):
     # --- 1. Load Configuration ---
     print(f"📄 Loading configuration from: {config_path}")
     try:
-        with open(config_path, 'r') as f:
+        with open(config_path, "r") as f:
             config = json.load(f)
         collection_name = config["collection_name"]
         vector_params = config["vector_params"]
@@ -93,7 +95,6 @@ def create_collection_from_config(config_path: Path):
     except Exception as e:
         sys.exit(f"❌  An error occurred during collection creation: {e}")
 
-
     # --- 4. Create Payload Indexes (if they don't exist) ---
     try:
         info = client.get_collection(collection_name=collection_name)
@@ -108,7 +109,9 @@ def create_collection_from_config(config_path: Path):
             print(f"➕  Creating payload index for '{field_name}'...")
             schema_type_enum = SCHEMA_TYPE_MAP.get(index_config["field_schema"].upper())
             if not schema_type_enum:
-                print(f"⚠️  Warning: Invalid schema type '{index_config['field_schema']}' for field '{field_name}'. Skipping.")
+                print(
+                    f"⚠️  Warning: Invalid schema type '{index_config['field_schema']}' for field '{field_name}'. Skipping."
+                )
                 continue
 
             client.create_payload_index(
@@ -120,7 +123,6 @@ def create_collection_from_config(config_path: Path):
             print(f"    Index for '{field_name}' created.")
     except Exception as e:
         sys.exit(f"❌  An error occurred during payload index creation: {e}")
-
 
     # --- 5. Final Summary ---
     print("\n─ Final Collection Summary ─")

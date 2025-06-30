@@ -8,9 +8,11 @@ It first fetches all point IDs and then processes them in batches.
 """
 
 from __future__ import annotations
+
 import os
 import sys
 from datetime import datetime, timezone
+
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
 
@@ -49,29 +51,31 @@ def run_migration():
             collection_name=SOURCE_COLLECTION_NAME,
             limit=40000,  # Set limit higher than your total points
             with_payload=False,
-            with_vectors=False
+            with_vectors=False,
         )
         source_ids = [point.id for point in all_source_points]
-        
+
         if not source_ids:
             print(f"⚠️  Source collection '{SOURCE_COLLECTION_NAME}' is empty. Nothing to migrate.")
             return
         print(f"Found {len(source_ids)} total points to migrate.")
 
     except Exception as e:
-        sys.exit(f"❌ Could not access or fetch IDs from source collection '{SOURCE_COLLECTION_NAME}'. Error: {e}")
+        sys.exit(
+            f"❌ Could not access or fetch IDs from source collection '{SOURCE_COLLECTION_NAME}'. Error: {e}"
+        )
 
     # --- Step 2: Iterate through IDs in batches and process ---
     total_migrated = 0
     for i in range(0, len(source_ids), BATCH_SIZE):
-        id_batch = source_ids[i:i + BATCH_SIZE]
+        id_batch = source_ids[i : i + BATCH_SIZE]
 
         # Retrieve the full data for the current batch of IDs
         source_points = client.retrieve(
             collection_name=SOURCE_COLLECTION_NAME,
             ids=id_batch,
             with_payload=True,
-            with_vectors=True
+            with_vectors=True,
         )
 
         new_points_to_upsert = []
@@ -79,15 +83,15 @@ def run_migration():
             source_payload = point.payload
 
             # --- Apply Transformation Logic ---
-            video_filename = source_payload.get('video', '')
-            video_code = video_filename.removesuffix('.mp4')
+            video_filename = source_payload.get("video", "")
+            video_code = video_filename.removesuffix(".mp4")
 
             new_payload = {
                 "platform": "instagram",
                 "video_code": video_code,
-                "path": source_payload.get('path'),
-                "frame_number": source_payload.get('frame_idx'),
-                "frame_second": source_payload.get('timestamp_s'),
+                "path": source_payload.get("path"),
+                "frame_number": source_payload.get("frame_idx"),
+                "frame_second": source_payload.get("timestamp_s"),
                 "created_at": migration_timestamp,
             }
 
@@ -95,16 +99,14 @@ def run_migration():
                 models.PointStruct(
                     id=point.id,
                     vector=point.vector,
-                    payload={k: v for k, v in new_payload.items() if v is not None}
+                    payload={k: v for k, v in new_payload.items() if v is not None},
                 )
             )
 
         # Upsert the transformed batch
         if new_points_to_upsert:
             client.upsert(
-                collection_name=DEST_COLLECTION_NAME,
-                points=new_points_to_upsert,
-                wait=True
+                collection_name=DEST_COLLECTION_NAME, points=new_points_to_upsert, wait=True
             )
 
         total_migrated += len(new_points_to_upsert)

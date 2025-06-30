@@ -16,6 +16,7 @@ from typing import List
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+
 @lru_cache(maxsize=1)
 def _ensure_pipeline_on_path() -> None:
     """Add the pipeline root to *sys.path* once.
@@ -52,10 +53,10 @@ def get_text_embedding(prompt: str) -> List[float]:
 
 def get_image_embedding(image) -> List[float]:
     """Return a single CLIP embedding for an image (L2-normalised).
-    
+
     Args:
         image: PIL Image object or image data that can be processed by the CLIP model
-    
+
     Returns:
         List[float]: The embedding vector for the image
     """

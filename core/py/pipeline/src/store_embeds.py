@@ -23,20 +23,22 @@ Example item structure (same as original frames_embeddings.py):
     }
 }
 """
+
 from __future__ import annotations
 
-import itertools, time
+import itertools
+import time
 from typing import Any, Dict, Iterable, List
 
-from qdrant_client import QdrantClient, models
-
-from config.env_config     import settings
+from config.env_config import settings
 from config.logging_config import configure_logging
-from config.profiler       import profile
+from config.profiler import profile
+from qdrant_client import QdrantClient, models
 
 log = configure_logging()
 
 _QD: QdrantClient | None = None  # singleton
+
 
 def _client() -> QdrantClient:
     """Lazy initialiser – prefer gRPC for speed, fall back to REST."""
@@ -64,9 +66,7 @@ def _ensure_collection() -> None:
     log.info(f"[qdrant] creating collection '{settings.collection}'")
     cl.create_collection(
         collection_name=settings.collection,
-        vectors_config=models.VectorParams(
-            size=settings.dim, distance=models.Distance.COSINE
-        ),
+        vectors_config=models.VectorParams(size=settings.dim, distance=models.Distance.COSINE),
     )
 
 
@@ -91,11 +91,11 @@ def upsert_embeddings(points: List[Dict[str, Any]], *, batch: int | None = None)
         log.warning("[qdrant] no points to upsert")
         return
 
-    cl     = _client()
-    batch  = batch or settings.batch_size
-    total  = len(points)
+    cl = _client()
+    batch = batch or settings.batch_size
+    total = len(points)
     pushed = 0
-    t0     = time.perf_counter()
+    t0 = time.perf_counter()
 
     for chunk in _chunks(points, batch):
         cl.upsert(

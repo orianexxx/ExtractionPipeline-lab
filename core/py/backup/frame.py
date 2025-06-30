@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 import os
 import subprocess
-import cv2
-import numpy as np
 from glob import glob
 
+import cv2
+import numpy as np
+
 # ─── Config ──────────────────────────────────────────────────────────────────
-INPUT_DIR       = '../tmp/cropped'
-OUTPUT_DIR      = '../output'
-MIN_FRAMES      = 3             # at least this many frames per video
-THRESHOLD       = 0.2           # FFmpeg scene threshold
-FFMPEG_PATH     = 'ffmpeg'      # or full path to ffmpeg binary
-IMAGE_CROP_TOL  = 10            # pixel‐difference threshold for cropping margins
+INPUT_DIR = "../tmp/cropped"
+OUTPUT_DIR = "../output"
+MIN_FRAMES = 3  # at least this many frames per video
+THRESHOLD = 0.2  # FFmpeg scene threshold
+FFMPEG_PATH = "ffmpeg"  # or full path to ffmpeg binary
+IMAGE_CROP_TOL = 10  # pixel‐difference threshold for cropping margins
 # ───────────────────────────────────────────────────────────────────────────────
+
 
 def detect_image_crop(img: np.ndarray, tol: int = IMAGE_CROP_TOL):
     """
@@ -67,31 +69,40 @@ def detect_image_crop(img: np.ndarray, tol: int = IMAGE_CROP_TOL):
 
     return (x0, y0, x1 - x0, y1 - y0)
 
+
 def ffmpeg_extract_with_pts(video_path: str, out_dir: str, threshold: float):
     """
     Dump one JPG per scene cut into out_dir, file named by frame number.
     Returns list of (file_path, frame_no).
     """
     os.makedirs(out_dir, exist_ok=True)
-    pattern = os.path.join(out_dir, '%d.png')
+    pattern = os.path.join(out_dir, "%d.png")
     cmd = [
         FFMPEG_PATH,
-        '-hide_banner', '-loglevel', 'error',
-        '-i', video_path,
-        '-vf', f"select='gt(scene,{threshold})'",
-        '-vsync', 'vfr',
-        '-frame_pts', '1',
-        '-q:v', '2',
-        pattern
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        video_path,
+        "-vf",
+        f"select='gt(scene,{threshold})'",
+        "-vsync",
+        "vfr",
+        "-frame_pts",
+        "1",
+        "-q:v",
+        "2",
+        pattern,
     ]
     subprocess.run(cmd, check=True)
 
     entries = []
-    for p in glob(os.path.join(out_dir, '*.png')):
+    for p in glob(os.path.join(out_dir, "*.png")):
         frame_no = int(os.path.splitext(os.path.basename(p))[0])
         entries.append((p, frame_no))
     entries.sort(key=lambda x: x[1])
     return entries
+
 
 def process_video(path: str):
     base = os.path.splitext(os.path.basename(path))[0]
@@ -119,11 +130,11 @@ def process_video(path: str):
         rect = detect_image_crop(img)
         if rect:
             x, y, w, h = rect
-            img = img[y:y+h, x:x+w]
+            img = img[y : y + h, x : x + w]
 
         # drop if fully blank after crop
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        if np.all(gray == gray[0,0]):
+        if np.all(gray == gray[0, 0]):
             os.remove(old_path)
             continue
 
@@ -152,10 +163,10 @@ def process_video(path: str):
             rect = detect_image_crop(frame)
             if rect:
                 x, y, w, h = rect
-                frame = frame[y:y+h, x:x+w]
+                frame = frame[y : y + h, x : x + w]
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            if np.all(gray == gray[0,0]):
+            if np.all(gray == gray[0, 0]):
                 continue
 
             seconds = frame_no / fps
@@ -167,13 +178,15 @@ def process_video(path: str):
     else:
         print(f"  Done with {idx-1} frames (≥{MIN_FRAMES})")
 
+
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     for fname in sorted(os.listdir(INPUT_DIR)):
-        if not fname.lower().endswith('.mp4'):
+        if not fname.lower().endswith(".mp4"):
             continue
         process_video(os.path.join(INPUT_DIR, fname))
     print("All done.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

@@ -1,11 +1,15 @@
+import secrets
+
+from config.env_config import settings
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from config.env_config import settings
-import secrets
 
 security = HTTPBasic()
 
-def authenticate(username: str, password: str, credentials: HTTPBasicCredentials = Depends(security)):
+
+def authenticate(
+    username: str, password: str, credentials: HTTPBasicCredentials = Depends(security)
+):
     """
     Basic authentication dependency function.
     """
@@ -18,6 +22,7 @@ def authenticate(username: str, password: str, credentials: HTTPBasicCredentials
             headers={"WWW-Authenticate": "Basic"},
         )
     return credentials.username
+
 
 def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
     """

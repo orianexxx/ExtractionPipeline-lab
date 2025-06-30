@@ -7,21 +7,22 @@ Expects one env var, JOB_INPUT:
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import sys
 import tempfile
 import traceback
-import importlib
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
+
 import boto3
+import psycopg2
 from botocore import UNSIGNED
 from botocore.client import Config
-import psycopg2
+from dotenv import load_dotenv
 from psycopg2 import sql
 from psycopg2.errors import ForeignKeyViolation
-from dotenv import load_dotenv
 
 # ---------------------------------------------------------------------------
 # initialisation
@@ -29,15 +30,15 @@ from dotenv import load_dotenv
 load_dotenv(".env")
 
 # AWS / S3 config
-AWS_REGION        = os.getenv("AWS_REGION", "us-east-1")
-S3_VIDEOS_BUCKET  = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
-S3_FRAMES_BUCKET  = os.getenv("S3_FRAMES_BUCKET", "oriane-frames")
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+S3_VIDEOS_BUCKET = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
+S3_FRAMES_BUCKET = os.getenv("S3_FRAMES_BUCKET", "oriane-frames")
 
 # DB config (Aurora Postgres)
-DB_HOST     = os.getenv("DB_HOST", "")
-DB_PORT     = os.getenv("DB_PORT", "5432")
-DB_NAME     = os.getenv("DB_NAME", "")
-DB_USER     = os.getenv("DB_USER", "")
+DB_HOST = os.getenv("DB_HOST", "")
+DB_PORT = os.getenv("DB_PORT", "5432")
+DB_NAME = os.getenv("DB_NAME", "")
+DB_USER = os.getenv("DB_USER", "")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
 if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
@@ -47,19 +48,11 @@ if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
 if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
     s3 = boto3.client("s3", region_name=AWS_REGION)
 else:
-    s3 = boto3.client(
-        "s3",
-        region_name=AWS_REGION,
-        config=Config(signature_version=UNSIGNED)
-    )
+    s3 = boto3.client("s3", region_name=AWS_REGION, config=Config(signature_version=UNSIGNED))
 
 # open a single shared DB connection
 _pg_conn = psycopg2.connect(
-    host=DB_HOST,
-    port=DB_PORT,
-    dbname=DB_NAME,
-    user=DB_USER,
-    password=DB_PASSWORD
+    host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASSWORD
 )
 _pg_conn.autocommit = True  # we commit per statement
 
@@ -71,9 +64,11 @@ frames_embeddings = importlib.import_module("frames_embeddings")
 def log(msg: str) -> None:
     print(msg, flush=True)
 
+
 # ---------------------------------------------------------------------------
 # S3 helpers
 # ---------------------------------------------------------------------------
+
 
 def download_video(platform: str, code: str, workdir: Path) -> Path:
     key = f"{platform}/{code}/video.mp4"
@@ -86,33 +81,33 @@ def download_video(platform: str, code: str, workdir: Path) -> Path:
         return None
     return dst
 
+
 def upload_frames(platform: str, code: str, framedir: Path) -> None:
     for p in framedir.glob("*.png"):
         key = f"{platform}/{code}/{p.name}"
         log(f"  ↑ {S3_FRAMES_BUCKET}/{key}")
-        s3.upload_file(
-            str(p),
-            S3_FRAMES_BUCKET,
-            key,
-            ExtraArgs={"ContentType": "image/png"}
-        )
+        s3.upload_file(str(p), S3_FRAMES_BUCKET, key, ExtraArgs={"ContentType": "image/png"})
+
 
 # ---------------------------------------------------------------------------
 # Aurora Postgres helpers
 # ---------------------------------------------------------------------------
 
+
 def mark_done(code: str, cropped: bool, number_of_frames: int) -> None:
     """Update insta_content row for this code."""
     with _pg_conn.cursor() as cur:
         cur.execute(
-            sql.SQL("""
+            sql.SQL(
+                """
                 UPDATE insta_content
                 SET is_extracted = TRUE,
                     is_cropped   = %s,
                     frames       = %s
                 WHERE code = %s
-            """),
-            [cropped, number_of_frames, code]
+            """
+            ),
+            [cropped, number_of_frames, code],
         )
 
 
@@ -123,11 +118,13 @@ def record_err(code: str, err: Exception) -> None:
     try:
         with _pg_conn.cursor() as cur:
             cur.execute(
-                sql.SQL("""
+                sql.SQL(
+                    """
                   INSERT INTO extraction_errors(code, error)
                   VALUES (%s, %s)
-                """),
-                [code, str(err)]
+                """
+                ),
+                [code, str(err)],
             )
     except ForeignKeyViolation:
         # insta_content row may not exist yet—ignore
@@ -138,23 +135,24 @@ def record_err(code: str, err: Exception) -> None:
 # main pipeline
 # ---------------------------------------------------------------------------
 
+
 def process_item(item: Dict[str, Any], workdir: Path) -> None:
     platform: str = item["platform"]
-    code: str      = item["code"]
+    code: str = item["code"]
     try:
         video_path = download_video(platform, code, workdir)
 
         # configure crop module directories
-        crop_n_frame.INPUT_DIR   = workdir
+        crop_n_frame.INPUT_DIR = workdir
         crop_n_frame.CROPPED_DIR = workdir / "tmp"
-        crop_n_frame.FRAMES_DIR  = workdir / "frames"
+        crop_n_frame.FRAMES_DIR = workdir / "frames"
 
         crop_n_frame.phase1_crop()
         crop_n_frame.phase2_extract_sorted_frames()
         crop_n_frame.phase3_deduplicate_frames()
-        
+
         cropped_file = crop_n_frame.CROPPED_DIR / f"{code}.mp4"
-        cropped      = cropped_file.exists()
+        cropped = cropped_file.exists()
 
         frame_dir = crop_n_frame.FRAMES_DIR / code
         upload_frames(platform, code, frame_dir)

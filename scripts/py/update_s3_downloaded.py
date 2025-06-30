@@ -1,29 +1,29 @@
+import logging
 import math
 import os
-import logging
-from typing import List, Dict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Dict, List
 
 import boto3
+import psycopg2
 from botocore.exceptions import ClientError
 from dotenv import load_dotenv
-import psycopg2
 
 # ─── Configuration ────────────────────────────────────────────────────────────
 load_dotenv()
 
-S3_BUCKET   = os.getenv('S3_VIDEOS_BUCKET', 'oriane-contents')
-AWS_REGION  = os.getenv('AWS_REGION', 'us-east-1')
+S3_BUCKET = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 
-DB_HOST     = os.getenv("DB_HOST", "")
-DB_PORT     = os.getenv("DB_PORT", "5432")
-DB_NAME     = os.getenv("DB_NAME", "")
-DB_USER     = os.getenv("DB_USER", "")
+DB_HOST = os.getenv("DB_HOST", "")
+DB_PORT = os.getenv("DB_PORT", "5432")
+DB_NAME = os.getenv("DB_NAME", "")
+DB_USER = os.getenv("DB_USER", "")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
-BATCH_SIZE  = 1000
+BATCH_SIZE = 1000
 MAX_WORKERS = 12
-CHUNK_SIZE  = 100
+CHUNK_SIZE = 100
 
 if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
     raise RuntimeError("DB_HOST, DB_NAME, DB_USER and DB_PASSWORD must be set")
@@ -32,20 +32,17 @@ if not all([DB_HOST, DB_NAME, DB_USER, DB_PASSWORD]):
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-s3_client = boto3.client('s3', region_name=AWS_REGION)
+s3_client = boto3.client("s3", region_name=AWS_REGION)
 
 # open a single shared DB connection
 _pg_conn = psycopg2.connect(
-    host=DB_HOST,
-    port=DB_PORT,
-    dbname=DB_NAME,
-    user=DB_USER,
-    password=DB_PASSWORD
+    host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASSWORD
 )
 _pg_conn.autocommit = True
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
+
 
 def fetch_pending_codes(limit: int) -> List[str]:
     """Page through up to `limit` rows where is_downloaded is False."""
@@ -57,7 +54,7 @@ def fetch_pending_codes(limit: int) -> List[str]:
              WHERE is_downloaded = FALSE
              LIMIT %s
             """,
-            (limit,)
+            (limit,),
         )
         return [row[0] for row in cur.fetchall()]
 
@@ -69,8 +66,8 @@ def video_exists(code: str) -> bool:
         s3_client.head_object(Bucket=S3_BUCKET, Key=key)
         return True
     except ClientError as e:
-        err = e.response['Error']['Code']
-        if err in ('404', 'NoSuchKey'):
+        err = e.response["Error"]["Code"]
+        if err in ("404", "NoSuchKey"):
             return False
         # transient error: re-raise so we can log+skip
         raise
@@ -78,9 +75,10 @@ def video_exists(code: str) -> bool:
 
 # ─── Main Loop ────────────────────────────────────────────────────────────────
 
+
 def main():
     total_checked = 0
-    total_marked  = 0
+    total_marked = 0
 
     while True:
         codes = fetch_pending_codes(BATCH_SIZE)
@@ -114,7 +112,7 @@ def main():
                            SET is_downloaded = TRUE
                          WHERE code = ANY(%s)
                         """,
-                        (chunk,)
+                        (chunk,),
                     )
                 logger.info(f"   → chunk {idx+1}/{num_chunks}: marked {len(chunk)} codes")
             total_marked += len(found)
@@ -125,5 +123,5 @@ def main():
     logger.info(f"🏁 Finished: total_checked={total_checked}, total_marked={total_marked}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

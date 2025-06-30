@@ -10,14 +10,17 @@ except ImportError:  # pragma: no cover – fallback for package-relative layout
 
 router = APIRouter()
 
+
 class TextSearchRequest(BaseModel):
     prompt: str
     limit: int = 5
+
 
 class SearchResult(BaseModel):
     id: str
     score: float
     payload: dict
+
 
 @router.post("/", response_model=list[SearchResult])
 async def search_by_text(request: TextSearchRequest) -> list[SearchResult]:
@@ -37,8 +40,7 @@ async def search_by_text(request: TextSearchRequest) -> list[SearchResult]:
 
     # 3️⃣  Normalise the raw ScoredPoint objects to the API schema.
     results: list[SearchResult] = [
-        SearchResult(id=str(hit.id), score=hit.score, payload=hit.payload or {})
-        for hit in hits
+        SearchResult(id=str(hit.id), score=hit.score, payload=hit.payload or {}) for hit in hits
     ]
 
     return results

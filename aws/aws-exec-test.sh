@@ -1,4 +1,4 @@
-#!/bin/bash 
+#!/bin/bash
 
 aws batch submit-job \
   --job-name extraction-run \

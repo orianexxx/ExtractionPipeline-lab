@@ -1,129 +1,130 @@
-# Search Embeddings API
+# Oriane Search API
 
-A lightweight FastAPI micro-service that converts user queries into CLIP embeddings and performs similarity search against a Qdrant vector store. It is designed to be the gateway in Oriane's video extraction pipeline, allowing clients to quickly discover relevant video frames by text (and soon, image) queries.
+## Overview
 
-## Features
+The Oriane Search API is a modular and scalable microservice built with FastAPI. It serves as a gateway in Oriane's video extraction pipeline, enabling high-performance search functionalities through cutting-edge embedding technologies and an intuitive interface for interacting with visual content.
 
-- 🚀 Built with FastAPI for performance and automatic OpenAPI docs (Swagger UI)
-- 🔍 `/search-by/text` endpoint for semantic search
-- ⚡ Pluggable services layer (embeddings, Qdrant, AWS Batch)
-- 📦 Ready-to-run via Docker or bare-metal Python
-- 🖥️ GPU-friendly base image (CUDA) for model acceleration
+## Key Features
 
-## Quick start (local)
+- **FastAPI**: Leverages FastAPI for asynchronous execution and automatic OpenAPI documentation.
+- **Embeddings Search**: Utilize the power of CLIP embeddings for semantic search against a Qdrant vector store.
+- **Dockerized Deployment**: Seamlessly deployable via Docker for efficient resource utilization, supporting both GPU and CPU.
+- **Flexible Endpoints**: Offers a variety of endpoints to handle content addition and search queries effectively.
+- **GPU Acceleration**: Uses CUDA-enabled functions for model acceleration and efficient video processing.
 
-1. **Clone & create virtual-env**
+## Quick Start Guide
+
+### Local Development
+
+1. **Clone the Repository**:
    ```bash
    git clone <repo> && cd ExtractionPipeline/api
+   ```
+
+2. **Set Up a Virtual Environment**:
+   ```bash
    python -m venv .venv
    source .venv/bin/activate
    ```
-2. **Install dependencies**
+
+3. **Install Dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
-3. **Configure environment**
-   Copy `.env.example` (or create a new `.env`) in `api/` and adjust values:
-   ```bash
-   API_PORT=8000
-   QDRANT_URL=http://localhost:6333
-   QDRANT_COLLECTION=watched_frames
-   QDRANT_DIM=512
-   # … additional variables (AWS credentials, etc.)
-   ```
-4. **Run the dev server (hot-reload)**
+
+4. **Configure Environment**:
+   Copy `.env.sample` to `.env` and update configuration as needed.
+
+5. **Start Development Server**:
    ```bash
    ./run-dev.sh
-   # or directly
-   uvicorn main:app --reload --port $API_PORT
    ```
-5. Open `http://localhost:8000/api/docs` in your browser to explore the API.
 
-## Running with Docker
+6. **Explore via Swagger UI**:
+   Open `http://localhost:8000/api/docs` to access the API documentation.
+
+### Docker Deployment
 
 ```bash
-# Build
-cd api
+# Build the Docker image
 docker build -t search-api .
 
-# Run (ports & env-file)
+# Run the Docker container
 docker run --env-file .env -p 8000:8000 search-api
 ```
 
-## API Reference
+## API Endpoints
 
-### `GET /` – Health-check
+### Add Content
 
-Returns a simple status payload.
+- **POST /add-content/image/{user_id}**: Upload a single image and add it to the content library.
+- **POST /add-content/image/batch/{user_id}**: Upload and process multiple images in a batch.
+- **POST /add-content/video/{user_id}**: Upload videos for frame extraction and embedding generation.
 
-### `POST /search-by/text`
+### Search
 
-Search for similar frames given a natural language prompt.
+- **POST /search-by/text**: Perform text-based search against stored embeddings.
+- **POST /search-by/image**: Execute image-based search queries.
 
-Request body
+### User Content Search
 
-```json
-{
-  "prompt": "A cat sitting on a sofa",
-  "limit": 5
-}
+- **POST /search-by-user-content/user-image**: Search for similar content using a user's uploaded image.
+- **POST /search-by-user-content/user-video**: Use frames from a user's uploaded video to search.
+
+### Embeddings
+
+- **POST /get-embeddings**: Retrieve an embedding by its ID and collection.
+
+### Root and Debug
+
+- **GET /**: Check API health status.
+- **GET /debug/settings**: Retrieve current settings being used by the API.
+
+## Video Processing Pipeline
+
+The video processing pipeline is a core component of this service, leveraging GPU acceleration to rapidly process and index video content. It involves several stages:
+
+1. **Upload and Extraction**:
+   - Users upload videos to a designated S3 bucket.
+   - Frames are extracted locally using OpenCV and FFmpeg.
+
+2. **Frame Upload**:
+   - Extracted frames are uploaded back to S3.
+   - Retry logic ensures reliability in network transmissions.
+
+3. **Embedding Generation**:
+   - GPU-accelerated processing generates embeddings for extracted frames.
+   - Utilizes the CLIP model to encode high-dimensional feature vectors.
+
+4. **Storage in Qdrant**:
+   - Frame embeddings are stored in Qdrant, organized and searchable by vector similarity.
+
+## Environment Configuration
+
+Central configuration is handled through `config/env_config.py` and environment variables defined in `.env`. This includes specifying API authentication details, S3, and Qdrant configurations.
+
+### Example Configuration in `.env`:
+
+```env
+API_PORT=8000
+QDRANT_URL=http://localhost:6333
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
 ```
 
-Successful response (example)
+Ensure that all necessary environment variables are set for deployment.
 
-```json
-[
-  {
-    "id": "abc123",
-    "score": 0.94,
-    "payload": { "title": "Cute cat" }
-  }
-]
-```
+## Testing and Development
 
-> ℹ️ Additional endpoints (image search, content ingestion) are scaffolded in `controllers/` and will be activated in future iterations.
+- Use `pytest` for running tests and verifying API functionality.
+- Continuous testing augmentation with pre-commit hooks is supported.
+- Scripts like `run.sh` simplify the testing and deployment processes.
 
-## Environment variables
+## Conclusion
 
-Key settings are centralized in `config/env_config.py`. The most common variables are:
-
-| Variable                | Purpose                           | Default          |
-| ----------------------- | --------------------------------- | ---------------- |
-| `API_PORT`              | Port exposed by Uvicorn           | `8000`           |
-| `QDRANT_URL`            | URL of Qdrant instance            | –                |
-| `QDRANT_KEY`            | Optional API key for Qdrant Cloud | ""               |
-| `QDRANT_COLLECTION`     | Vector collection name            | `watched_frames` |
-| `AWS_REGION`            | AWS region for Batch/S3           | `us-east-1`      |
-| `AWS_ACCESS_KEY_ID`     | IAM credentials                   | –                |
-| `AWS_SECRET_ACCESS_KEY` | IAM credentials                   | –                |
-
-See the source file for a complete list.
-
-## Project layout
-
-```
-api/
-├── app.py                # FastAPI factory & router inclusion
-├── main.py               # Uvicorn entrypoint
-├── controllers/          # Request handlers (Routers)
-├── services/             # Integration with external systems
-├── config/               # env & logging configuration
-├── tests/                # Pytest test-suite
-├── requirements.txt      # Python deps
-├── Dockerfile            # Container build
-└── run-dev.sh | run.sh   # Helper scripts
-```
-
-## Testing
-
-```bash
-pytest -q
-```
-
-## Contributing
-
-Pull requests are welcome! Please open an issue first to discuss major changes.
+Oriane Search API is positioned as a robust solution for connecting rich media content with semantic search functionalities, driven by advanced machine learning models. The API provides a clear, extensible platform for development and deployment in production environments.
 
 ---
 
-© 2024 Oriane – All rights reserved.
+© 2025 Oriane – All rights reserved.
