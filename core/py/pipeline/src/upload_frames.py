@@ -95,9 +95,21 @@ def upload_frames_async(
     prefix = f"{platform}/{code}"
 
     def _bg():
-        log.info(f"[upload] → s3://{bucket}/{prefix}/  ({len(paths)} frames)")
+        log.info(f"🚀 [upload] → s3://{bucket}/{prefix}/  ({len(paths)} frames)")
+        completed = 0
         with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="s3u") as pool:
-            pool.map(lambda p: _upload_one(p, bucket, prefix), paths)
-        log.info(f"[upload] done  {code}")
+            futures = [pool.submit(_upload_one, p, bucket, prefix) for p in paths]
+            for future in futures:
+                try:
+                    future.result()  # Wait for completion and catch exceptions
+                    completed += 1
+                    if len(paths) > 5 and completed % max(1, len(paths) // 5) == 0:
+                        progress = (completed / len(paths)) * 100
+                        log.debug(
+                            f"📤 [upload] progress: {completed}/{len(paths)} ({progress:.0f}%)"
+                        )
+                except Exception as e:
+                    log.warning(f"❌ [upload] frame upload failed: {e}")
+        log.info(f"✅ [upload] done  {code}")
 
     threading.Thread(target=_bg, name=f"uploader-{code}", daemon=True).start()

@@ -21,7 +21,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
 
-load_dotenv("core/py/pipeline/.env")
+load_dotenv("../../core/py/pipeline/.env")
 
 # --- Helper Mappings from String to Qdrant Enum ---
 

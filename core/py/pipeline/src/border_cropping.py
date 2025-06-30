@@ -63,7 +63,7 @@ def crop_video(src: Path, dst: Path | None = None) -> Path:
 
     # 2) act on result ---------------------------------------------
     if rect:
-        log.debug(f"[crop] {src.name} detected rect {rect}")
+        log.debug(f"🎬 [crop] {src.name} detected borders ✂️ applying crop {rect}")
         try:
             run_ffmpeg_crop(
                 src,
@@ -75,10 +75,10 @@ def crop_video(src: Path, dst: Path | None = None) -> Path:
                 cq=settings.crop_cq,
             )
         except Exception as e:
-            log.exception(f"[crop] ffmpeg failed – fall back copy: {e}")
+            log.exception(f"❌ [crop] ffmpeg failed – falling back to copy: {e}")
             _copy(src, dst)
     else:
-        log.warning(f"[crop] {src.name} no crop detected – copying")
+        log.warning(f"⚠️ [crop] {src.name} no borders detected 📋 copying original")
         _copy(src, dst)
 
     return dst

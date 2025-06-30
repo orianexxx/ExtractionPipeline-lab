@@ -49,7 +49,7 @@ def _client() -> QdrantClient:
             api_key=settings.qdrant_key or None,
             prefer_grpc=True,
         )
-        log.info(f"[qdrant] connected → {settings.qdrant_url}")
+        log.info(f"🔗 [qdrant] connected → {settings.qdrant_url}/")
         _ensure_collection()
     return _QD
 
@@ -109,4 +109,4 @@ def upsert_embeddings(points: List[Dict[str, Any]], *, batch: int | None = None)
         )
         pushed += len(chunk)
 
-    log.info(f"[qdrant] upserted {pushed}/{total} pts in {time.perf_counter() - t0:.2f}s")
+    log.info(f"✅ [qdrant] upserted {pushed}/{total} pts in {time.perf_counter() - t0:.2f}s")
