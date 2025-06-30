@@ -5,7 +5,7 @@
 #
 # IMPORTANT: Replace every <change-me> / <your_registry> / <api.your-domain.com>
 # placeholder before applying.
-
+---
 # ───────────────────────── 1. Namespace ───────────────────────────────
 apiVersion: v1
 kind: Namespace
