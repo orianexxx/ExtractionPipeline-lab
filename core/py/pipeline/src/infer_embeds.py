@@ -14,6 +14,7 @@ algorithmic behaviour (same model, same 512-D cosine-normalised vectors). :conte
 
 from __future__ import annotations
 
+import contextlib
 import re
 import time
 from pathlib import Path
@@ -119,6 +120,11 @@ def encode_image_batch(
     tried_cpu = False
     warned_cpu = False
 
+    # Log encoding start
+    log.debug(
+        f"🖼️ [embed] starting batch encoding of {len(pil_imgs)} images with batch_size={bs_current}"
+    )
+
     while True:
         try:
             autocast_ctx = (
@@ -137,6 +143,7 @@ def encode_image_batch(
             torch.cuda.empty_cache()
             if vecs.shape[1] != settings.dim:
                 vecs = vecs[:, : settings.dim]
+            log.debug(f"✅ [embed] successfully encoded {len(vecs)} image vectors")
             return [v.tolist() for v in vecs]  # ← SUCCESS
 
         # ---------- CUDA OOM: back-off -----------------------------

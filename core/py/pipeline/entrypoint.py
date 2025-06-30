@@ -122,12 +122,19 @@ def upload_frames(platform: str, code: str) -> int:
 
 
 # ───────────── single item orchestrator ────────────────────────────
-def process_item(item: Dict[str, Any], workdir: Path) -> None:
+def process_item(item: Dict[str, Any], workdir: Path, item_idx: int, total_items: int) -> None:
     platform = item["platform"]
     code = item["code"]
 
+    # Log item progress
+    item_progress = ((item_idx + 1) / total_items) * 100
+    log.info(
+        f"🔄 [item {item_idx + 1}/{total_items}] processing {code} ({item_progress:.1f}% total)"
+    )
+    log.info(f"⬇️ [download] ↓ s3://{S3_VIDEOS_BUCKET}/{platform}/{code}/video.mp4")
     try:
         # ----- 0) fetch or locate source video -----------------------
+        log.info(f"[download] ↓ s3://{S3_VIDEOS_BUCKET}/{platform}/{code}/video.mp4")
         local_mp4 = workdir / f"{code}.mp4"
         if not local_mp4.exists():
             # download (handles anonymous or signed clients automatically)
@@ -144,10 +151,9 @@ def process_item(item: Dict[str, Any], workdir: Path) -> None:
         cropped = (settings.tmp_dir / local_mp4.name).exists()
         mark_done(code, cropped, frames)
 
-        log.info(f"[ok] {code}: frames={frames}")
-
+        log.info(f"✅ [ok] {code}: frames={frames}")
     except Exception as exc:
-        log.error(f"[fail] {code}: {exc}")
+        log.error(f"❌ [fail] {code}: {exc}")
         traceback.print_exc()
         record_err(code, exc)
 
@@ -164,18 +170,18 @@ def main() -> None:
         sys.exit(f"JOB_INPUT is not valid JSON: {e}")
 
     log.info(
-        f"[batch] {len(items)} item(s) received  |  "
+        f"📎 [batch] {len(items)} item(s) received  |  "
         f"LOCAL_MODE={LOCAL_MODE}  SKIP_UPLOAD={SKIP_UPLOAD}"
     )
 
     # use a temp dir for videos; frames/tmp dirs are already configured in settings
     with tempfile.TemporaryDirectory() as td:
         workdir = Path(td)
-        for itm in items:
+        for idx, itm in enumerate(items):
             if not {"platform", "code"} <= itm.keys():
                 log.warning(f"[skip] bad item structure: {itm}")
                 continue
-            process_item(itm, workdir)
+            process_item(itm, workdir, idx, len(items))
 
 
 if __name__ == "__main__":

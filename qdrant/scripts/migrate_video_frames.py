@@ -23,7 +23,7 @@ DEST_COLLECTION_NAME = "watched_frames"
 BATCH_SIZE = 256
 
 # --- Environment and Connection ---
-load_dotenv("../../.env")
+load_dotenv("../../core/py/pipeline/.env", override=True)
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_KEY = os.getenv("QDRANT_KEY")
 

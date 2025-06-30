@@ -87,7 +87,7 @@ def remove_duplicates(frames: Iterable[Path], *, delete: bool = True) -> List[Pa
         log.warning("[dedup] no frames supplied – skipping")
         return []
 
-    log.info(f"[dedup] processing {len(frame_paths)} frames for duplicates")
+    log.info(f"🔍 [dedup] processing {len(frame_paths)} frames for duplicates")
 
     hashes: Dict[int, Path] = {}
     kept: List[Path] = []
@@ -114,7 +114,7 @@ def remove_duplicates(frames: Iterable[Path], *, delete: bool = True) -> List[Pa
             hashes[h] = p
             kept.append(p)
 
-    log.info(f"[dedup] kept {len(kept)}, removed {removed} duplicates")
+    log.info(f"✅ [dedup] kept {len(kept)}, removed {removed} duplicates")
     return kept
 
 

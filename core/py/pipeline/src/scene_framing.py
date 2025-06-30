@@ -179,13 +179,17 @@ def extract_frames(
     outdir = outdir or (settings.frames_dir / video.stem)
     outdir.mkdir(parents=True, exist_ok=True)
 
-    log.info(f"[extract] {video.name} → {outdir.relative_to(outdir.parent.parent)}")
+    log.info(
+        f"🎬 [extract] Starting scene extraction for {video.name} ➡ {outdir.relative_to(outdir.parent.parent)}"
+    )
 
     # ------------------------------------------------------------------ #
     # 1) initial candidate frames via ffmpeg scene detection             #
     # ------------------------------------------------------------------ #
+    log.debug(f"🔍 [extract] Initiating ffmpeg scene detection with threshold={scene_thresh}.")
     tmp_scene = outdir / "_scene_tmp"
     scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+    log.debug(f"✅ [extract] ffmpeg identified {len(scene_paths)} potential scene changes.")
 
     # ------------------------------------------------------------------ #
     # 2) FPS / total frame probe                                         #
