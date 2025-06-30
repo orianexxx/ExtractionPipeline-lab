@@ -4,10 +4,10 @@
 set -e
 
 # Configuration
-VERSION="1.1.0"
+VERSION="1.0.0"
 ACCOUNT_ID="509399609859"
 AWS_REGION="us-east-1"
-IMAGE_NAME="oriane-api-gpu"
+IMAGE_NAME="oriane-search-api-v1"
 ECR_REPO="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}"
 ROLE="OrianeCollector"
 

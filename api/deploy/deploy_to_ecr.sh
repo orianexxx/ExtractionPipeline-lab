@@ -7,19 +7,21 @@
 set -e
 
 # Configuration - Update these values for your environment
-VERSION="0.0.1"
+VERSION="1.0.0"
 ACCOUNT_ID="509399609859"
 AWS_REGION="us-east-1"
 IMAGE_NAME="oriane-search-api-v1"
-ECR_REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}"
+REGISTRY_DOMAIN="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 REPOSITORY_NAME="${REPOSITORY_NAME:-oriane-search-api-v1-dev}"
+# Full ECR repository URI (registry domain + repository name)
+ECR_REPO="${REGISTRY_DOMAIN}/${REPOSITORY_NAME}"
 IMAGE_TAG="${IMAGE_TAG:-1.0.0}"
 ROLE="OrianeCollector"
 
 echo "🚀 Building image and pushing to ECR"
 echo "==============================="
-echo "Registry: $ECR_REGISTRY"
-echo "Repository: $REPOSITORY_NAME"
+echo "Registry domain: $REGISTRY_DOMAIN"
+echo "Repository URI: $ECR_REPO"
 echo "Tag: $IMAGE_TAG"
 echo "Region: $AWS_REGION"
 echo ""
@@ -58,7 +60,7 @@ echo "✅ Image built successfully"
 # Step 2: Authenticate with ECR
 echo "2. Authenticating with ECR..."
 aws ecr get-login-password --region $AWS_REGION | \
-    docker login --username AWS --password-stdin $ECR_REGISTRY
+    docker login --username AWS --password-stdin $REGISTRY_DOMAIN
 
 echo "✅ ECR authentication successful"
 
@@ -77,21 +79,21 @@ fi
 
 # Step 4: Tag the image for ECR
 echo "4. Tagging image for ECR..."
-docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:$IMAGE_TAG
-docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:latest
+docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REPO:$IMAGE_TAG
+docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REPO:latest
 
 echo "✅ Image tagged for ECR"
 
 # Step 5: Push to ECR
 echo "5. Pushing to ECR..."
-docker push $ECR_REGISTRY/$REPOSITORY_NAME:$IMAGE_TAG
-docker push $ECR_REGISTRY/$REPOSITORY_NAME:latest
+docker push $ECR_REPO:$IMAGE_TAG
+docker push $ECR_REPO:latest
 
 echo ""
 echo "🎉 Deployment Complete!"
 echo "======================="
-echo "✅ Image pushed to: $ECR_REGISTRY/$REPOSITORY_NAME:$IMAGE_TAG"
-echo "✅ Latest tag: $ECR_REGISTRY/$REPOSITORY_NAME:latest"
+echo "✅ Image pushed to: $ECR_REPO:$IMAGE_TAG"
+echo "✅ Latest tag: $ECR_REPO:latest"
 echo ""
 echo "Next steps:"
 echo "- Deploy to ECS/EKS using the image URI above"
