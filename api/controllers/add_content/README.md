@@ -13,10 +13,12 @@ The image upload controller (`controllers/add_content/image.py`) provides endpoi
 **Description:** Uploads a single image to S3, generates embeddings, and stores metadata in Qdrant.
 
 **Parameters:**
+
 - `user_id` (path): UUID of the user uploading the image
 - `file` (form-data): The image file to upload
 
 **Response:**
+
 ```json
 {
   "message": "Image uploaded and processed successfully.",
@@ -33,10 +35,12 @@ The image upload controller (`controllers/add_content/image.py`) provides endpoi
 **Description:** Uploads multiple images to S3, generates embeddings, and stores metadata in Qdrant.
 
 **Parameters:**
+
 - `user_id` (path): UUID of the user uploading the images
 - `files` (form-data): Multiple image files to upload (max 50)
 
 **Response:**
+
 ```json
 {
   "message": "Batch upload completed. X successful, Y failed.",
@@ -60,17 +64,20 @@ The image upload controller (`controllers/add_content/image.py`) provides endpoi
 ## Storage Details
 
 ### S3 Storage
+
 - **Bucket:** `oriane-app` (configured via `S3_APP_BUCKET`)
 - **Path Structure:** `users/{user_uuid}/img/{datetime}.png`
 - **Format:** All images are standardized to PNG format
 - **DateTime Format:** `YYYYMMDD_HHMMSS_microseconds`
 
 ### Qdrant Storage
+
 - **Collection:** `user_images`
 - **Vector Size:** 512 dimensions (CLIP embeddings)
 - **Distance Metric:** Cosine
 
 **Payload Structure:**
+
 ```json
 {
   "id": "image_id",
@@ -102,7 +109,7 @@ Both endpoints require API key authentication via the `X-API-Key` header.
 - **Services:**
   - `embeddings_service`: For generating CLIP embeddings
   - `qdrant_service`: For vector database operations
-  - `upload_to_s3`: For S3 file uploads
+  - `upload_to_s3_service`: For S3 file uploads
 - **Models:** CLIP model (jinaai/jina-clip-v2)
 - **Storage:** AWS S3, Qdrant vector database
 

@@ -1,17 +1,22 @@
 #!/bin/bash
 
 # Deploy Oriane API to Amazon ECR
-# This script builds, tags, and pushes the Docker image to ECR
+# This script builds, tags, and pushes the Docker image to ECR.
+# It's a lighter and cleaner version of the push_image.sh script. Both works.
 
 set -e
 
 # Configuration - Update these values for your environment
-ECR_REGISTRY="${ECR_REGISTRY:-your-account-id.dkr.ecr.region.amazonaws.com}"
-REPOSITORY_NAME="${REPOSITORY_NAME:-oriane-api}"
-IMAGE_TAG="${IMAGE_TAG:-latest}"
-AWS_REGION="${AWS_REGION:-us-east-1}"
+VERSION="0.0.1"
+ACCOUNT_ID="509399609859"
+AWS_REGION="us-east-1"
+IMAGE_NAME="oriane-search-api-v1"
+ECR_REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}"
+REPOSITORY_NAME="${REPOSITORY_NAME:-oriane-search-api-v1-dev}"
+IMAGE_TAG="${IMAGE_TAG:-1.0.0}"
+ROLE="OrianeCollector"
 
-echo "🚀 Deploying Oriane API to ECR"
+echo "🚀 Building image and pushing to ECR"
 echo "==============================="
 echo "Registry: $ECR_REGISTRY"
 echo "Repository: $REPOSITORY_NAME"
@@ -19,13 +24,34 @@ echo "Tag: $IMAGE_TAG"
 echo "Region: $AWS_REGION"
 echo ""
 
+###############################################
 # Step 1: Build the Docker image
-echo "1. Building Docker image..."
-docker build -t oriane-api:$IMAGE_TAG \
+#----------------------------------------------
+# We need a build context that includes **both**
+# the `api/` directory (where the Dockerfile lives)
+# and the sibling `core/` directory referenced by
+# the COPY commands in the Dockerfile.  Using the
+# deploy folder (`api/deploy`) as context hides
+# everything outside this directory, which causes
+# the "… not found" errors you encountered.
+#
+# The project root contains both folders, so we
+# switch our context there and point Docker to the
+# Dockerfile inside `api/`.
+###############################################
+
+echo "1. Building Docker image (project root context)…"
+
+# Determine project root (two levels up from this script)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")"
+
+# Build from the project root so all referenced paths are available
+docker build -t $IMAGE_NAME:$IMAGE_TAG \
     --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
     --build-arg VERSION=$IMAGE_TAG \
     --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
-    -f api/Dockerfile .
+    -f "$PROJECT_ROOT/api/Dockerfile" "$PROJECT_ROOT"
 
 echo "✅ Image built successfully"
 
@@ -51,8 +77,8 @@ fi
 
 # Step 4: Tag the image for ECR
 echo "4. Tagging image for ECR..."
-docker tag oriane-api:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:$IMAGE_TAG
-docker tag oriane-api:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:latest
+docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:$IMAGE_TAG
+docker tag $IMAGE_NAME:$IMAGE_TAG $ECR_REGISTRY/$REPOSITORY_NAME:latest
 
 echo "✅ Image tagged for ECR"
 

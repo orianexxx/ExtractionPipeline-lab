@@ -35,9 +35,9 @@ except ImportError as e:
 
 # Import local services
 try:
-    from services import qdrant_service, upload_to_s3
+    from services import qdrant_service, upload_to_s3_service
 except ImportError:
-    from . import qdrant_service, upload_to_s3
+    from . import qdrant_service, upload_to_s3_service
 
 try:
     from config.env_config import settings
@@ -197,7 +197,7 @@ class VideoProcessingService:
                     with open(frame_path, "rb") as f:
                         frame_bytes = f.read()
 
-                    upload_to_s3.upload_file_to_s3(
+                    upload_to_s3_service.upload_file_to_s3(
                         file_bytes=frame_bytes,
                         object_name=s3_key,
                         bucket_name=self.frames_upload_bucket,

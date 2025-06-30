@@ -4,10 +4,10 @@
 set -e
 
 # Configuration
+VERSION="1.1.0"
 ACCOUNT_ID="509399609859"
 AWS_REGION="us-east-1"
 IMAGE_NAME="oriane-api-gpu"
-VERSION="1.1.0"
 ECR_REPO="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}"
 ROLE="OrianeCollector"
 
@@ -73,7 +73,7 @@ if ! docker build \
   --tag "${IMAGE_NAME}:latest" \
   --tag "${IMAGE_NAME}:${VERSION}" \
   --tag "${IMAGE_NAME}:${GIT_COMMIT}" \
-  -f api/Dockerfile .; then
+  -f ../Dockerfile .; then
   echo "Error: Docker build failed"
   exit 1
 fi

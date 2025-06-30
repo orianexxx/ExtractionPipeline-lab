@@ -22,10 +22,10 @@ try:
     from services import (  # when 'services' is on PYTHONPATH
         embeddings_service,
         qdrant_service,
-        upload_to_s3,
+        upload_to_s3_service,
     )
 except ImportError:  # pragma: no cover – fallback for package-relative layout
-    from ....services import embeddings_service, qdrant_service, upload_to_s3
+    from ....services import embeddings_service, qdrant_service, upload_to_s3_service
 
 try:
     from config.env_config import settings
@@ -95,7 +95,7 @@ async def upload_image(
     try:
         # 1️⃣ Upload image to S3
         logger.info(f"Uploading image to S3: {s3_object_key}")
-        upload_to_s3.upload_file_to_s3(
+        upload_to_s3_service.upload_file_to_s3(
             file_bytes=image_bytes, object_name=s3_object_key, bucket_name=settings.s3_app_bucket
         )
 
@@ -202,7 +202,7 @@ async def upload_images_batch(
             s3_object_key = f"users/{user_id}/img/{image_id}.png"
 
             # Upload image to S3
-            upload_to_s3.upload_file_to_s3(
+            upload_to_s3_service.upload_file_to_s3(
                 file_bytes=image_bytes,
                 object_name=s3_object_key,
                 bucket_name=settings.s3_app_bucket,

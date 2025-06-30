@@ -16,9 +16,9 @@ from pydantic import BaseModel
 
 # Import services
 try:
-    from services import upload_to_s3, video_processing_service
+    from services import upload_to_s3_service, video_processing_service
 except ImportError:
-    from ...services import upload_to_s3, video_processing_service
+    from ...services import upload_to_s3_service, video_processing_service
 
 try:
     from config.env_config import settings
@@ -80,7 +80,7 @@ async def upload_video(
     try:
         # Step 1: Upload video to S3
         logger.info(f"Uploading video to S3: {s3_object_key}")
-        upload_to_s3.upload_file_to_s3(
+        upload_to_s3_service.upload_file_to_s3(
             file_bytes=video_bytes, object_name=s3_object_key, bucket_name=settings.s3_app_bucket
         )
 

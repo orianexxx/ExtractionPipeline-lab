@@ -27,8 +27,10 @@ class TestVideoProcessingService:
         self.test_video_folder = str(uuid.uuid4())  # This is the UUID folder
         self.test_video_path = f"users/{self.test_user_id}/vid/{self.test_video_id}.mp4"
 
-    @patch("services.video_processing_service.upload_to_s3")
-    def test_upload_frames_to_s3_builds_correct_path_with_uuid_folder(self, mock_upload_to_s3):
+    @patch("services.video_processing_service.upload_to_s3_service")
+    def test_upload_frames_to_s3_builds_correct_path_with_uuid_folder(
+        self, mock_upload_to_s3_service
+    ):
         """Test that _upload_frames_to_s3 builds S3 path with UUID folder correctly."""
         # Setup mock frame paths
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -44,8 +46,8 @@ class TestVideoProcessingService:
 
             frame_paths = [frame1_path, frame2_path]
 
-            # Mock the upload_to_s3 function to succeed
-            mock_upload_to_s3.upload_file_to_s3.return_value = None
+            # Mock the upload_to_s3_service function to succeed
+            mock_upload_to_s3_service.upload_file_to_s3.return_value = None
 
             # Call the method under test
             result = self.service._upload_frames_to_s3(
@@ -70,8 +72,8 @@ class TestVideoProcessingService:
             assert result[1]["frame_number"] == 2
             assert result[1]["frame_second"] == 25.67
 
-            # Verify upload_to_s3 was called with correct S3 keys
-            upload_calls = mock_upload_to_s3.upload_file_to_s3.call_args_list
+            # Verify upload_to_s3_service was called with correct S3 keys
+            upload_calls = mock_upload_to_s3_service.upload_file_to_s3.call_args_list
             assert len(upload_calls) == 2
 
             # Check first upload call
