@@ -99,8 +99,8 @@ WORKDIR /app
 # ------------------------------------------------------------ #
 
 # Copy requirements files
-COPY requirements.txt /app/api-requirements.txt
-COPY ../core/py/pipeline/requirements.txt /app/pipeline-requirements.txt
+COPY api/requirements.txt /app/api-requirements.txt
+COPY core/py/pipeline/requirements.txt /app/pipeline-requirements.txt
 
 # Create combined requirements file
 RUN cat > /app/combined-requirements.txt << 'EOF'
@@ -190,11 +190,11 @@ RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
 # ------------------------------------------------------------ #
 
 # Copy API service code
-COPY . /app/api/
-COPY ../core/py/pipeline/src /app/core/pipeline/src/
-COPY ../core/py/pipeline/config /app/core/pipeline/config/
-COPY ../core/py/pipeline/entrypoint.py /app/core/pipeline/
-COPY ../core/py/pipeline/models /app/core/pipeline/models/
+COPY api/ /app/api/
+COPY core/py/pipeline/src /app/core/pipeline/src/
+COPY core/py/pipeline/config /app/core/pipeline/config/
+COPY core/py/pipeline/entrypoint.py /app/core/pipeline/
+COPY core/py/pipeline/models /app/core/pipeline/models/
 
 # Set up Python path to include both API and core modules
 ENV PYTHONPATH=/app:/app/api:/app/core/pipeline
