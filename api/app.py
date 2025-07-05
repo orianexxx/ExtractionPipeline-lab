@@ -85,6 +85,9 @@ app.include_router(
 def read_root():
     return {"status": "ok", "message": "Welcome to the Visual Search API"}
 
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"status": "ok"}
 
 # Debug endpoint for testing
 @app.get("/debug/settings", tags=["Debug"])

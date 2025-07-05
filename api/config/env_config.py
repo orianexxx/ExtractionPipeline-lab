@@ -7,7 +7,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
-load_dotenv(".env", override=True)
+load_dotenv("api/.env", override=True)
 
 
 def _env_path(var: str, default: Path) -> Path:
