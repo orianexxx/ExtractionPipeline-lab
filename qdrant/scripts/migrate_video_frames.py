@@ -1,119 +1,142 @@
 #!/usr/bin/env python3
 """
-A robust script to migrate points from 'video_frames' to 'watched_frames',
-transforming the payload data to match the new schema.
+Migrate points from the remote ‘video_frames’ collection to ‘watched_frames’.
 
-This version avoids using the scroll API for iteration to prevent infinite loops.
-It first fetches all point IDs and then processes them in batches.
+Highlights
+----------
+• Deterministic SHA-1 IDs on
+  “{platform}:{video_code}:{frame_number}:{frame_second}”.
+• ID duplicated in payload for easy filtering.
+• Path auto-prefixed with platform (“instagram” default).
+• created_at timestamp added (UTC ISO-8601).
+• Vector-length guard (default 512-dim).
+• Pure remote streaming:  client.scroll(...) → transform → upsert,
+  so it handles any existing ID type (int, UUID, hex, etc.).
+• Points missing either frame index **or** timestamp are skipped
+  (and the script tells you how many).
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
+from tqdm import tqdm  # pip install tqdm
 
-# --- Configuration ---
-SOURCE_COLLECTION_NAME = "video_frames"
-DEST_COLLECTION_NAME = "watched_frames"
-# Process this many points in a single batch
+# ─── Config ──────────────────────────────────────────────────────────────
+SRC = "video_frames"
+DST = "watched_frames"
 BATCH_SIZE = 256
+VECTOR_DIM = 512
+DEFAULT_PLATFORM = "instagram"
 
-# --- Environment and Connection ---
+# ─── Connection ─────────────────────────────────────────────────────────
 load_dotenv("../../core/py/pipeline/.env", override=True)
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_KEY = os.getenv("QDRANT_KEY")
-
 if not QDRANT_URL or not QDRANT_KEY:
-    sys.exit("❌  QDRANT_URL and QDRANT_KEY must be set in your .env file")
+    sys.exit("❌  QDRANT_URL and QDRANT_KEY must be set")
 
-print(f"Connecting to Qdrant at {QDRANT_URL}...")
+print(f"Connecting to Qdrant at {QDRANT_URL} …")
 client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_KEY)
-print("✅  Connection successful.")
+print("✅  Connection successful.\n")
 
 
-def run_migration():
+# ─── Helpers ────────────────────────────────────────────────────────────
+def deterministic_id(
+    platform: str, video_code: str, frame_number: int | str, frame_second: float | str
+) -> str:
     """
-    Fetches all point IDs, then retrieves and upserts data in batches.
+    Returns a UUID-v5 generated from the 4 identifying fields.
+    The result is deterministic and Qdrant-compatible.
     """
-    print(f"🚀 Starting migration from '{SOURCE_COLLECTION_NAME}' to '{DEST_COLLECTION_NAME}'...")
-    migration_timestamp = datetime.now(timezone.utc).isoformat()
+    name = f"{platform}:{video_code}:{frame_number}:{frame_second}"
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, name))  # 36-char UUID
 
-    # --- Step 1: Fetch all point IDs from the source collection ---
-    try:
-        print(f"🔍 Fetching all point IDs from '{SOURCE_COLLECTION_NAME}'...")
-        # Scroll with a large limit to get all points, but only fetch their IDs.
-        # This is memory-efficient.
-        all_source_points, _ = client.scroll(
-            collection_name=SOURCE_COLLECTION_NAME,
-            limit=40000,  # Set limit higher than your total points
-            with_payload=False,
-            with_vectors=False,
-        )
-        source_ids = [point.id for point in all_source_points]
 
-        if not source_ids:
-            print(f"⚠️  Source collection '{SOURCE_COLLECTION_NAME}' is empty. Nothing to migrate.")
-            return
-        print(f"Found {len(source_ids)} total points to migrate.")
+def transform_payload(raw: Dict[str, Any], now_iso: str) -> tuple[str, Dict[str, Any]] | None:
+    """
+    Map origin payload to the new schema.
+    Returns  (new_id, new_payload)  or None if required fields are missing.
+    """
+    platform = raw.get("platform") or DEFAULT_PLATFORM
+    raw_video = raw.get("video") or raw.get("video_code") or ""
+    video_code = raw_video.rsplit(".", 1)[0]
 
-    except Exception as e:
-        sys.exit(
-            f"❌ Could not access or fetch IDs from source collection '{SOURCE_COLLECTION_NAME}'. Error: {e}"
-        )
+    frame_number = raw.get("frame_idx") or raw.get("frame_number")
+    frame_second = raw.get("timestamp_s") or raw.get("frame_second")
+    if frame_number is None or frame_second is None:
+        return None  # skip — malformed
 
-    # --- Step 2: Iterate through IDs in batches and process ---
-    total_migrated = 0
-    for i in range(0, len(source_ids), BATCH_SIZE):
-        id_batch = source_ids[i : i + BATCH_SIZE]
+    path = raw.get("path", "")
+    if not path.startswith(f"{platform}/"):
+        path = f"{platform}/{path.lstrip('/')}"
 
-        # Retrieve the full data for the current batch of IDs
-        source_points = client.retrieve(
-            collection_name=SOURCE_COLLECTION_NAME,
-            ids=id_batch,
+    _id = deterministic_id(platform, video_code, frame_number, frame_second)
+
+    return _id, {
+        "id": _id,
+        "platform": platform,
+        "video_code": video_code,
+        "path": path,
+        "frame_number": int(frame_number),
+        "frame_second": float(frame_second),
+        "created_at": now_iso,
+    }
+
+
+# ─── Migration ──────────────────────────────────────────────────────────
+def run_migration() -> None:
+    print(f"🚀  Migrating ‘{SRC}’ → ‘{DST}’ …")
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    total_upserted = 0
+    total_skipped = 0
+    offset: Optional[models.PointId] = None
+
+    pbar = tqdm(unit="pts", ncols=90)
+    while True:
+        batch, offset = client.scroll(
+            collection_name=SRC,
+            limit=BATCH_SIZE,
+            offset=offset,
             with_payload=True,
             with_vectors=True,
         )
+        if not batch:
+            break
 
-        new_points_to_upsert = []
-        for point in source_points:
-            source_payload = point.payload
-
-            # --- Apply Transformation Logic ---
-            video_filename = source_payload.get("video", "")
-            video_code = video_filename.removesuffix(".mp4")
-
-            new_payload = {
-                "platform": "instagram",
-                "video_code": video_code,
-                "path": source_payload.get("path"),
-                "frame_number": source_payload.get("frame_idx"),
-                "frame_second": source_payload.get("timestamp_s"),
-                "created_at": migration_timestamp,
-            }
-
-            new_points_to_upsert.append(
-                models.PointStruct(
-                    id=point.id,
-                    vector=point.vector,
-                    payload={k: v for k, v in new_payload.items() if v is not None},
+        upserts: List[models.PointStruct] = []
+        for pt in batch:
+            if len(pt.vector) != VECTOR_DIM:
+                raise ValueError(
+                    f"Vector length {len(pt.vector)} ≠ expected {VECTOR_DIM} " f"(src id {pt.id})"
                 )
-            )
+            transformed = transform_payload(pt.payload, now_iso)
+            if transformed is None:
+                total_skipped += 1
+                continue
+            new_id, new_payload = transformed
+            upserts.append(models.PointStruct(id=new_id, vector=pt.vector, payload=new_payload))
 
-        # Upsert the transformed batch
-        if new_points_to_upsert:
-            client.upsert(
-                collection_name=DEST_COLLECTION_NAME, points=new_points_to_upsert, wait=True
-            )
+        if upserts:
+            client.upsert(collection_name=DST, points=upserts, wait=True)
+            total_upserted += len(upserts)
 
-        total_migrated += len(new_points_to_upsert)
-        print(f"  ... Migrated {total_migrated} / {len(source_ids)} points")
+        pbar.update(len(batch))
+    pbar.close()
 
-    print(f"\n🎉 Migration complete. Total points migrated: {total_migrated}")
+    print(f"\n🎉  Done: {total_upserted} upserted, {total_skipped} skipped " f"(to ‘{DST}’).")
 
 
 if __name__ == "__main__":
-    run_migration()
+    try:
+        run_migration()
+    except Exception as exc:
+        sys.exit(f"\n❌  Migration aborted: {exc}")
