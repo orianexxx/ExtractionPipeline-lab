@@ -224,9 +224,9 @@ cython_debug/
 node_modules
 
 # Large test assets
-*.mp4
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.bmp
+# *.mp4
+# *.png
+# *.jpg
+# *.jpeg
+# *.gif
+# *.bmp
