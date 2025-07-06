@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import time
 import uuid
@@ -101,10 +102,10 @@ class VideoPipeline:
         )
         log_step_success("S3 upload (async)", current_step, "initiated")
 
-        # ---------- Phase 4: CLIP embeddings ----------
+        # ---------- Phase 4: CLIP embeddings (sequential batches) ----------
         current_step += 1
         log_step_start("CLIP embeddings", current_step, f"{len(frames)} frames")
-        vectors = infer_embeds.encode_image_batch(frames)
+        vectors = self._encode_frames_in_batches(frames)
         log_step_success("CLIP embeddings", current_step, f"{len(vectors)} vectors")
 
         # ---------- Phase 5: Qdrant upsert ----------
@@ -115,6 +116,65 @@ class VideoPipeline:
 
         duration = time.perf_counter() - t0
         log.info(f"[vid] ✅ {video.name} done in {duration:.1f}s  " f"(frames={len(frames)})")
+
+    # ─────────────────── resource throttling helpers ─────────────────────────
+    def _encode_frames_in_batches(
+        self,
+        frames: List[Path],
+        batch_size: int = None,
+        sleep_between_batches: float = None,
+    ) -> List[List[float]]:
+        """
+        Process frames in sequential batches to avoid GPU/memory exhaustion.
+
+        Args:
+            frames: List of frame paths to encode
+            batch_size: Frames per batch (defaults to settings.batch_size)
+            sleep_between_batches: Seconds to sleep between batches
+
+        Returns:
+            List of embedding vectors in same order as input frames
+        """
+        if not frames:
+            return []
+
+        batch_size = batch_size or settings.batch_size
+        sleep_between_batches = sleep_between_batches or settings.sleep_between_batches
+        total_frames = len(frames)
+        num_batches = math.ceil(total_frames / batch_size)
+
+        log.info(
+            f"[embed] Processing {total_frames} frames in {num_batches} sequential batches "
+            f"(batch_size={batch_size}, sleep={sleep_between_batches}s)"
+        )
+
+        all_vectors = []
+
+        for batch_idx in range(num_batches):
+            start_idx = batch_idx * batch_size
+            end_idx = min(start_idx + batch_size, total_frames)
+            batch_frames = frames[start_idx:end_idx]
+
+            batch_progress = ((batch_idx + 1) / num_batches) * 100
+            log.info(
+                f"[embed] Processing batch {batch_idx + 1}/{num_batches} "
+                f"({len(batch_frames)} frames, {batch_progress:.1f}%)"
+            )
+
+            # Process this batch with internal parallelism handled by infer_embeds
+            batch_vectors = infer_embeds.encode_image_batch(
+                batch_frames, batch_size=batch_size  # This controls internal parallelism
+            )
+
+            all_vectors.extend(batch_vectors)
+
+            # Sleep between batches to allow GPU/memory recovery
+            if batch_idx < num_batches - 1:  # Don't sleep after last batch
+                log.debug(f"[embed] Sleeping {sleep_between_batches}s before next batch...")
+                time.sleep(sleep_between_batches)
+
+        log.info(f"[embed] Completed sequential processing of {len(all_vectors)} vectors")
+        return all_vectors
 
     # ─────────────────── helper ─────────────────────────
     def _make_points(

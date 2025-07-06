@@ -8,13 +8,20 @@ Reads JOB_INPUT (JSON list of {"platform","code"})
 └── Phase 5 ──  upload frames to S3  +  mark row in Aurora PG
 
 Everything heavy lives in *video_pipeline/*.  This script is just glue.
+
+Resource Throttling:
+- Sequential batch processing within pipeline to avoid GPU/memory exhaustion
+- Configurable via CLI flags: --batch-size, --sleep
+- Internal parallelism limited to max_workers (default: 4)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
 import tempfile
+import time
 import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -34,9 +41,10 @@ from psycopg2 import sql
 from psycopg2.errors import ForeignKeyViolation
 from src.download_videos import download_video
 from src.pipeline import VideoPipeline
+from src.verify_embedded import mark_embedded_codes
 
 # ── initialisation ─────────────────────────────────────────────────
-load_dotenv(".env", override=True)
+load_dotenv(".env")
 log = configure_logging()
 
 # ---------- ENV / secrets ----------
@@ -122,7 +130,8 @@ def upload_frames(platform: str, code: str) -> int:
 
 
 # ───────────── single item orchestrator ────────────────────────────
-def process_item(item: Dict[str, Any], workdir: Path, item_idx: int, total_items: int) -> None:
+def process_item(item: Dict[str, Any], workdir: Path, item_idx: int, total_items: int) -> bool:
+    """Process a single item and return True on success, False on failure."""
     platform = item["platform"]
     code = item["code"]
 
@@ -152,14 +161,42 @@ def process_item(item: Dict[str, Any], workdir: Path, item_idx: int, total_items
         mark_done(code, cropped, frames)
 
         log.info(f"✅ [ok] {code}: frames={frames}")
+        return True
     except Exception as exc:
         log.error(f"❌ [fail] {code}: {exc}")
         traceback.print_exc()
         record_err(code, exc)
+        return False
 
 
 # ───────────── entrypoint ───────────────────────────────────────────
 def main() -> None:
+    # Parse CLI arguments for batch processing configuration
+    parser = argparse.ArgumentParser(
+        description="Video extraction pipeline entrypoint with resource throttling"
+    )
+    parser.add_argument(
+        "--batch-size", type=int, default=8, help="Batch size for frame processing (default: 8)"
+    )
+    parser.add_argument(
+        "--sleep",
+        type=float,
+        default=0.5,
+        help="Sleep duration between batches in seconds (default: 0.5)",
+    )
+    args = parser.parse_args()
+
+    # Override environment settings with CLI arguments
+    if args.batch_size:
+        os.environ["VP_BATCH_SIZE"] = str(args.batch_size)
+    if args.sleep:
+        os.environ["VP_SLEEP_BETWEEN_BATCHES"] = str(args.sleep)
+
+    log.info(
+        f"[entrypoint] Resource throttling config: "
+        f"batch_size={args.batch_size}, sleep_between_batches={args.sleep}s"
+    )
+
     raw = os.getenv("JOB_INPUT")
     if not raw:
         sys.exit("JOB_INPUT env var missing (should be JSON list of {platform,code})")
@@ -177,11 +214,49 @@ def main() -> None:
     # use a temp dir for videos; frames/tmp dirs are already configured in settings
     with tempfile.TemporaryDirectory() as td:
         workdir = Path(td)
+        processed_codes = []
+        failed_count = 0
+
         for idx, itm in enumerate(items):
             if not {"platform", "code"} <= itm.keys():
                 log.warning(f"[skip] bad item structure: {itm}")
+                failed_count += 1
                 continue
-            process_item(itm, workdir, idx, len(items))
+
+            try:
+                success = process_item(itm, workdir, idx, len(items))
+                if success:
+                    processed_codes.append(itm["code"])
+                else:
+                    failed_count += 1
+
+                # Add a small delay between items to allow resource recovery
+                if idx < len(items) - 1:  # Don't sleep after last item
+                    time.sleep(0.1)  # Brief pause between items
+
+            except Exception as e:
+                log.error(
+                    f"[batch] Uncaught exception processing {itm.get('code', 'unknown')}: {e}"
+                )
+                failed_count += 1
+
+        # Step 6: Embedded status verification
+        if processed_codes:
+            log.info(
+                f"🔍 [verify] checking embedded status for {len(processed_codes)} processed codes"
+            )
+            try:
+                mark_embedded_codes(processed_codes)
+                log.info("✅ [verify] embedded status verification complete")
+            except Exception as e:
+                log.error(f"❌ [verify] embedded status verification failed: {e}")
+                traceback.print_exc()
+                failed_count += 1
+
+        # Exit with non-zero status if any items failed
+        if failed_count > 0:
+            log.error(f"[batch] {failed_count}/{len(items)} items failed in this batch")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

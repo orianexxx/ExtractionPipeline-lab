@@ -206,7 +206,29 @@ Complete Infrastructure as Code for AWS deployment.
 - **Node.js** 18+ (for utility scripts)
 - **AWS CLI** (for cloud deployment)
 
-### Option 1: Docker Deployment (Recommended)
+### Option 1: Extraction Pipeline (Recommended)
+
+```bash
+# Clone the repository
+git clone https://github.com/oriane-labs/extraction-pipeline.git
+cd extraction-pipeline
+
+# Set up environment variables (see Environment Configuration section)
+export ORIANE_ADMIN_DB_URL="postgresql://user:pass@host:5432/dbname"
+export QDRANT_URL="https://your-qdrant-endpoint:6333"
+export QDRANT_KEY="your-qdrant-api-key"
+export AWS_REGION="us-east-1"
+export AWS_ACCESS_KEY_ID="your-access-key"
+export AWS_SECRET_ACCESS_KEY="your-secret-key"
+
+# Run extraction pipeline
+make extract          # activates venv & runs main.py
+
+# Re-run after crash
+make resume           # same as extract, resumes from checkpoint
+```
+
+### Option 2: Docker Deployment
 
 ```bash
 # Clone the repository
@@ -224,7 +246,7 @@ docker-compose up --build
 open http://localhost:8000/api/docs
 ```
 
-### Option 2: Local Development
+### Option 3: Local Development
 
 ```bash
 # API Service
@@ -241,7 +263,7 @@ cd core/py/pipeline
 ./test/test_locally.sh
 ```
 
-### Option 3: Native C++ (Maximum Performance)
+### Option 4: Native C++ (Maximum Performance)
 
 ```bash
 # Build C++ components
@@ -688,23 +710,48 @@ aws batch submit-job \
 
 ## 🔧 Environment Configuration
 
-### Core Environment Variables
+### Required Environment Variables for Extraction Pipeline
+
+The following environment variables are **required** when using `make extract` or `make resume`:
 
 ```bash
-# AWS Configuration
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=your_access_key
-AWS_SECRET_ACCESS_KEY=your_secret_key
+# PostgreSQL Database (Required)
+ORIANE_ADMIN_DB_URL="postgresql://username:password@host:5432/database_name"
+# Full connection URL for the Oriane admin database
+
+# Qdrant Vector Database (Required)
+QDRANT_URL="https://your-qdrant-endpoint:6333"
+# URL of your Qdrant vector database instance
+
+QDRANT_KEY="your-qdrant-api-key"
+# API key for authenticating with Qdrant
+
+# AWS Configuration (Required)
+AWS_REGION="us-east-1"
+# AWS region for S3 storage and other services
+
+AWS_ACCESS_KEY_ID="your-access-key"
+# AWS access key ID for authentication
+
+AWS_SECRET_ACCESS_KEY="your-secret-key"
+# AWS secret access key for authentication
+```
+
+### Complete Environment Variables
+
+For full system configuration, these additional variables may be used:
+
+```bash
+# AWS Configuration (Extended)
 S3_VIDEOS_BUCKET=oriane-contents
 S3_FRAMES_BUCKET=oriane-frames
 S3_APP_BUCKET=oriane-app
 
-# Qdrant Vector Database
-QDRANT_URL=https://your-qdrant-endpoint:6333
-QDRANT_KEY=your_qdrant_api_key
+# Qdrant Vector Database (Extended)
 QDRANT_DIM=512
+QDRANT_COLLECTION=watched_frames
 
-# PostgreSQL Database
+# PostgreSQL Database (Legacy Format)
 DB_HOST=your-postgres-host
 DB_PORT=5432
 DB_NAME=oriane_db
@@ -729,6 +776,152 @@ MAX_WORKERS=3
 TOLERANCE=5
 EDGE_THRESH=10
 MIN_CROP_RATIO=0.10
+
+# Pipeline Configuration
+BATCH_SIZE=1000
+SLEEP_DELAY=0.5
+CHECKPOINT_FILE=checkpoint.txt
+PIPELINE_SCRIPT=core/py/pipeline/entrypoint.py
+```
+
+## 📊 Extraction Pipeline DAG
+
+The extraction pipeline follows a structured workflow for processing video content:
+
+```mermaid
+graph TD
+    A[🚀 Start: make extract] --> B[📦 Load Checkpoint]
+    B --> C[🔍 Query Database]
+    C --> D{📋 Rows Available?}
+    D -->|No| E[🏁 Complete]
+    D -->|Yes| F[📝 Build Job Input]
+    F --> G[🎬 Run Pipeline Subprocess]
+    G --> H{✅ Pipeline Success?}
+    H -->|No| I[❌ Log Error & Continue]
+    I --> J[⏱️ Sleep Delay]
+    J --> C
+    H -->|Yes| K[✅ Mark as Extracted]
+    K --> L[📊 Wait for Qdrant Upsert]
+    L --> M{🔍 Embeddings Verified?}
+    M -->|Yes| N[✅ Mark as Embedded]
+    M -->|No| O[⚠️ Log Warning]
+    N --> P[💾 Save Checkpoint]
+    O --> P
+    P --> Q[📈 Update Progress]
+    Q --> J
+
+    style A fill:#e1f5fe
+    style E fill:#e8f5e8
+    style I fill:#ffebee
+    style O fill:#fff3e0
+    style K fill:#e8f5e8
+    style N fill:#e8f5e8
+```
+
+### Pipeline Components
+
+| Component | Description | Failure Handling |
+|-----------|-------------|------------------|
+| **Checkpoint Manager** | Tracks processing progress with `cursor_id` | Graceful restart from last successful batch |
+| **Batch Orchestrator** | Fetches unprocessed content in configurable batches | Continues on subprocess errors |
+| **Core Pipeline** | Subprocess execution of video processing | Logs errors, doesn't advance checkpoint |
+| **Qdrant Integration** | Verifies embedding upserts with polling | Warns on timeout, continues processing |
+| **Progress Tracking** | Updates database status and checkpoint | Atomic operations for consistency |
+
+### Key Features
+
+- **🔄 Resumable**: Automatic checkpoint recovery after crashes
+- **⚡ Fault Tolerant**: Continues processing on individual batch failures
+- **📊 Observable**: Progress tracking with `tqdm` and detailed logging
+- **🎯 Configurable**: Batch size, delays, and timeouts via environment variables
+- **🔒 Safe**: Atomic database operations and idempotent Qdrant upserts
+
+## 📋 Database Collections Schema
+
+### Watched Frames Collection Schema
+
+The `watched_frames` collection stores embeddings for extracted video frames:
+
+```json
+{
+  "collection_name": "watched_frames",
+  "vector_params": {
+    "size": 512,
+    "distance": "Cosine"
+  },
+  "payload_indexes": [
+    {
+      "field_name": "id",
+      "field_schema": "keyword"
+    },
+    {
+      "field_name": "platform",
+      "field_schema": "keyword"
+    },
+    {
+      "field_name": "video_code",
+      "field_schema": "keyword"
+    },
+    {
+      "field_name": "created_at",
+      "field_schema": "datetime"
+    }
+  ],
+  "payload_data": [
+    {
+      "field_name": "path",
+      "field_schema": "keyword"
+    },
+    {
+      "field_name": "frame_number",
+      "field_schema": "integer"
+    },
+    {
+      "field_name": "frame_second",
+      "field_schema": "float"
+    }
+  ]
+}
+```
+
+### Field Descriptions
+
+| Field | Type | Indexed | Description |
+|-------|------|---------|-------------|
+| **vector** | `float[512]` | ✅ | CLIP v2 embedding for semantic search |
+| **id** | `keyword` | ✅ | Unique frame identifier |
+| **platform** | `keyword` | ✅ | Source platform (e.g., "instagram", "youtube") |
+| **video_code** | `keyword` | ✅ | Platform-specific video identifier |
+| **created_at** | `datetime` | ✅ | Timestamp of frame extraction |
+| **path** | `keyword` | ❌ | S3 path to the frame image file |
+| **frame_number** | `integer` | ❌ | Sequential frame number in video |
+| **frame_second** | `float` | ❌ | Timestamp in seconds within video |
+
+### Usage Examples
+
+```python
+# Search by text
+results = qdrant_client.search(
+    collection_name="watched_frames",
+    query_vector=clip_model.encode("cat playing with ball"),
+    limit=10,
+    query_filter={
+        "must": [
+            {"key": "platform", "match": {"value": "instagram"}}
+        ]
+    }
+)
+
+# Search by video code
+results = qdrant_client.scroll(
+    collection_name="watched_frames",
+    scroll_filter={
+        "must": [
+            {"key": "video_code", "match": {"value": "abc123"}}
+        ]
+    },
+    limit=100
+)
 ```
 
 ### Environment-Specific Configurations

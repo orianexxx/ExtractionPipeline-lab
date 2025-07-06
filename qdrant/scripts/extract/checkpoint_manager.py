@@ -6,7 +6,8 @@ Provides both database and JSON file checkpoint storage options.
 import json
 import os
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Union
+from uuid import UUID
 
 from db import get_checkpoint as db_get_checkpoint
 from db import update_checkpoint as db_update_checkpoint
@@ -31,19 +32,19 @@ class CheckpointManager:
             os.path.dirname(__file__), ".checkpoint"
         )
 
-    def get_checkpoint(self) -> Optional[int]:
+    def get_checkpoint(self) -> Optional[str]:
         """
         Get the last processed ID from the checkpoint.
 
         Returns:
-            The last processed ID, or None if no checkpoint exists
+            The last processed ID as a string, or None if no checkpoint exists
         """
         if self.use_json:
             return self._get_json_checkpoint()
         else:
             return db_get_checkpoint()
 
-    def update_checkpoint(self, last_processed_id: int) -> None:
+    def update_checkpoint(self, last_processed_id: Union[str, UUID]) -> None:
         """
         Update the checkpoint with the last processed ID.
 
@@ -55,12 +56,12 @@ class CheckpointManager:
         else:
             db_update_checkpoint(last_processed_id)
 
-    def _get_json_checkpoint(self) -> Optional[int]:
+    def _get_json_checkpoint(self) -> Optional[str]:
         """
         Get the last processed ID from the JSON checkpoint file.
 
         Returns:
-            The last processed ID, or None if no checkpoint exists
+            The last processed ID as a string, or None if no checkpoint exists
         """
         try:
             if os.path.exists(self.json_file_path):
@@ -71,7 +72,7 @@ class CheckpointManager:
             print(f"Warning: Could not read checkpoint file: {e}")
         return None
 
-    def _update_json_checkpoint(self, last_processed_id: int) -> None:
+    def _update_json_checkpoint(self, last_processed_id: Union[str, UUID]) -> None:
         """
         Update the JSON checkpoint file with the last processed ID.
 
@@ -79,8 +80,13 @@ class CheckpointManager:
             last_processed_id: The ID of the last successfully processed record
         """
         try:
+            # Convert UUID to string if necessary
+            id_str = (
+                str(last_processed_id) if isinstance(last_processed_id, UUID) else last_processed_id
+            )
+
             checkpoint_data = {
-                "last_processed_id": last_processed_id,
+                "last_processed_id": id_str,
                 "updated_at": datetime.utcnow().isoformat(),
             }
 

@@ -121,11 +121,11 @@ fi
 
 # ───── 5️⃣ run pipeline ────────────
 step_log "5️⃣ PIPELINE EXECUTION"
-info_log "Starting video extraction pipeline"
-info_log "Command: python entrypoint.py"
+info_log "Starting video extraction pipeline with retry queue"
+info_log "Command: python main.py"
 info_log "All output will be logged to: $LOG_FILE"
 PIPE_START=$(date +%s)
-python entrypoint.py 2>&1 | tee -a "$LOG_FILE"
+python main.py 2>&1 | tee -a "$LOG_FILE"
 PIPE_SEC=$(( $(date +%s) - PIPE_START ))
 success_log "Pipeline execution completed in $(printf "%02dm %02ds" $((PIPE_SEC/60)) $((PIPE_SEC%60)))"
 

@@ -33,7 +33,7 @@ def DbSession():
         session.close()
 
 
-def next_batch(size: int = 1000, last_id: Optional[int] = None) -> List[InstaContent]:
+def next_batch(size: int = 1000, last_id: Optional[str] = None) -> List[dict]:
     """
     Fetch the next batch of InstaContent records that need to be extracted.
 
@@ -42,34 +42,53 @@ def next_batch(size: int = 1000, last_id: Optional[int] = None) -> List[InstaCon
         last_id: ID of the last processed record for pagination (default: None)
 
     Returns:
-        List of InstaContent objects that need extraction
+        List of dictionaries containing InstaContent data
     """
     with DbSession() as session:
+        # For UUID-based records, we'll use a simple approach:
+        # Get all unprocessed records, order by created_at, then filter in memory if we have a last_id
         query = (
             session.query(InstaContent)
-            .from_statement(
-                text(
-                    """
-            SELECT * FROM public.insta_content
-            WHERE is_extracted = false
-            AND (:last_id IS NULL OR id > :last_id)
-            ORDER BY id ASC
-            LIMIT :size
-            """
-                )
-            )
-            .params(last_id=last_id, size=size)
+            .filter(InstaContent.is_extracted == False)
+            .order_by(InstaContent.created_at.asc())
         )
 
-        return query.all()
+        # If we have a last_id, we need to skip records until we find the one after last_id
+        if last_id:
+            # First get the created_at timestamp of the last processed record
+            last_record = session.query(InstaContent).filter(InstaContent.id == last_id).first()
+            if last_record:
+                # Get records with created_at greater than the last processed record
+                # or created_at equal but id greater (for stable pagination)
+                query = query.filter(
+                    (InstaContent.created_at > last_record.created_at)
+                    | (
+                        (InstaContent.created_at == last_record.created_at)
+                        & (InstaContent.id > last_id)
+                    )
+                )
+
+        records = query.limit(size).all()
+        # Convert SQLAlchemy objects to dictionaries to avoid detached instance errors
+        return [
+            {
+                "id": record.id,
+                "code": record.code,
+                "username": record.username,
+                "is_extracted": record.is_extracted,
+                "is_embedded": record.is_embedded,
+                "created_at": record.created_at,
+            }
+            for record in records
+        ]
 
 
-def mark_extracted(id_list: List[int]) -> None:
+def mark_extracted(id_list: List[str]) -> None:
     """
     Mark the specified InstaContent records as extracted.
 
     Args:
-        id_list: List of InstaContent IDs to mark as extracted
+        id_list: List of InstaContent IDs (UUIDs) to mark as extracted
     """
     if not id_list:
         return
@@ -79,20 +98,20 @@ def mark_extracted(id_list: List[int]) -> None:
             text(
                 """
             UPDATE public.insta_content
-            SET is_extracted = true, extracted_at = :extracted_at
+            SET is_extracted = true
             WHERE id = ANY(:id_list)
             """
             ),
-            {"id_list": id_list, "extracted_at": datetime.utcnow()},
+            {"id_list": id_list},
         )
 
 
-def mark_embedded(id_list: List[int]) -> None:
+def mark_embedded(id_list: List[str]) -> None:
     """
     Mark the specified InstaContent records as embedded.
 
     Args:
-        id_list: List of InstaContent IDs to mark as embedded
+        id_list: List of InstaContent IDs (UUIDs) to mark as embedded
     """
     if not id_list:
         return
@@ -102,15 +121,15 @@ def mark_embedded(id_list: List[int]) -> None:
             text(
                 """
             UPDATE public.insta_content
-            SET is_embedded = true, embedded_at = :embedded_at
+            SET is_embedded = true
             WHERE id = ANY(:id_list)
             """
             ),
-            {"id_list": id_list, "embedded_at": datetime.utcnow()},
+            {"id_list": id_list},
         )
 
 
-def get_checkpoint() -> Optional[int]:
+def get_checkpoint() -> Optional[str]:
     """
     Get the last processed ID from the checkpoint table.
 
@@ -119,10 +138,10 @@ def get_checkpoint() -> Optional[int]:
     """
     with DbSession() as session:
         checkpoint = session.query(ExtractionCheckpoint).first()
-        return checkpoint.id if checkpoint else None
+        return str(checkpoint.id) if checkpoint else None
 
 
-def update_checkpoint(last_processed_id: int) -> None:
+def update_checkpoint(last_processed_id: str) -> None:
     """
     Update the checkpoint with the last processed ID.
 

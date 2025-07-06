@@ -19,28 +19,56 @@ class InstaContent(Base):
     __tablename__ = "insta_content"
     __table_args__ = {"schema": "public"}
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    platform = Column(String(50), nullable=False)
-    code = Column(String(255), nullable=False, unique=True)
-    is_extracted = Column(Boolean, default=False, nullable=False)
-    is_embedded = Column(Boolean, default=False, nullable=False)
-    content_type = Column(String(50))
+    # Primary key - UUID type
+    id = Column(String, primary_key=True)
+
+    # Core content fields
+    media_id = Column(String(255), nullable=False)
+    user_id = Column(String(255), nullable=False)
+    username = Column(String(255), nullable=False)
+    status = Column(String(50), default="active")
+    code = Column(String(255), nullable=False)
     caption = Column(Text)
-    media_url = Column(String(512))
-    thumbnail_url = Column(String(512))
-    post_url = Column(String(512))
-    author_username = Column(String(100))
-    author_id = Column(String(100))
+
+    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-    extracted_at = Column(DateTime(timezone=True))
-    embedded_at = Column(DateTime(timezone=True))
+    publish_date = Column(DateTime(timezone=True), nullable=False)
+    last_refreshed_at = Column(DateTime(timezone=True))
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Status flags
+    is_monitored = Column(Boolean, default=False)
+    is_watched = Column(Boolean, default=False)
+    is_extracted = Column(Boolean, default=False)
+    is_embedded = Column(Boolean, default=False)
+    is_removed = Column(Boolean, default=False)
+    is_downloaded = Column(Boolean, default=True)
+    is_cropped = Column(Boolean, default=False)
+
+    # Metrics
+    ig_play_count = Column(Integer, default=0)
+    reshare_count = Column(Integer, default=0)
+    comment_count = Column(Integer, default=0)
+    like_count = Column(Integer, default=0)
+
+    # Media URLs
+    video_url = Column(String)
+    image_url = Column(String)
+
+    # Additional metadata
+    duration = Column(String)  # Real type in DB
+    frames = Column(Integer)
+    search_text = Column(Text)
+
+    # Array fields (stored as text in simplified model)
+    coauthor_producers = Column(Text)
+    monitored_by = Column(Text)
 
     # Relationship to extraction errors
     extraction_errors = relationship("ExtractionError", back_populates="insta_content")
 
     def __repr__(self):
-        return f"<InstaContent(id={self.id}, platform='{self.platform}', code='{self.code}', is_extracted={self.is_extracted}, is_embedded={self.is_embedded})>"
+        return f"<InstaContent(id={self.id}, code='{self.code}', is_extracted={self.is_extracted}, is_embedded={self.is_embedded})>"
 
 
 class ExtractionError(Base):
@@ -75,7 +103,7 @@ class ExtractionCheckpoint(Base):
     __tablename__ = "extraction_checkpoint"
     __table_args__ = {"schema": "public"}
 
-    id = Column(BigInteger, primary_key=True)
+    id = Column(String, primary_key=True)  # Store UUID as string
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self):

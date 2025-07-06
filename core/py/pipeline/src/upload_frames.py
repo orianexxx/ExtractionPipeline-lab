@@ -78,7 +78,7 @@ def upload_frames_async(
     platform: str,
     code: str,
     *,
-    max_workers: int = 4,
+    max_workers: int = None,
 ) -> None:
     """
     Start a daemon thread that streams all `frames` to
@@ -91,6 +91,8 @@ def upload_frames_async(
     if not paths:
         return
 
+    # Use configured max_workers if not specified
+    max_workers = max_workers or settings.max_workers
     bucket = settings.s3_frames_bucket
     prefix = f"{platform}/{code}"
 

@@ -34,6 +34,7 @@ class Settings:
     sample_fps: float = float(os.getenv("VP_SAMPLE_FPS", 0.1))
     max_workers: int = int(os.getenv("VP_MAX_WORKERS", 4))
     batch_size: int = int(os.getenv("VP_BATCH_SIZE", 8))
+    sleep_between_batches: float = float(os.getenv("VP_SLEEP_BETWEEN_BATCHES", 0.5))
 
     # ───────────── feature switches ────────────────────────────────
     crop_enabled: bool = os.getenv("VP_ENABLE_CROP", "1") != "0"
