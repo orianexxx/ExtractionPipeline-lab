@@ -56,7 +56,7 @@ def _env(name: str, default: str | None = None) -> str:
     return value
 
 
-load_dotenv()  # Load values from .env (if present)
+load_dotenv('../../core/py/pipeline/.env')
 
 QDRANT_URL: str = _env("QDRANT_URL", "http://localhost:6333")
 QDRANT_KEY: str | None = os.getenv("QDRANT_KEY")
