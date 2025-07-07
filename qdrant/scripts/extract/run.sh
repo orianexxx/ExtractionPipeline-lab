@@ -46,6 +46,7 @@ readonly MAIN_SCRIPT="${SCRIPT_DIR}/main.py"
 VERBOSE=false
 DRY_RUN=false
 BATCH_SIZE=1000
+MAX_WORKERS=8
 CHECKPOINT_MODE="json"
 
 # ========================================================================
@@ -305,6 +306,7 @@ run_pipeline() {
     log_info "Starting Oriane Extraction Pipeline..."
     log_info "Working directory: $(pwd)"
     log_info "Batch size: $BATCH_SIZE"
+    log_info "Max workers: $MAX_WORKERS"
     log_info "Checkpoint mode: $CHECKPOINT_MODE"
 
     # Change to the script directory to ensure relative paths work correctly
@@ -320,16 +322,20 @@ run_pipeline() {
     fi
 
     # Prepare arguments for the Python script
-    local python_args=()
+    local python_args=("--batch-size" "$BATCH_SIZE" "--max-workers" "$MAX_WORKERS")
 
     if [[ "$VERBOSE" == true ]]; then
         export LOG_LEVEL="DEBUG"
         log_info "Verbose mode enabled - setting LOG_LEVEL=DEBUG"
     fi
 
+    if [[ "$CHECKPOINT_MODE" == "json" ]]; then
+        python_args+=("--json-checkpoint")
+    fi
+
     # Run the main pipeline script
-    log_info "Executing: python $MAIN_SCRIPT"
-    python "$MAIN_SCRIPT"
+    log_info "Executing: python $MAIN_SCRIPT ${python_args[*]}"
+    python "$MAIN_SCRIPT" "${python_args[@]}"
 
     local exit_code=$?
 
@@ -363,6 +369,11 @@ parse_arguments() {
             --batch-size)
                 BATCH_SIZE="$2"
                 log_info "Batch size set to: $BATCH_SIZE"
+                shift 2
+                ;;
+            --max-workers)
+                MAX_WORKERS="$2"
+                log_info "Max workers set to: $MAX_WORKERS"
                 shift 2
                 ;;
             --json-checkpoint)
