@@ -32,7 +32,7 @@ Both scripts expose variables that can be **overridden at runtime** to suit diff
 | `IMAGE_NAME`      | _(see script)_                                  | Logical image name (repository)                           |
 | `REPOSITORY_NAME` | `oriane-search-api-v1-dev` _(deploy_to_ecr.sh)_ | ECR repository; created automatically if it doesn't exist |
 | `IMAGE_TAG`       | `1.0.0` _(deploy_to_ecr.sh)_                    | Explicit tag to apply in addition to `latest`             |
-| `VERSION`         | `1.1.0` _(push_image.sh)_                       | Semantic version to tag                                   |
+| `VERSION`         | `1.2.0` _(push_image.sh)_                       | Semantic version to tag                                   |
 
 Example of overriding several values:
 

@@ -19,8 +19,10 @@ import argparse
 import json
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List
+from uuid import uuid5, NAMESPACE_URL
 
 from config.env_config import settings
 from config.logging_config import configure_logging
@@ -71,6 +73,8 @@ def process_embedding_for_code(code: str) -> bool:
 
         # Prepare Qdrant points
         points = []
+        platform = "instagram"  # Constant for now
+
         for i, (frame_path, vector) in enumerate(zip(frame_files, vectors)):
             # Extract frame info from filename (format: {idx}_{timestamp}.png)
             frame_name = frame_path.name
@@ -83,18 +87,27 @@ def process_embedding_for_code(code: str) -> bool:
                 frame_idx = str(i)
                 timestamp_s = float(i)
 
+            # Convert to new payload structure
+            frame_number = int(frame_idx)
+            frame_second = timestamp_s
+            s3_path = f"{platform}/{code}/{frame_path.name}"
+
+            payload = {
+                "uuid": str(uuid5(NAMESPACE_URL, f"{code}_{frame_number}_{frame_second}")),
+                "created_at": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
+                "video_code": code,
+                "frame_number": frame_number,
+                "frame_second": frame_second,
+                "path": s3_path,
+            }
+
             point_id = f"{code}_{frame_idx}"
 
             points.append(
                 {
                     "id": point_id,
                     "vector": vector,
-                    "payload": {
-                        "video_code": code,
-                        "frame_idx": int(frame_idx),
-                        "timestamp_s": timestamp_s,
-                        "frame_path": str(frame_path),
-                    },
+                    "payload": payload,
                 }
             )
 

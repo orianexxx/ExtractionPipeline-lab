@@ -23,7 +23,7 @@ log = configure_logging()
 app = FastAPI(
     title=settings.api_name,
     description="A modular API for adding and searching visual and sematic video content.",
-    version="1.1.0",
+    version="1.2.0",
     docs_url=None,
     openapi_url=None,
 )

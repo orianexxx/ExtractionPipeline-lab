@@ -240,7 +240,7 @@ LABEL python.version="3.10"
 #  Build:
 #    docker build -t oriane-api:latest \
 #      --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
-#      --build-arg VERSION=1.1.0 \
+#      --build-arg VERSION=1.2.0 \
 #      --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
 #      -f api/Dockerfile .
 #
