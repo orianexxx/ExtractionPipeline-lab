@@ -7,7 +7,7 @@ set -e
 # ───────────────────────────────────────────────────────────────
 ACCOUNT_ID="509399609859"
 AWS_REGION="us-east-1"
-IMAGE_NAME="oriane-search-api-v1"
+IMAGE_NAME="oriane-extraction-pipeline-api-v1"
 ECR_REPO="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}"
 
 # ───────────────────────────────────────────────────────────────
@@ -62,7 +62,7 @@ echo -e "${YELLOW}Building Docker image...${NC}"
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
 if ! docker build --platform linux/amd64 \
-    --file "${SCRIPT_DIR}/api/Dockerfile" \
+    --file "${SCRIPT_DIR}/api/search/Dockerfile" \
     --tag "${IMAGE_NAME}:latest" \
     "${SCRIPT_DIR}"; then
   echo "Error: Docker build failed"
