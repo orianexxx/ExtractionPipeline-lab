@@ -79,9 +79,9 @@ fi
 
 success_log "Environment loaded successfully!"
 
-# Default arguments
+# Default arguments (optimized for GPU memory)
 BATCH_SIZE=1000
-MAX_WORKERS=8
+MAX_WORKERS=2
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -97,7 +97,7 @@ while [[ $# -gt 0 ]]; do
         --help|-h)
             echo "Usage: $0 [--batch-size N] [--max-workers N]"
             echo "  --batch-size N    Number of videos per batch (default: 1000)"
-            echo "  --max-workers N   Number of parallel workers (default: 8)"
+            echo "  --max-workers N   Number of parallel workers (default: 2)"
             exit 0
             ;;
         *)
@@ -123,8 +123,14 @@ else
     exit 1
 fi
 
+# Clear GPU memory before starting
+step_log "3️⃣ GPU MEMORY CLEANUP"
+info_log "Clearing GPU memory and lingering processes..."
+python3 clear_gpu_memory.py | tee -a "$LOG_FILE"
+success_log "GPU cleanup completed"
+
 # Run the processor
-step_log "3️⃣ PROCESSOR EXECUTION"
+step_log "4️⃣ PROCESSOR EXECUTION"
 info_log "Starting Instagram Video Processor..."
 info_log "Batch size: $BATCH_SIZE"
 info_log "Max workers: $MAX_WORKERS"

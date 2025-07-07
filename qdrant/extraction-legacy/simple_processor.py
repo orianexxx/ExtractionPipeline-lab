@@ -32,7 +32,7 @@ CORE_VENV_PY = "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.
 class SimpleInstagramProcessor:
     """Simple processor for Instagram videos from database."""
 
-    def __init__(self, batch_size: int = 1000, max_workers: int = 8):
+    def __init__(self, batch_size: int = 1000, max_workers: int = 2):
         self.batch_size = batch_size
         self.max_workers = max_workers
         self.processed_count = 0
@@ -83,10 +83,13 @@ class SimpleInstagramProcessor:
             # Prepare job input for core pipeline
             job_input = json.dumps([{"platform": "instagram", "code": code}])
 
-            # Set up environment
+            # Set up environment with memory optimization
             env = os.environ.copy()
             env["JOB_INPUT"] = job_input
             env["VIRTUAL_ENV"] = str(Path(CORE_VENV_PY).parent.parent)
+            # Force GPU memory cleanup between jobs
+            env["CUDA_VISIBLE_DEVICES"] = "0"
+            env["PYTORCH_CUDA_ALLOC_CONF"] = "max_split_size_mb:128"
 
             # Sanity check
             if not Path(CORE_VENV_PY).exists():
@@ -192,8 +195,8 @@ class SimpleInstagramProcessor:
                 print(f"   ⏱️  Duration: {duration:.1f}s ({speed:.1f} videos/sec)")
                 print(f"   📊 Total: {total_successful}/{total_processed} videos processed")
 
-                # Small delay between batches
-                time.sleep(1)
+                # Memory cleanup delay between batches
+                time.sleep(3)  # Allow GPU memory to be released
 
         except KeyboardInterrupt:
             print("\n⛔ Interrupted by user")
@@ -215,7 +218,7 @@ def main():
         "--batch-size", type=int, default=1000, help="Number of videos per batch (default: 1000)"
     )
     parser.add_argument(
-        "--max-workers", type=int, default=8, help="Number of parallel workers (default: 8)"
+        "--max-workers", type=int, default=2, help="Number of parallel workers (default: 2)"
     )
 
     args = parser.parse_args()
