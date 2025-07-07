@@ -108,7 +108,10 @@ class SimpleInstagramProcessor:
                 print(f"  ✅ {code} - SUCCESS")
                 return True
             else:
-                print(f"  ❌ {code} - FAILED: {result.stderr.strip()[:100]}...")
+                # Log full error message
+                with open("/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log", "a") as err_log:
+                    err_log.write(f"\n❌ {code} - FAILED\n{result.stderr}")
+                print(f"  ❌ {code} - FAILED: {result.stderr.strip()}...")
                 return False
 
         except subprocess.TimeoutExpired:

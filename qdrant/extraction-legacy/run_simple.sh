@@ -1,14 +1,18 @@
 #!/bin/bash
 
-# Simple Instagram Video Processor Runner
-# =======================================
-# Loads environment and runs the simplified processor
+# Simple Instagram Video Processor Runner with Full Logging
+# ========================================================
+# Loads environment and runs the simplified processor with comprehensive logging
 
 set -euo pipefail
 
 # Script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+# Setup logging
+LOG_FILE="$SCRIPT_DIR/simple_processor.log"
+ERROR_LOG="$SCRIPT_DIR/simple_processor_errors.log"
 
 # Colors
 RED='\033[0;31m'
@@ -17,48 +21,63 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
+# Enhanced logging functions (similar to test_locally.sh)
+log() { echo -e "$*" | tee -a "$LOG_FILE" ; }
+step_log() { echo -e "\n🔸 $*" | tee -a "$LOG_FILE" ; }
+info_log() { echo -e "   ➜ $*" | tee -a "$LOG_FILE" ; }
+success_log() { echo -e "   ✅ $*" | tee -a "$LOG_FILE" ; }
+error_log() { echo -e "   ❌ $*" | tee -a "$LOG_FILE" ; }
+
 log_info() {
-    echo -e "${BLUE}[INFO]${NC} $1"
+    echo -e "${BLUE}[INFO]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $1"
+    echo -e "${GREEN}[SUCCESS]${NC} $1" | tee -a "$LOG_FILE"
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $1" >&2
+    echo -e "${RED}[ERROR]${NC} $1" | tee -a "$LOG_FILE" >&2
 }
 
+# Initialize log files
+log "\n🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀"
+log "📅 Started at: $(date '+%Y-%m-%d %T')"
+log "📁 Working directory: $SCRIPT_DIR"
+log "📄 Log file: $LOG_FILE"
+log "🔴 Error log: $ERROR_LOG"
+log "═══════════════════════════════════════════════════════════\n"
+
 # Load environment files
-log_info "Loading environment configuration..."
+step_log "1️⃣ ENVIRONMENT CONFIGURATION"
 
 if [[ -f ".env" ]]; then
-    log_info "Loading local environment: .env"
+    info_log "Loading local environment: .env"
     set -a  # Export all variables
     source .env
     set +a  # Stop exporting
 else
-    log_error "Local .env file not found!"
+    error_log "Local .env file not found!"
     exit 1
 fi
 
 if [[ -f "../../core/py/pipeline/.env" ]]; then
-    log_info "Loading core pipeline environment: ../../core/py/pipeline/.env"
+    info_log "Loading core pipeline environment: ../../core/py/pipeline/.env"
     set -a  # Export all variables
     source ../../core/py/pipeline/.env
     set +a  # Stop exporting
 else
-    log_error "Core pipeline .env file not found!"
+    error_log "Core pipeline .env file not found!"
     exit 1
 fi
 
 # Check required environment variables
 if [[ -z "${ORIANE_ADMIN_DB_URL:-}" ]]; then
-    log_error "ORIANE_ADMIN_DB_URL environment variable is required"
+    error_log "ORIANE_ADMIN_DB_URL environment variable is required"
     exit 1
 fi
 
-log_success "Environment loaded successfully!"
+success_log "Environment loaded successfully!"
 
 # Default arguments
 BATCH_SIZE=1000
@@ -89,23 +108,28 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Activate virtual environment
+step_log "2️⃣ VIRTUAL ENVIRONMENT ACTIVATION"
 if [[ -f ".venv/bin/activate" ]]; then
-    log_info "Activating virtual environment..."
+    info_log "Activating virtual environment..."
     source .venv/bin/activate
-    log_info "Virtual environment activated: $VIRTUAL_ENV"
-    log_info "Python executable: $(which python)"
-    log_info "Python version: $(python --version)"
+    info_log "Virtual environment activated: $VIRTUAL_ENV"
+    info_log "Python executable: $(which python)"
+    info_log "Python version: $(python --version)"
+    success_log "Virtual environment ready"
 else
-    log_error "Virtual environment not found!"
-    log_error "Please run setup_env.py first to create the virtual environment:"
-    log_error "  python3 setup_env.py"
+    error_log "Virtual environment not found!"
+    error_log "Please run setup_env.py first to create the virtual environment:"
+    error_log "  python3 setup_env.py"
     exit 1
 fi
 
 # Run the processor
-log_info "Starting Instagram Video Processor..."
-log_info "Batch size: $BATCH_SIZE"
-log_info "Max workers: $MAX_WORKERS"
+step_log "3️⃣ PROCESSOR EXECUTION"
+info_log "Starting Instagram Video Processor..."
+info_log "Batch size: $BATCH_SIZE"
+info_log "Max workers: $MAX_WORKERS"
+info_log "All output will be logged to: $LOG_FILE"
+info_log "Full error details will be logged to: $ERROR_LOG"
 
 echo -e "${GREEN}"
 echo "🎬 =================================================="
@@ -114,7 +138,10 @@ echo "   Batch size: $BATCH_SIZE | Workers: $MAX_WORKERS"
 echo "=================================================="
 echo -e "${NC}"
 
-python3 simple_processor.py --batch-size "$BATCH_SIZE" --max-workers "$MAX_WORKERS"
+# Execute with full logging
+PROC_START=$(date +%s)
+python3 simple_processor.py --batch-size "$BATCH_SIZE" --max-workers "$MAX_WORKERS" 2>&1 | tee -a "$LOG_FILE"
+PROC_SEC=$(( $(date +%s) - PROC_START ))
 
 exit_code=$?
 
