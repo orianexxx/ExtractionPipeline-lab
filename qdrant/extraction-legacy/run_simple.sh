@@ -81,7 +81,7 @@ success_log "Environment loaded successfully!"
 
 # Default arguments (optimized for GPU memory)
 BATCH_SIZE=1000
-MAX_WORKERS=2
+MAX_WORKERS=4
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -97,7 +97,7 @@ while [[ $# -gt 0 ]]; do
         --help|-h)
             echo "Usage: $0 [--batch-size N] [--max-workers N]"
             echo "  --batch-size N    Number of videos per batch (default: 1000)"
-            echo "  --max-workers N   Number of parallel workers (default: 2)"
+            echo "  --max-workers N   Number of parallel workers (default: 1)"
             exit 0
             ;;
         *)
@@ -126,7 +126,7 @@ fi
 # Clear GPU memory before starting
 step_log "3️⃣ GPU MEMORY CLEANUP"
 info_log "Clearing GPU memory and lingering processes..."
-python3 clear_gpu_memory.py | tee -a "$LOG_FILE"
+python3 clear_gpu_memory.py
 success_log "GPU cleanup completed"
 
 # Run the processor
@@ -146,7 +146,7 @@ echo -e "${NC}"
 
 # Execute with full logging
 PROC_START=$(date +%s)
-python3 simple_processor.py --batch-size "$BATCH_SIZE" --max-workers "$MAX_WORKERS" 2>&1 | tee -a "$LOG_FILE"
+python3 simple_processor.py --batch-size "$BATCH_SIZE" --max-workers "$MAX_WORKERS" 2>&1
 PROC_SEC=$(( $(date +%s) - PROC_START ))
 
 exit_code=$?

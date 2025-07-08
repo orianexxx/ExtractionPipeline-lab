@@ -45,8 +45,11 @@ def _load_model() -> SentenceTransformer:
     """Singleton initialiser for jina-clip-v2."""
     global _MODEL
     if _MODEL is None:
+        import os
         name = getattr(settings, "clip_model", "jinaai/jina-clip-v2")
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        # Check if CPU is forced via environment variable
+        force_cpu = os.getenv("FORCE_CPU", "0") == "1"
+        device = "cpu" if force_cpu else ("cuda" if torch.cuda.is_available() else "cpu")
         t0 = time.perf_counter()
         _MODEL = SentenceTransformer(
             name,

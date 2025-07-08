@@ -32,7 +32,7 @@ CORE_VENV_PY = "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.
 class SimpleInstagramProcessor:
     """Simple processor for Instagram videos from database."""
 
-    def __init__(self, batch_size: int = 1000, max_workers: int = 2):
+    def __init__(self, batch_size: int = 1000, max_workers: int = 1):
         self.batch_size = batch_size
         self.max_workers = max_workers
         self.processed_count = 0
@@ -87,9 +87,9 @@ class SimpleInstagramProcessor:
             env = os.environ.copy()
             env["JOB_INPUT"] = job_input
             env["VIRTUAL_ENV"] = str(Path(CORE_VENV_PY).parent.parent)
-            # Force GPU memory cleanup between jobs
-            env["CUDA_VISIBLE_DEVICES"] = "0"
-            env["PYTORCH_CUDA_ALLOC_CONF"] = "max_split_size_mb:128"
+            # Force CPU usage to avoid CUDA OOM with 6GB GPU
+            env["CUDA_VISIBLE_DEVICES"] = ""
+            env["FORCE_CPU"] = "1"
 
             # Sanity check
             if not Path(CORE_VENV_PY).exists():
@@ -109,12 +109,14 @@ class SimpleInstagramProcessor:
 
             if result.returncode == 0:
                 print(f"  ✅ {code} - SUCCESS")
+                sys.stdout.flush()
                 return True
             else:
                 # Log full error message
                 with open("/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log", "a") as err_log:
                     err_log.write(f"\n❌ {code} - FAILED\n{result.stderr}")
                 print(f"  ❌ {code} - FAILED: {result.stderr.strip()}...")
+                sys.stdout.flush()
                 return False
 
         except subprocess.TimeoutExpired:
@@ -138,6 +140,7 @@ class SimpleInstagramProcessor:
             return 0
 
         print(f"\n🚀 Processing batch of {len(codes)} videos with {self.max_workers} workers...")
+        sys.stdout.flush()
         successes = 0
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
@@ -159,6 +162,7 @@ class SimpleInstagramProcessor:
         print(f"📊 Batch size: {self.batch_size}")
         print(f"⚡ Max workers: {self.max_workers}")
         print(f"🎯 Target: Instagram videos (newest to oldest)")
+        sys.stdout.flush()  # Ensure immediate output
 
         offset = 0
         total_processed = 0
@@ -168,13 +172,20 @@ class SimpleInstagramProcessor:
             while True:
                 # Get next batch
                 print(f"\n📥 Fetching batch {offset // self.batch_size + 1} (offset: {offset})...")
+                sys.stdout.flush()
+                
+                print("   🔄 Connecting to database...")
+                sys.stdout.flush()
                 codes = self.get_instagram_codes(offset)
+                print(f"   ✅ Database query completed")
+                sys.stdout.flush()
 
                 if not codes:
                     print("🏁 No more videos to process!")
                     break
 
                 print(f"📋 Found {len(codes)} codes: {codes[0]} ... {codes[-1]}")
+                sys.stdout.flush()
 
                 # Process batch
                 start_time = time.time()
@@ -218,7 +229,7 @@ def main():
         "--batch-size", type=int, default=1000, help="Number of videos per batch (default: 1000)"
     )
     parser.add_argument(
-        "--max-workers", type=int, default=2, help="Number of parallel workers (default: 2)"
+        "--max-workers", type=int, default=1, help="Number of parallel workers (default: 1)"
     )
 
     args = parser.parse_args()
