@@ -95,27 +95,59 @@ class SimpleInstagramProcessor:
             if not Path(CORE_VENV_PY).exists():
                 raise FileNotFoundError(f"Core venv python not found at {CORE_VENV_PY}")
 
-            # Execute core pipeline
-            result = subprocess.run(
-                [
-                    CORE_VENV_PY,
-                    "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py",
-                ],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=600,
-            )
+            # Create timestamped log file for this specific video processing
+            timestamp = time.strftime('%Y%m%d-%H%M%S')
+            log_file = f"/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/logs/{timestamp}_{code}.log"
+            
+            # Ensure logs directory exists
+            os.makedirs("/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/logs", exist_ok=True)
+            
+            print(f"  📄 Detailed logs: {log_file}")
+            sys.stdout.flush()
+            
+            # Execute core pipeline with streaming output to both log file and console
+            with open(log_file, "w") as f:
+                f.write(f"=== Processing {code} at {timestamp} ===\n")
+                f.write(f"Environment: {env.get('CUDA_VISIBLE_DEVICES', 'not set')} (CUDA), {env.get('FORCE_CPU', 'not set')} (CPU)\n")
+                f.write(f"JOB_INPUT: {job_input}\n\n")
+                
+                result = subprocess.run(
+                    [
+                        CORE_VENV_PY,
+                        "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py",
+                    ],
+                    env=env,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    timeout=600,
+                )
+                
+                # Write all output to log file
+                if result.stdout:
+                    f.write(result.stdout)
+                
+                # Also print key information to console for immediate feedback
+                if result.stdout:
+                    lines = result.stdout.split('\n')
+                    for line in lines:
+                        if any(keyword in line for keyword in ['✅', '❌', '🔄', '⬇️', '📎', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣']):
+                            print(f"    {line}")
+                            sys.stdout.flush()
 
             if result.returncode == 0:
                 print(f"  ✅ {code} - SUCCESS")
                 sys.stdout.flush()
                 return True
             else:
-                # Log full error message
+                # Log full error message (stdout now contains both stdout and stderr)
                 with open("/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log", "a") as err_log:
-                    err_log.write(f"\n❌ {code} - FAILED\n{result.stderr}")
-                print(f"  ❌ {code} - FAILED: {result.stderr.strip()}...")
+                    err_log.write(f"\n❌ {code} - FAILED\n{result.stdout or 'No output captured'}")
+                    
+                # Extract error details for console display
+                error_lines = (result.stdout or '').split('\n')[-5:]  # Last 5 lines for context
+                error_summary = ' | '.join([line.strip() for line in error_lines if line.strip()])
+                print(f"  ❌ {code} - FAILED: {error_summary[:200]}...")  # Truncate for readability
                 sys.stdout.flush()
                 return False
 
@@ -149,10 +181,16 @@ class SimpleInstagramProcessor:
                 executor.submit(self.process_single_video, code): code for code in codes
             }
 
-            # Collect results
+            # Collect results with exception handling
             for future in as_completed(future_to_code):
-                if future.result():
-                    successes += 1
+                try:
+                    if future.result():
+                        successes += 1
+                except Exception as e:
+                    code = future_to_code[future]
+                    print(f"  💥 {code} - EXCEPTION: {e}")
+                    sys.stdout.flush()
+                    # Continue processing other futures
 
         return successes
 

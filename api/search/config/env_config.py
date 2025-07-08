@@ -87,6 +87,9 @@ class Settings:
     ## ───────────── model selection ─────────────────────────────────
     clip_model: str = os.getenv("CLIP_MODEL", "jinaai/jina-clip-v2")
 
+    ## ───────────── CORS ─────────────────────────────────────────────
+    cors_origins: list[str] = field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*").split(","))
+
     ## ───────────── create folders eagerly ──────────────────────────
     _dirs: tuple[Path, ...] = field(init=False, repr=False)
 

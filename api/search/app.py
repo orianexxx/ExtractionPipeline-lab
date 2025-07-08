@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 # Load environment variables before importing settings
 load_dotenv(".env", override=True)
@@ -26,6 +27,15 @@ app = FastAPI(
     version="1.2.0",
     docs_url=None,
     openapi_url=None,
+)
+
+# --- CORS Middleware ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.cors_origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # --- Include Routers from Controllers ---
