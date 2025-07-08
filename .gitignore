@@ -1,11 +1,27 @@
+# keys
+Keys/
+Key/
 keys/
 key/
+*.pem
+*.key
+*.pub
+*.crt
+*.csr
+*.pem
+*.key
+*.pub
+*.crt
+*.csr
+*.p12
 
 # outputs
 output/
 .output/
 tmp/
 .tmp/
+tmp.*
+.tmp.*
 
 # CUDA installer
 cuda_12.4.1_550.54.15_linux.run
