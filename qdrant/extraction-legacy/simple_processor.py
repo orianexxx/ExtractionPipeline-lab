@@ -184,12 +184,22 @@ class SimpleInstagramProcessor:
             # Collect results with exception handling
             for future in as_completed(future_to_code):
                 try:
-                    if future.result():
+                    result = future.result()
+                    if result:
                         successes += 1
                 except Exception as e:
                     code = future_to_code[future]
-                    print(f"  💥 {code} - EXCEPTION: {e}")
+                    print(f"  💥 {code} - EXCEPTION: {type(e).__name__}: {e}")
                     sys.stdout.flush()
+                    # Log the full traceback to a file for debugging
+                    with open("/home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_exceptions.log", "a") as ex_log:
+                        import traceback
+                        ex_log.write(f"\n\n{'='*50}\n")
+                        ex_log.write(f"Exception for {code} at {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+                        ex_log.write(f"Exception type: {type(e).__name__}\n")
+                        ex_log.write(f"Exception message: {e}\n")
+                        ex_log.write("Full traceback:\n")
+                        traceback.print_exc(file=ex_log)
                     # Continue processing other futures
 
         return successes
@@ -251,13 +261,18 @@ class SimpleInstagramProcessor:
             print("\n⛔ Interrupted by user")
         except Exception as e:
             print(f"\n💥 Unexpected error: {e}")
+            import traceback
+            traceback.print_exc()
         finally:
+            # Ensure counters are always displayed, even on early exit
             print(f"\n🎯 Final Summary:")
             print(f"   📊 Total processed: {total_processed} videos")
             print(f"   ✅ Total successful: {total_successful} videos")
             if total_processed > 0:
                 final_rate = (total_successful / total_processed) * 100
                 print(f"   📈 Overall success rate: {final_rate:.1f}%")
+            if total_successful < total_processed:
+                print("   🚨 Some videos failed during processing")
 
 
 def main():

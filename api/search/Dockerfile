@@ -63,8 +63,8 @@ RUN ldconfig
 WORKDIR /app
 
 # Copy full api folder keeping structure
-COPY api/ /app/api/
-COPY api/.env /app/api/.env
+COPY api/search/ /app/api/
+COPY api/search/.env /app/api/.env
 
 # Install requirements from correct location
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
