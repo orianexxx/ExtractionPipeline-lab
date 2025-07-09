@@ -23,6 +23,8 @@ class Settings:
     api_username: str = os.getenv("API_USERNAME", "")
     api_password: str = os.getenv("API_PASSWORD", "")
     api_key: str = os.getenv("API_KEY", "")
+    max_videos_per_request: int = int(os.getenv("MAX_VIDEOS_PER_REQUEST", 1000))
+    pipeline_max_parallel_jobs: int = int(os.getenv("PIPELINE_MAX_PARALLEL_JOBS", 2))
 
     # ───────────── Extraction Pipeline  ─────────────────────────────────────────────
 

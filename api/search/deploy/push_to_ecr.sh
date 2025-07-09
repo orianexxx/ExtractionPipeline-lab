@@ -12,7 +12,7 @@ ACCOUNT_ID="509399609859"
 AWS_REGION="us-east-1"
 IMAGE_NAME="oriane-search-api-v1"
 REGISTRY_DOMAIN="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
-REPOSITORY_NAME="${REPOSITORY_NAME:-oriane-search-api-v1-dev}"
+REPOSITORY_NAME="${REPOSITORY_NAME:-oriane-search-api-v1}"
 # Full ECR repository URI (registry domain + repository name)
 ECR_REPO="${REGISTRY_DOMAIN}/${REPOSITORY_NAME}"
 IMAGE_TAG="${IMAGE_TAG:-1.0.0}"
@@ -39,7 +39,7 @@ echo ""
 #
 # The project root contains both folders, so we
 # switch our context there and point Docker to the
-# Dockerfile inside `api/`.
+# Dockerfile inside `api/search/`.
 ###############################################
 
 echo "1. Building Docker image (project root context)…"
@@ -52,8 +52,8 @@ PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")"
 docker build -t $IMAGE_NAME:$IMAGE_TAG \
     --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
     --build-arg VERSION=$IMAGE_TAG \
-    --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
-    -f "$PROJECT_ROOT/api/Dockerfile" "$PROJECT_ROOT"
+    --build-arg GIT_COMMIT=$(git rev-parse HEAD 2>/dev/null || echo "unknown") \
+    -f "$PROJECT_ROOT/api/search/Dockerfile" "$PROJECT_ROOT"
 
 echo "✅ Image built successfully"
 

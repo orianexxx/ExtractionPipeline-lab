@@ -19,7 +19,51 @@ if [ ! -f "$KEY_FILE" ]; then
     exit 1
 fi
 
-echo "Connecting to EC2 instance and deploying container..."
+echo "🚀 Oriane Search API Deployment"
+echo "==============================="
+echo ""
+echo "Choose deployment option:"
+echo "1. Build and push new image to ECR (using push_api_search.sh), then deploy"
+echo "2. Use latest image from ECR and deploy"
+echo ""
+read -p "Enter your choice (1 or 2): " choice
+
+case $choice in
+    1)
+        echo ""
+        echo "🏗️  Building and pushing new image..."
+        echo "======================================"
+        
+        # Check if push_api_search.sh exists
+        if [ ! -f "./push_api_search.sh" ]; then
+            echo "Error: push_api_search.sh not found in current directory!"
+            echo "Please ensure the script is in the same directory as deploy_to_ec2.sh"
+            exit 1
+        fi
+        
+        # Make push script executable and run it
+        chmod +x ./push_api_search.sh
+        if ! ./push_api_search.sh; then
+            echo "❌ Image build and push failed!"
+            exit 1
+        fi
+        
+        echo "✅ Image build and push completed successfully!"
+        echo ""
+        ;;
+    2)
+        echo ""
+        echo "📦 Using latest image from ECR..."
+        echo "================================="
+        ;;
+    *)
+        echo "Invalid choice. Please enter 1 or 2."
+        exit 1
+        ;;
+esac
+
+echo "🚀 Connecting to EC2 instance and deploying container..."
+echo "======================================================="
 
 # Execute commands on EC2 instance via SSH
 ssh -i "$KEY_FILE" "$EC2_USER@$EC2_HOST" << 'EOF'

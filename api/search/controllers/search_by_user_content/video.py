@@ -25,6 +25,7 @@ class FrameSearchResult(BaseModel):
     frame_second: float
     score: float
     payload: dict
+    source_video_id: str
 
 
 class VideoSearchResult(BaseModel):
@@ -33,8 +34,8 @@ class VideoSearchResult(BaseModel):
     frame_results: List[FrameSearchResult]
 
 
-@router.post("/user-video", response_model=List[VideoSearchResult])
-async def search_by_user_video(request: UserVideoSearchRequest) -> List[VideoSearchResult]:
+@router.post("/user-video", response_model=List[FrameSearchResult])
+async def search_by_user_video(request: UserVideoSearchRequest) -> List[FrameSearchResult]:
     """Search watched_frames collection for embeddings matching a user's video frames."""
 
     # Retrieve all frame embeddings for the video from the user_videos collection
@@ -62,18 +63,18 @@ async def search_by_user_video(request: UserVideoSearchRequest) -> List[VideoSea
             # Add frame metadata to each result
             for hit in hits:
                 all_results.append(
-                    {
-                        "frame_id": str(hit.id),
-                        "frame_number": (
+                    FrameSearchResult(
+                        frame_id=str(hit.id),
+                        frame_number=(
                             frame_metadata.get("frame_number", 0) if frame_metadata else 0
                         ),
-                        "frame_second": (
+                        frame_second=(
                             frame_metadata.get("frame_second", 0.0) if frame_metadata else 0.0
                         ),
-                        "score": hit.score,
-                        "payload": hit.payload or {},
-                        "source_video_id": hit.payload.get("video_id") if hit.payload else None,
-                    }
+                        score=hit.score,
+                        payload=hit.payload or {},
+                        source_video_id=hit.payload.get("video_id", "unknown") if hit.payload else "unknown",
+                    )
                 )
 
         except Exception as exc:
@@ -84,33 +85,7 @@ async def search_by_user_video(request: UserVideoSearchRequest) -> List[VideoSea
     if not all_results:
         return []
 
-    # Group results by video_id from the search results
-    video_groups = defaultdict(list)
+    # Sort all results by score (highest to lowest - most similar to least similar)
+    all_results.sort(key=lambda x: x.score, reverse=True)
 
-    for result in all_results:
-        video_id = result["source_video_id"] or "unknown"
-        video_groups[video_id].append(
-            FrameSearchResult(
-                frame_id=result["frame_id"],
-                frame_number=result["frame_number"],
-                frame_second=result["frame_second"],
-                score=result["score"],
-                payload=result["payload"],
-            )
-        )
-
-    # Sort frames within each video by frame_number
-    for video_id in video_groups:
-        video_groups[video_id].sort(key=lambda x: x.frame_number)
-
-    # Convert to response format
-    video_results = []
-    for video_id, frames in video_groups.items():
-        video_results.append(
-            VideoSearchResult(video_id=video_id, total_frames=len(frames), frame_results=frames)
-        )
-
-    # Sort videos by the highest scoring frame within each video
-    video_results.sort(key=lambda v: max(frame.score for frame in v.frame_results), reverse=True)
-
-    return video_results
+    return all_results
