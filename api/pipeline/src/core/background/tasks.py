@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Tuple
 from uuid import UUID
 
-from models.job import update_job_status, JobStatus, get_job
+from src.core.models.job import update_job_status, JobStatus, get_job
 from config.concurrency_manager import get_concurrency_manager
 from config.logging_config import configure_logging
 

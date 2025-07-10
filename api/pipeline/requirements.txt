@@ -17,3 +17,4 @@ aioredis>=2.0.0,<3.0.0
 # Optional dependencies for enhanced features
 prometheus-client>=0.16.0,<1.0.0
 structlog>=23.0.0,<24.0.0
+rich>=13.0.0,<14.0.0
