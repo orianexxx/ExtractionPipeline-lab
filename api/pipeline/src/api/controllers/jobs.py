@@ -34,7 +34,7 @@ JOBS_STORE: Dict[str, Dict[str, Any]] = {}
 
 # Pydantic models for request/response validation
 class JobItem(BaseModel):
-    platform: str = Field(..., description="Platform name (e.g., 'instagram', 'youtube')")
+    platform: str = Field(..., description="Platform name (e.g., 'instagram', 'tiktok', 'youtube')")
     code: str = Field(..., description="Video code/ID")
 
 class JobCreateRequest(BaseModel):

@@ -17,6 +17,7 @@ The following features have been implemented to control concurrency and resource
 ### New Settings in `config/env_config.py`:
 
 - `MAX_VIDEOS_PER_REQUEST` (int, default: 1000)
+
   - Controls the maximum number of videos allowed per `/process` request
   - Prevents resource exhaustion from oversized requests
 
@@ -38,11 +39,13 @@ PIPELINE_MAX_PARALLEL_JOBS=2
 ### Features
 
 1. **Bounded ThreadPoolExecutor**
+
    - Limited to `PIPELINE_MAX_PARALLEL_JOBS` concurrent workers
    - Prevents resource exhaustion
    - Automatically queues overflow jobs
 
 2. **GPU Memory Protection**
+
    - Semaphore with `PIPELINE_MAX_PARALLEL_JOBS` permits
    - Prevents GPU memory overallocation
    - Context manager: `async with manager.gpu_memory_protection():`
@@ -55,7 +58,7 @@ PIPELINE_MAX_PARALLEL_JOBS=2
 ### Usage
 
 ```python
-from config.concurrency_manager import get_concurrency_manager
+from src.core.concurrency_manager import get_concurrency_manager
 
 manager = get_concurrency_manager()
 
@@ -113,20 +116,24 @@ Returns concurrency manager statistics:
 ### Files Modified
 
 1. **`config/env_config.py`**
+
    - Added `MAX_VIDEOS_PER_REQUEST` and `PIPELINE_MAX_PARALLEL_JOBS` settings
 
 2. **`config/concurrency_manager.py`** (new)
+
    - Implements `ConcurrencyManager` class
    - Bounded ThreadPoolExecutor with configurable parallelism
    - GPU memory semaphore protection
    - Job queue with worker management
 
 3. **`background/tasks.py`**
+
    - Updated to use concurrency manager instead of direct ThreadPoolExecutor
    - Proper job status transitions
    - GPU memory protection integration
 
 4. **`app.py`**
+
    - Added startup/shutdown event handlers
    - Initializes concurrency manager on startup
    - Added `/concurrency/stats` monitoring endpoint
@@ -175,18 +182,21 @@ The implementation has been tested with:
 ## Configuration Recommendations
 
 ### Development Environment
+
 ```bash
 PIPELINE_MAX_PARALLEL_JOBS=2
 MAX_VIDEOS_PER_REQUEST=100
 ```
 
 ### Production Environment
+
 ```bash
 PIPELINE_MAX_PARALLEL_JOBS=4
 MAX_VIDEOS_PER_REQUEST=1000
 ```
 
 ### High-Performance Setup
+
 ```bash
 PIPELINE_MAX_PARALLEL_JOBS=8
 MAX_VIDEOS_PER_REQUEST=2000

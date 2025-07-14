@@ -17,7 +17,7 @@ from config.logging_config import configure_logging
 from src.api.controllers.jobs import router as jobs_router
 from src.core.models.job import create_job, get_job
 from src.core.background.tasks import run_job
-from config.concurrency_manager import initialize_concurrency_manager, shutdown_concurrency_manager, get_concurrency_manager
+from src.core.concurrency_manager import initialize_concurrency_manager, shutdown_concurrency_manager, get_concurrency_manager
 
 # Configure logging using consistent format
 log = configure_logging()
