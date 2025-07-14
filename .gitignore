@@ -1,3 +1,9 @@
+
+# Ignore environment files
+.env
+eks-roles.env
+eks-roles-actual.env
+
 # keys
 Keys/
 Key/

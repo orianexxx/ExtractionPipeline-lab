@@ -8,13 +8,14 @@ import os
 import sys
 from pathlib import Path
 
-# Add the current directory to the Python path
-sys.path.insert(0, str(Path(__file__).parent))
 
 from config.logging_config import configure_logging
-from models.job import create_job, get_job, JobStatus
-from background.tasks import run_job
+from api.pipeline.src.core.models.job import create_job, get_job, JobStatus
+from api.pipeline.src.core.background.tasks import run_job
 
+import pytest
+
+@pytest.mark.asyncio
 async def test_logging_debug():
     """Test logging and debug functionality."""
     print("Testing logging and DEBUG_PIPELINE support...")
@@ -51,7 +52,7 @@ async def test_logging_debug():
     print(f"✓ DEBUG_PIPELINE: {os.environ.get('DEBUG_PIPELINE')}")
     
     # Test log updating
-    from models.job import update_job_status
+    from api.pipeline.src.core.models.job import update_job_status
     await update_job_status(job.id, log="Test log message")
     
     updated_job = await get_job(job.id)
@@ -60,5 +61,3 @@ async def test_logging_debug():
     
     print("\nAll tests passed! Logging and debug support is working correctly.")
 
-if __name__ == "__main__":
-    asyncio.run(test_logging_debug())

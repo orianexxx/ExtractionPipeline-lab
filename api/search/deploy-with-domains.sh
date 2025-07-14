@@ -17,12 +17,16 @@ EKS_CLUSTER_NAME=${EKS_CLUSTER_NAME:-"oriane-search-api-cluster"}
 DOMAIN_BASE="qdrant.admin.oriane.xyz"
 PIPELINE_DOMAIN="pipeline.api.${DOMAIN_BASE}"
 SEARCH_DOMAIN="search.api.${DOMAIN_BASE}"
-CONTACT_EMAIL="certs@oriane.xyz"
 ORGANIZATION="Oriane Inc. US"
 
-# SSL Certificate ARNs (will be created automatically)
-PIPELINE_CERT_ARN=""
-SEARCH_CERT_ARN=""
+# SSL Certificate Configuration
+# Use SSL_CERT_ARN for wildcard cert (preferred) or PIPELINE_CERT_ARN & SEARCH_CERT_ARN for separate certs
+SSL_CERT_ARN=${SSL_CERT_ARN:-""}
+PIPELINE_CERT_ARN=${PIPELINE_CERT_ARN:-""}
+SEARCH_CERT_ARN=${SEARCH_CERT_ARN:-""}
+
+# DNS Configuration (optional for automated DNS validation)
+HOSTED_ZONE_ID=${HOSTED_ZONE_ID:-""}
 
 # Colors for output
 RED='\033[0;31m'
@@ -229,39 +233,122 @@ get_ingress_endpoints() {
     log_info "  Search API docs: https://${SEARCH_DOMAIN}/docs"
 }
 
-# Create SSL certificate (if needed)
-create_ssl_certificates() {
-    log_info "Creating SSL certificates for API domains..."
+# Create or verify SSL certificates
+create_or_verify_individual_certs() {
+    log_info "Creating or verifying SSL certificates for API domains..."
     
-    # Request Pipeline API certificate
-    PIPELINE_CERT_ARN=$(aws acm request-certificate \
-        --domain-name "$PIPELINE_DOMAIN" \
-        --validation-method EMAIL \
-        --idempotency-token pipelineapi \
-        --region "$AWS_REGION" \
-        --options CertificateTransparencyLoggingPreference=ENABLED \
-        --subject-alternative-names "pipeline.admin.${DOMAIN_BASE}" \
-        --tags Key=Project,Value=PipelineAPI \
-        --query CertificateArn --output text)
-    
-    # Request Search API certificate
-    SEARCH_CERT_ARN=$(aws acm request-certificate \
-        --domain-name "$SEARCH_DOMAIN" \
-        --validation-method EMAIL \
-        --idempotency-token searchapi \
-        --region "$AWS_REGION" \
-        --options CertificateTransparencyLoggingPreference=ENABLED \
-        --subject-alternative-names "search.admin.${DOMAIN_BASE}" \
-        --tags Key=Project,Value=SearchAPI \
-        --query CertificateArn --output text)
-    
-    log_info "Pipeline API Certificate ARN: $PIPELINE_CERT_ARN"
-    log_info "Search API Certificate ARN: $SEARCH_CERT_ARN"
-    
-    log_warning "You must validate the certificates via the email sent by AWS ACM (check $CONTACT_EMAIL)"
+    # Request or find Pipeline API certificate
+    if [[ -n "$SSL_CERT_ARN" ]]; then
+        PIPELINE_CERT_ARN=$SSL_CERT_ARN
+        SEARCH_CERT_ARN=$SSL_CERT_ARN
+        log_info "Using shared wildcard certificate for both APIs."
+    else
+        if [[ -z "$PIPELINE_CERT_ARN" ]]; then
+            PIPELINE_CERT_ARN=$(aws acm request-certificate \
+                --domain-name "$PIPELINE_DOMAIN" \
+                --validation-method DNS \
+                --idempotency-token pipelineapi \
+                --region "$AWS_REGION" \
+                --options CertificateTransparencyLoggingPreference=ENABLED \
+                --subject-alternative-names "pipeline.admin.${DOMAIN_BASE}" \
+                --tags Key=Project,Value=PipelineAPI \
+                --query CertificateArn --output text)
+            log_info "Requested new certificate for Pipeline API: $PIPELINE_CERT_ARN"
+        fi
+        
+        if [[ -z "$SEARCH_CERT_ARN" ]]; then
+            SEARCH_CERT_ARN=$(aws acm request-certificate \
+                --domain-name "$SEARCH_DOMAIN" \
+                --validation-method DNS \
+                --idempotency-token searchapi \
+                --region "$AWS_REGION" \
+                --options CertificateTransparencyLoggingPreference=ENABLED \
+                --subject-alternative-names "search.admin.${DOMAIN_BASE}" \
+                --tags Key=Project,Value=SearchAPI \
+                --query CertificateArn --output text)
+            log_info "Requested new certificate for Search API: $SEARCH_CERT_ARN"
+        fi
+        
+        if [[ -n "$HOSTED_ZONE_ID" ]]; then
+            log_info "Setting up Route 53 CNAME records for DNS validation..."
+            create_dns_validation_records
+        else
+            log_warning "HOSTED_ZONE_ID not provided. You must manually create DNS validation records."
+            log_warning "Check the AWS ACM console for the required DNS validation records."
+        fi
+    fi
 }
 
-# Wait for certificate validation
+# Create DNS validation records in Route 53
+create_dns_validation_records() {
+    log_info "Creating DNS validation records for ACM certificates..."
+    
+    # Get validation options for pipeline certificate
+    if [[ "$PIPELINE_CERT_ARN" != "$SEARCH_CERT_ARN" ]]; then
+        # Different certificates - create validation records for both
+        local pipeline_validation_options=$(aws acm describe-certificate --certificate-arn "$PIPELINE_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.DomainValidationOptions' --output json)
+        local search_validation_options=$(aws acm describe-certificate --certificate-arn "$SEARCH_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.DomainValidationOptions' --output json)
+        
+        # Create validation records for pipeline certificate
+        echo "$pipeline_validation_options" | jq -r '.[] | "\(.ResourceRecord.Name) \(.ResourceRecord.Value)"' | while read -r name value; do
+            if [[ -n "$name" && -n "$value" ]]; then
+                log_info "Creating DNS validation record for: $name"
+                aws route53 change-resource-record-sets --hosted-zone-id "$HOSTED_ZONE_ID" --change-batch '{
+                  "Changes": [{
+                    "Action": "UPSERT",
+                    "ResourceRecordSet": {
+                      "Name": "'$name'",
+                      "Type": "CNAME",
+                      "TTL": 300,
+                      "ResourceRecords": [{"Value": "'$value'"}]
+                    }
+                  }]
+                }'
+            fi
+        done
+        
+        # Create validation records for search certificate
+        echo "$search_validation_options" | jq -r '.[] | "\(.ResourceRecord.Name) \(.ResourceRecord.Value)"' | while read -r name value; do
+            if [[ -n "$name" && -n "$value" ]]; then
+                log_info "Creating DNS validation record for: $name"
+                aws route53 change-resource-record-sets --hosted-zone-id "$HOSTED_ZONE_ID" --change-batch '{
+                  "Changes": [{
+                    "Action": "UPSERT",
+                    "ResourceRecordSet": {
+                      "Name": "'$name'",
+                      "Type": "CNAME",
+                      "TTL": 300,
+                      "ResourceRecords": [{"Value": "'$value'"}]
+                    }
+                  }]
+                }'
+            fi
+        done
+    else
+        # Same certificate (wildcard) - create validation records once
+        local validation_options=$(aws acm describe-certificate --certificate-arn "$PIPELINE_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.DomainValidationOptions' --output json)
+        
+        echo "$validation_options" | jq -r '.[] | "\(.ResourceRecord.Name) \(.ResourceRecord.Value)"' | while read -r name value; do
+            if [[ -n "$name" && -n "$value" ]]; then
+                log_info "Creating DNS validation record for: $name"
+                aws route53 change-resource-record-sets --hosted-zone-id "$HOSTED_ZONE_ID" --change-batch '{
+                  "Changes": [{
+                    "Action": "UPSERT",
+                    "ResourceRecordSet": {
+                      "Name": "'$name'",
+                      "Type": "CNAME",
+                      "TTL": 300,
+                      "ResourceRecords": [{"Value": "'$value'"}]
+                    }
+                  }]
+                }'
+            fi
+        done
+    fi
+    
+    log_success "DNS validation records created in Route 53"
+}
+
 wait_for_certificate_validation() {
     log_info "Waiting for certificate validation..."
     
@@ -272,20 +359,31 @@ wait_for_certificate_validation() {
         # Check pipeline certificate status
         PIPELINE_STATUS=$(aws acm describe-certificate --certificate-arn "$PIPELINE_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.Status' --output text)
         
-        # Check search certificate status
-        SEARCH_STATUS=$(aws acm describe-certificate --certificate-arn "$SEARCH_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.Status' --output text)
-        
-        if [[ "$PIPELINE_STATUS" == "ISSUED" && "$SEARCH_STATUS" == "ISSUED" ]]; then
-            log_success "Both certificates are validated and issued!"
-            return 0
+        # Check search certificate status (only if different from pipeline)
+        if [[ "$PIPELINE_CERT_ARN" != "$SEARCH_CERT_ARN" ]]; then
+            SEARCH_STATUS=$(aws acm describe-certificate --certificate-arn "$SEARCH_CERT_ARN" --region "$AWS_REGION" --query 'Certificate.Status' --output text)
+            
+            if [[ "$PIPELINE_STATUS" == "ISSUED" && "$SEARCH_STATUS" == "ISSUED" ]]; then
+                log_success "Both certificates are validated and issued!"
+                return 0
+            fi
+            
+            log_info "Waiting for certificate validation... (Pipeline: $PIPELINE_STATUS, Search: $SEARCH_STATUS) - Attempt $((attempt + 1))/$max_attempts"
+        else
+            # Same certificate for both (wildcard)
+            if [[ "$PIPELINE_STATUS" == "ISSUED" ]]; then
+                log_success "Wildcard certificate is validated and issued!"
+                return 0
+            fi
+            
+            log_info "Waiting for certificate validation... (Wildcard: $PIPELINE_STATUS) - Attempt $((attempt + 1))/$max_attempts"
         fi
         
-        log_info "Waiting for certificate validation... (Pipeline: $PIPELINE_STATUS, Search: $SEARCH_STATUS) - Attempt $((attempt + 1))/$max_attempts"
         sleep 60
         ((attempt++))
     done
     
-    log_error "Certificate validation timed out. Please check your email and validate certificates manually."
+    log_error "Certificate validation timed out. Please check DNS records and validate certificates manually."
     log_info "You can continue deployment later by setting the certificate ARNs and running the script again."
     exit 1
 }
@@ -295,16 +393,21 @@ main() {
     log_info "Starting EKS deployment with custom domains..."
     echo "Pipeline Domain: $PIPELINE_DOMAIN"
     echo "Search Domain: $SEARCH_DOMAIN"
-    echo "Contact Email: $CONTACT_EMAIL"
     echo "Organization: $ORGANIZATION"
     echo ""
     
     check_prerequisites
     configure_kubectl
-    create_ssl_certificates
     
-    log_warning "Please check your email ($CONTACT_EMAIL) and validate both certificates in AWS ACM."
-    log_warning "The script will wait for validation before proceeding..."
+    # SSL certificate strategy: single wildcard cert or explicit per-service
+    if [[ -n "$SSL_CERT_ARN" ]]; then
+        PIPELINE_CERT_ARN=$SSL_CERT_ARN
+        SEARCH_CERT_ARN=$SSL_CERT_ARN
+        log_info "Using provided wildcard certificate for both APIs."
+    else
+        create_or_verify_individual_certs
+        log_info "Using individual certificates for each API."
+    fi
     
     wait_for_certificate_validation
     

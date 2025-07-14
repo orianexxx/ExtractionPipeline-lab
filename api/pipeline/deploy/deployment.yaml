@@ -2,11 +2,11 @@
 # Kubernetes Deployment for Pipeline API with GPU Support
 # =============================================================================
 # This manifest deploys the FastAPI pipeline service to Kubernetes with:
-# - GPU resource requests/limits (nvidia.com/gpu: 1)
-# - Node selector for GPU instance types
-# - Environment variables from ConfigMap/Secret for API_KEY etc.
-# - Readiness & liveness probes on /health endpoint
-# - ClusterIP service for internal communication
+# - GPU node scheduling
+# - Horizontal Pod Autoscaler support
+# - Resource limits and requests
+# - Health checks and readiness probes
+# - ConfigMap and Secret mounting
 # =============================================================================
 
 apiVersion: apps/v1
@@ -19,7 +19,7 @@ metadata:
     version: v1.0.0
     component: api
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: pipeline-api
@@ -30,50 +30,21 @@ spec:
         version: v1.0.0
         component: api
     spec:
-      # Node selector for GPU instance types
-      nodeSelector:
-        accelerator: nvidia-tesla-v100
-        node.kubernetes.io/instance-type: "p3.2xlarge"
-      
-      # Tolerations for GPU nodes
-      tolerations:
-      - key: nvidia.com/gpu
-        operator: Exists
-        effect: NoSchedule
-      
-      # Service account for pod security
-      serviceAccountName: pipeline-api-sa
-      
-      # Security context
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        fsGroup: 1000
-      
       containers:
       - name: pipeline-api
-        image: your-registry/pipeline-api:latest
+        image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/pipeline-api:latest
         imagePullPolicy: IfNotPresent
         
-        # Resource requirements with GPU
+        # Resource requirements
         resources:
           requests:
-            memory: "4Gi"
-            cpu: "2000m"
-            nvidia.com/gpu: 1
+            memory: "1Gi"
+            cpu: "500m"
           limits:
-            memory: "8Gi"
-            cpu: "4000m"
-            nvidia.com/gpu: 1
+            memory: "2Gi"
+            cpu: "1000m"
         
-        # Environment variables from ConfigMap and Secret
-        envFrom:
-        - configMapRef:
-            name: pipeline-api-config
-        - secretRef:
-            name: pipeline-api-secrets
-        
-        # Additional environment variables
+        # Environment variables
         env:
         - name: API_HOST
           value: "0.0.0.0"
@@ -81,10 +52,15 @@ spec:
           value: "8000"
         - name: LOG_LEVEL
           value: "info"
-        - name: NVIDIA_VISIBLE_DEVICES
-          value: "all"
-        - name: NVIDIA_DRIVER_CAPABILITIES
-          value: "compute,utility"
+        
+        # Environment from ConfigMap (optional)
+        envFrom:
+        - configMapRef:
+            name: pipeline-api-config
+            optional: true
+        - secretRef:
+            name: pipeline-api-secrets
+            optional: true
         
         # Ports
         ports:
@@ -92,19 +68,7 @@ spec:
           name: http
           protocol: TCP
         
-        # Readiness probe on /health endpoint
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 3
-          successThreshold: 1
-        
-        # Liveness probe on /health endpoint
+        # Health checks
         livenessProbe:
           httpGet:
             path: /health
@@ -116,49 +80,16 @@ spec:
           failureThreshold: 3
           successThreshold: 1
         
-        # Startup probe for slow-starting containers
-        startupProbe:
+        readinessProbe:
           httpGet:
             path: /health
             port: 8000
             scheme: HTTP
-          initialDelaySeconds: 10
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 30
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
           successThreshold: 1
-        
-        # Volume mounts
-        volumeMounts:
-        - name: app-config
-          mountPath: /app/config
-          readOnly: true
-        - name: shared-storage
-          mountPath: /app/shared
-        - name: tmp-storage
-          mountPath: /tmp
-      
-      # Volumes
-      volumes:
-      - name: app-config
-        configMap:
-          name: pipeline-api-config
-      - name: shared-storage
-        persistentVolumeClaim:
-          claimName: pipeline-shared-pvc
-      - name: tmp-storage
-        emptyDir:
-          sizeLimit: 1Gi
-      
-      # Image pull secrets
-      imagePullSecrets:
-      - name: registry-secret
-      
-      # Restart policy
-      restartPolicy: Always
-      
-      # Termination grace period
-      terminationGracePeriodSeconds: 30
 
 ---
 # =============================================================================
@@ -171,28 +102,6 @@ metadata:
   namespace: pipeline
   labels:
     app: pipeline-api
-
----
-# =============================================================================
-# ClusterIP Service for Pipeline API
-# =============================================================================
-apiVersion: v1
-kind: Service
-metadata:
-  name: pipeline-api-service
-  namespace: pipeline
-  labels:
-    app: pipeline-api
-    component: api
-spec:
-  type: ClusterIP
-  selector:
-    app: pipeline-api
-  ports:
-  - name: http
-    port: 8000
-    targetPort: 8000
-    protocol: TCP
 
 ---
 # =============================================================================

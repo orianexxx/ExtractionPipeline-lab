@@ -16,7 +16,9 @@ DOMAIN_BASE="qdrant.admin.oriane.xyz"
 PIPELINE_DOMAIN="pipeline.api.${DOMAIN_BASE}"
 SEARCH_DOMAIN="search.api.${DOMAIN_BASE}"
 
-# Certificate ARNs (set these if you have existing certificates)
+# SSL Certificate Configuration
+# Use SSL_CERT_ARN for wildcard cert (preferred) or PIPELINE_CERT_ARN & SEARCH_CERT_ARN for separate certs
+SSL_CERT_ARN=${SSL_CERT_ARN:-""}
 PIPELINE_CERT_ARN=${PIPELINE_CERT_ARN:-""}
 SEARCH_CERT_ARN=${SEARCH_CERT_ARN:-""}
 
@@ -54,20 +56,25 @@ This script resumes deployment with existing certificate ARNs.
 Usage: $0 [OPTIONS]
 
 Options:
+  -w, --wildcard-cert ARN    Wildcard certificate ARN for both APIs (preferred)
   -p, --pipeline-cert ARN    Pipeline API certificate ARN
   -s, --search-cert ARN      Search API certificate ARN
   -h, --help                 Show this help message
 
 Environment Variables:
+  SSL_CERT_ARN              Wildcard certificate ARN for both APIs (preferred)
   PIPELINE_CERT_ARN         Pipeline API certificate ARN
   SEARCH_CERT_ARN           Search API certificate ARN
 
 Examples:
+  # Using wildcard certificate (preferred):
+  $0 -w arn:aws:acm:us-east-1:123:certificate/wildcard
+  
+  # Using separate certificates:
   $0 -p arn:aws:acm:us-east-1:123:certificate/abc -s arn:aws:acm:us-east-1:123:certificate/def
   
   # Or set environment variables:
-  export PIPELINE_CERT_ARN="arn:aws:acm:us-east-1:123:certificate/abc"
-  export SEARCH_CERT_ARN="arn:aws:acm:us-east-1:123:certificate/def"
+  export SSL_CERT_ARN="arn:aws:acm:us-east-1:123:certificate/wildcard"
   $0
 EOF
 }
@@ -75,6 +82,10 @@ EOF
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
+        -w|--wildcard-cert)
+            SSL_CERT_ARN="$2"
+            shift 2
+            ;;
         -p|--pipeline-cert)
             PIPELINE_CERT_ARN="$2"
             shift 2
@@ -97,28 +108,39 @@ done
 
 # Find certificates if not provided
 find_certificates() {
-    if [[ -z "$PIPELINE_CERT_ARN" || -z "$SEARCH_CERT_ARN" ]]; then
-        log_info "Looking for existing certificates..."
+    # SSL certificate strategy: single wildcard cert or explicit per-service
+    if [[ -n "$SSL_CERT_ARN" ]]; then
+        PIPELINE_CERT_ARN=$SSL_CERT_ARN
+        SEARCH_CERT_ARN=$SSL_CERT_ARN
+        log_info "Using provided wildcard certificate for both APIs."
+    else
+        if [[ -z "$PIPELINE_CERT_ARN" || -z "$SEARCH_CERT_ARN" ]]; then
+            log_info "Looking for existing certificates..."
+            
+            # Search for certificates by domain name
+            if [[ -z "$PIPELINE_CERT_ARN" ]]; then
+                PIPELINE_CERT_ARN=$(aws acm list-certificates --region "$AWS_REGION" --query "CertificateSummaryList[?DomainName=='$PIPELINE_DOMAIN'].CertificateArn" --output text)
+            fi
+            
+            if [[ -z "$SEARCH_CERT_ARN" ]]; then
+                SEARCH_CERT_ARN=$(aws acm list-certificates --region "$AWS_REGION" --query "CertificateSummaryList[?DomainName=='$SEARCH_DOMAIN'].CertificateArn" --output text)
+            fi
+        fi
         
-        # Search for certificates by domain name
+        # Validate certificate ARNs
         if [[ -z "$PIPELINE_CERT_ARN" ]]; then
-            PIPELINE_CERT_ARN=$(aws acm list-certificates --region "$AWS_REGION" --query "CertificateSummaryList[?DomainName=='$PIPELINE_DOMAIN'].CertificateArn" --output text)
+            log_error "Pipeline certificate ARN not found. Please specify with -p option or PIPELINE_CERT_ARN environment variable."
+            log_error "Alternatively, use -w option or SSL_CERT_ARN environment variable for wildcard certificate."
+            exit 1
         fi
         
         if [[ -z "$SEARCH_CERT_ARN" ]]; then
-            SEARCH_CERT_ARN=$(aws acm list-certificates --region "$AWS_REGION" --query "CertificateSummaryList[?DomainName=='$SEARCH_DOMAIN'].CertificateArn" --output text)
+            log_error "Search certificate ARN not found. Please specify with -s option or SEARCH_CERT_ARN environment variable."
+            log_error "Alternatively, use -w option or SSL_CERT_ARN environment variable for wildcard certificate."
+            exit 1
         fi
-    fi
-    
-    # Validate certificate ARNs
-    if [[ -z "$PIPELINE_CERT_ARN" ]]; then
-        log_error "Pipeline certificate ARN not found. Please specify with -p option or PIPELINE_CERT_ARN environment variable."
-        exit 1
-    fi
-    
-    if [[ -z "$SEARCH_CERT_ARN" ]]; then
-        log_error "Search certificate ARN not found. Please specify with -s option or SEARCH_CERT_ARN environment variable."
-        exit 1
+        
+        log_info "Using individual certificates for each API."
     fi
     
     log_info "Pipeline Certificate ARN: $PIPELINE_CERT_ARN"

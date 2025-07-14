@@ -9,7 +9,7 @@ with proper request validation and job creation.
 import asyncio
 import json
 from fastapi.testclient import TestClient
-from app import app
+from api.pipeline.src.api.app import app
 from config.env_config import settings
 
 
