@@ -1,0 +1,99 @@
+# =============================================================================
+# Kubernetes Deployment – Pipeline Worker (GPU)
+# =============================================================================
+# This manifest schedules the Python pipeline worker on GPU-enabled nodes.
+# Key features:
+#   • Node selector & tolerations for NVIDIA GPU nodes (e.g. g4dn on EKS)
+#   • Requests/limits include 1 GPU (nvidia.com/gpu: 1)
+#   • Container starts the worker entry-point: `python3 -m pipeline.worker`
+#   • Lightweight ServiceAccount annotated with IAM role for direct S3/SQS access
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pipeline-worker-gpu
+  namespace: pipeline
+  labels:
+    app: pipeline-worker
+    component: worker
+    workload: gpu
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pipeline-worker
+      workload: gpu
+  template:
+    metadata:
+      labels:
+        app: pipeline-worker
+        component: worker
+        workload: gpu
+    spec:
+      # ---------------------------------------------------------------------
+      # Scheduling – ensure pod lands on GPU nodes
+      # ---------------------------------------------------------------------
+      nodeSelector:
+        accelerator: nvidia                    # Generic label used by GPU node-group
+        # Alternatively for EKS managed node-groups:
+        # eks.amazonaws.com/compute-type: g4dn
+
+      tolerations:
+      - key: "nvidia.com/gpu"
+        operator: "Exists"
+        effect: "NoSchedule"
+
+      serviceAccountName: pipeline-worker-sa
+
+      containers:
+      - name: pipeline-worker
+        image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/pipeline-worker:latest
+        imagePullPolicy: IfNotPresent
+
+        # --------------------------------------------------------------
+        # Command – start the Python worker
+        # --------------------------------------------------------------
+        command: ["python3", "-m", "pipeline.worker"]
+
+        # --------------------------------------------------------------
+        # Resources – request a single NVIDIA GPU
+        # --------------------------------------------------------------
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+            nvidia.com/gpu: 1
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+            nvidia.com/gpu: 1
+
+        envFrom:
+        - configMapRef:
+            name: pipeline-worker-config
+            optional: true
+        - secretRef:
+            name: pipeline-worker-secrets
+            optional: true
+
+        # Optional: expose metrics / health endpoints if implemented
+        # ports:
+        # - containerPort: 9000
+        #   name: metrics
+
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+---
+# =============================================================================
+# ServiceAccount – Pipeline Worker
+# =============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pipeline-worker-sa
+  namespace: pipeline
+  annotations:
+    # Attach an IAM role granting S3/SQS permissions
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/pipeline-worker-role
+
