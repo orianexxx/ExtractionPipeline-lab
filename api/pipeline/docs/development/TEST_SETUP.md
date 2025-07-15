@@ -188,7 +188,7 @@ To test specific endpoints manually:
 
 ```bash
 # Start API locally
-python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
+python3 -m uvicorn src.api.app:app --host 0.0.0.0 --port 8000
 
 # Test process endpoint
 curl -X POST "http://localhost:8000/process" \

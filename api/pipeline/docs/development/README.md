@@ -504,7 +504,64 @@ See [Performance Tuning Guide](docs/performance.md) for detailed performance opt
 
 ## Deployment
 
+### EKS Deployment
+
 See [EKS Deployment Guide](docs/deploy_eks.md) for Kubernetes deployment instructions.
+
+### EKS AMI Update Script
+
+The `scripts/update_eks_ami.sh` helper script automates the process of updating EKS version and AMI family in the deployment configuration.
+
+#### Usage
+
+```bash
+# Update to EKS 1.33 with Amazon Linux 2023
+./scripts/update_eks_ami.sh --eks-version 1.33 --ami-family AmazonLinux2023
+
+# Update to EKS 1.32 with Amazon Linux 2
+./scripts/update_eks_ami.sh --eks-version 1.32 --ami-family AmazonLinux2
+```
+
+#### Features
+
+- **Validation**: Checks EKS version and AMI family compatibility
+- **In-place Updates**: Uses `sed` to update the `deploy_to_eks.sh` script
+- **Git Integration**: Automatically commits changes with descriptive messages
+- **Backup**: Creates backup files before making changes
+- **Verification**: Validates changes were applied correctly
+
+#### Supported Parameters
+
+| Parameter | Description | Valid Values |
+|-----------|-------------|-------------|
+| `--eks-version` | Target EKS version | `1.32`, `1.33`, etc. |
+| `--ami-family` | AMI family to use | `AmazonLinux2023`, `AmazonLinux2` |
+
+#### Compatibility Matrix
+
+| EKS Version | AmazonLinux2 | AmazonLinux2023 |
+|-------------|--------------|----------------|
+| 1.32 | ✅ Supported | ✅ Supported |
+| 1.33 | ❌ Not Available | ✅ Supported |
+
+#### Example Output
+
+```
+[2024-01-15 10:30:00] Starting EKS AMI update process...
+[2024-01-15 10:30:00] EKS Version: 1.33
+[2024-01-15 10:30:00] AMI Family: AmazonLinux2023
+[2024-01-15 10:30:00] Deploy Script: /path/to/deploy_to_eks.sh
+[2024-01-15 10:30:01] Created backup: /path/to/deploy_to_eks.sh.backup
+[SUCCESS] Updated EKS version references to 1.33
+[SUCCESS] Updated AMI_FAMILY default to AmazonLinux2023
+[SUCCESS] Updated SSM parameter path to use EKS version 1.33
+[2024-01-15 10:30:02] Verifying changes...
+[SUCCESS] Changes applied successfully
+[2024-01-15 10:30:03] Changes committed to git
+[2024-01-15 10:30:03] EKS AMI update completed successfully!
+```
+
+**Note**: The script requires a clean git working directory and will prompt for confirmation if uncommitted changes are detected.
 
 ## License
 

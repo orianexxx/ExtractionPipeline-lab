@@ -1,7 +1,7 @@
 # =============================================================================
-# Multi-stage Dockerfile for FastAPI Pipeline Service with GPU Support
+# Multi-stage Dockerfile for FastAPI Search Service with GPU Support
 # =============================================================================
-# This Dockerfile creates a production-ready container for the FastAPI pipeline
+# This Dockerfile creates a production-ready container for the FastAPI search
 # service with CUDA support for GPU acceleration.
 #
 # Build stages:
@@ -10,8 +10,8 @@
 #   3. prod: Production image with minimal dependencies
 #
 # Usage:
-#   docker build -t pipeline-api:latest .
-#   docker build --target dev -t pipeline-api:dev .
+#   docker build -t search-api:latest .
+#   docker build --target dev -t search-api:dev .
 #
 # =============================================================================
 
@@ -42,7 +42,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Create application directory
-WORKDIR /app
+WORKDIR /app/search
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash --uid 1000 appuser && \
@@ -80,38 +80,38 @@ CMD ["./run-dev.sh"]
 # Stage 3: Production image
 FROM base as prod
 
-# Copy application code
+# Copy application code (search source tree)
 COPY --chown=appuser:appuser . .
 
 # Create symbolic links for shared modules
-RUN ln -sf /app/shared/auth /app/auth && \
-    ln -sf /app/shared/config /app/config
+RUN ln -sf /app/shared/auth /app/search/auth && \
+    ln -sf /app/shared/config /app/search/config
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:${API_PORT:-8000}/health || exit 1
 
 # Expose port
-EXPOSE 8000
+EXPOSE ${API_PORT:-8000}
 
 # Production command
-CMD ["python3", "main.py"]
+CMD ["python3", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "${API_PORT:-8000}"]
 
 # =============================================================================
 # Build Instructions:
 # 
 # Development build:
-#   docker build --target dev -t pipeline-api:dev .
+#   docker build --target dev -t search-api:dev .
 #
 # Production build:
-#   docker build --target prod -t pipeline-api:prod .
+#   docker build --target prod -t search-api:prod .
 #
 # Run development container:
-#   docker run -p 8000:8000 -v $(pwd):/app pipeline-api:dev
+#   docker run -p 8000:8000 -v $(pwd):/app/search search-api:dev
 #
 # Run production container:
-#   docker run -p 8000:8000 pipeline-api:prod
+#   docker run -p 8000:8000 search-api:prod
 #
 # Run with GPU support:
-#   docker run --gpus all -p 8000:8000 pipeline-api:prod
+#   docker run --gpus all -p 8000:8000 search-api:prod
 # =============================================================================

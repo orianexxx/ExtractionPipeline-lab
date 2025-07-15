@@ -10,8 +10,8 @@ from pathlib import Path
 
 
 from config.logging_config import configure_logging
-from api.pipeline.src.core.models.job import create_job, get_job, JobStatus
-from api.pipeline.src.core.background.tasks import run_job
+from src.api.pipeline.src.core.models.job import create_job, get_job, JobStatus
+from src.api.pipeline.src.core.background.tasks import run_job
 
 import pytest
 
@@ -52,7 +52,7 @@ async def test_logging_debug():
     print(f"✓ DEBUG_PIPELINE: {os.environ.get('DEBUG_PIPELINE')}")
     
     # Test log updating
-    from api.pipeline.src.core.models.job import update_job_status
+    from src.api.pipeline.src.core.models.job import update_job_status
     await update_job_status(job.id, log="Test log message")
     
     updated_job = await get_job(job.id)

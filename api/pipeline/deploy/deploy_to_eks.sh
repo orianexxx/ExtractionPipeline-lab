@@ -11,15 +11,20 @@ set -euo pipefail
 
 # --- Configuration ---
 
+# Get the script directory and project root
+SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")" 
+
 # Load environment variables from .env file
-if [ ! -f .env ]; then
-    echo "[ERROR] .env file not found. Please create one with the required configuration." >&2
+if [ ! -f "$PROJECT_ROOT/.env" ]; then
+    echo "[ERROR] .env file not found at $PROJECT_ROOT/.env. Please create one with the required configuration." >&2
     exit 1
 fi
-source .env
+source "$PROJECT_ROOT/.env"
 
-# Script directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# EKS and AMI configuration
+EKS_VERSION="${EKS_VERSION:-1.33}"
+AMI_FAMILY="${AMI_FAMILY:-AmazonLinux2023}"
 
 # ECR and Image configuration
 AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
@@ -29,8 +34,8 @@ IMAGE_TAG=${API_VERSION:-latest}-$(git rev-parse --short HEAD)
 
 # Kubernetes configuration
 K8S_NAMESPACE="pipeline"
-K8S_CPU_DEPLOYMENT_FILE="${SCRIPT_DIR}/deploy/kubernetes/deployment-cpu.yaml"
-K8S_GPU_DEPLOYMENT_FILE="${SCRIPT_DIR}/deploy/kubernetes/deployment-gpu.yaml"
+K8S_CPU_DEPLOYMENT_FILE="$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
+K8S_GPU_DEPLOYMENT_FILE="$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
 
 # --- Colors for output ---
 RED='\033[0;31m'
@@ -90,10 +95,10 @@ detect_architecture_and_build() {
         docker buildx build \
             --platform linux/arm64 \
             -t "${IMAGE_NAME}:${ARM64_IMAGE_TAG}" \
-            -f "${SCRIPT_DIR}/deploy/docker/Dockerfile" \
+            -f "$PROJECT_ROOT/deploy/docker/Dockerfile" \
             --target prod \
             --load \
-            .
+            "$PROJECT_ROOT"
         
         # Tag for ECR
         docker tag "${IMAGE_NAME}:${ARM64_IMAGE_TAG}" "${ECR_IMAGE_URI}"
@@ -103,7 +108,7 @@ detect_architecture_and_build() {
         ECR_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
         
         log "Building Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
-        docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" -f "${SCRIPT_DIR}/deploy/docker/Dockerfile" . --target prod
+        docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" -f "$PROJECT_ROOT/deploy/docker/Dockerfile" "$PROJECT_ROOT" --target prod
         
         # Tag for ECR
         docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${ECR_IMAGE_URI}"
@@ -130,7 +135,7 @@ update_and_apply_manifests() {
     
     # Create ConfigMap from .env file
     log "Creating/updating ConfigMap and Secret from .env file..."
-    kubectl create configmap "${IMAGE_NAME}-config" --from-env-file=.env -n "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap "${IMAGE_NAME}-config" --from-env-file="$PROJECT_ROOT/.env" -n "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
 
     # Create a generic secret for the DB password, etc.
     kubectl create secret generic "${IMAGE_NAME}-secrets" \
@@ -150,10 +155,16 @@ update_and_apply_manifests() {
 
     log "Applying GPU deployment..."
     kubectl apply -f "${K8S_GPU_DEPLOYMENT_FILE}"
+    
+    # Apply Nvidia device plugin if not already present
+    if ! kubectl get daemonset -n kube-system nvidia-device-plugin-daemonset 2>/dev/null; then
+        log "Applying NVIDIA device plugin DaemonSet..."
+        kubectl apply -f https://raw.githubusercontent.com/NVIDIA/k8s-device-plugin/v0.14.0/nvidia-device-plugin.yml
+    fi
 
     log "Applying other manifests (service, autoscaler, etc.)..."
-    kubectl apply -f "${SCRIPT_DIR}/deploy/kubernetes/service.yaml"
-    kubectl apply -f "${SCRIPT_DIR}/deploy/kubernetes/hpa.yaml"
+    kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/service.yaml"
+    kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/hpa.yaml"
 
     success "Kubernetes manifests applied successfully."
 }

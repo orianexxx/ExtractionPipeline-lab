@@ -27,12 +27,21 @@ spec:
         component: worker
         tier: backend
     spec:
-      # Schedule on available nodes
-      nodeSelector: {}
+      # Schedule on GPU nodes
+      nodeSelector:
+        nodeType: gpu
+        workload: video-processing
       
-      # Tolerate system node taints
+      # Tolerate GPU node taints
       tolerations:
+      - key: "nodeType"
+        operator: "Equal"
+        value: "gpu"
+        effect: "NoSchedule"
       - key: "CriticalAddonsOnly"
+        operator: "Exists"
+        effect: "NoSchedule"
+      - key: "nvidia.com/gpu"
         operator: "Exists"
         effect: "NoSchedule"
       
@@ -50,14 +59,16 @@ spec:
         image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:0.9.0-20250715-131729
         imagePullPolicy: Always
         
-        # Resource requirements for worker nodes
+        # Resource requirements for GPU video processing nodes
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "500m"
-          limits:
             memory: "4Gi"
             cpu: "2000m"
+            nvidia.com/gpu: "1"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+            nvidia.com/gpu: "1"
         
         # Environment variables
         env:

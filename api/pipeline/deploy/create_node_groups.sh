@@ -6,7 +6,11 @@
 
 set -euo pipefail
 
-source .env
+# Get the script directory and project root
+SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")" 
+
+source "$PROJECT_ROOT/.env"
 
 # Colors for output
 RED='\033[0;31m'
@@ -15,6 +19,20 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
+# Obtain the latest EKS Optimized GPU AMI for AL2023
+GPU_AMI_ID=$(aws ssm get-parameters \
+  --names "/aws/service/eks/optimized-ami/${EKS_VERSION}/amazon-linux-2023-gpu/recommended/image_id" \
+  --query 'Parameters[0].Value' --output text)
+
+# Sanity check - ensure GPU_AMI_ID is not empty
+if [[ -z "$GPU_AMI_ID" || "$GPU_AMI_ID" == "None" ]]; then
+    echo -e "${RED}[ERROR] Failed to retrieve GPU AMI ID for EKS version ${EKS_VERSION}. Please check:${NC}"
+    echo -e "${RED}  - EKS_VERSION is set correctly in .env file${NC}"
+    echo -e "${RED}  - The specified EKS version supports AL2023 GPU AMIs${NC}"
+    echo -e "${RED}  - AWS credentials have necessary permissions${NC}"
+    exit 1
+fi
+
 log() {
     echo -e "${BLUE}[$(date +'%Y-%m-%d %H:%M:%S')] $1${NC}"
 }
@@ -22,6 +40,8 @@ log() {
 success() {
     echo -e "${GREEN}[SUCCESS] $1${NC}"
 }
+
+log "Using GPU AMI ID: $GPU_AMI_ID for EKS version ${EKS_VERSION}"
 
 # Check if we want to create traditional node groups
 log "Current cluster is using EKS Auto Mode with built-in node pools"
@@ -61,7 +81,14 @@ aws eks create-nodegroup \
     --ami-type AL2_x86_64_GPU \
     --capacity-type ON_DEMAND \
     --labels nodeType=gpu \
-    --taints key=nodeType,value=gpu,effect=NO_SCHEDULE
+    --taints key=nodeType,value=gpu,effect=NO_SCHEDULE \
+    --image-id $GPU_AMI_ID
 
 success "Node groups creation initiated. Check AWS console for status."
 log "It may take 10-15 minutes for node groups to become ready."
+
+# Apply Nvidia device plugin if not already present
+if ! kubectl get daemonset -n kube-system nvidia-device-plugin-daemonset; then
+  log "Applying NVIDIA device plugin DaemonSet..."
+  kubectl apply -f https://raw.githubusercontent.com/NVIDIA/k8s-device-plugin/v0.14.0/nvidia-device-plugin.yml
+fi

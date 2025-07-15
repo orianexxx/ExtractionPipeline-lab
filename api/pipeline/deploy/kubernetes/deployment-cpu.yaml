@@ -27,14 +27,28 @@ spec:
         component: api
         tier: frontend
     spec:
-      # Schedule on available nodes
-      nodeSelector: {}
+      # Schedule on CPU nodes (avoid GPU nodes)
+      nodeSelector:
+        kubernetes.io/arch: arm64  # Use ARM64 CPU instances
       
-      # Tolerate system node taints
+      # Tolerate system node taints but avoid GPU nodes
       tolerations:
       - key: "CriticalAddonsOnly"
         operator: "Exists"
         effect: "NoSchedule"
+      
+      # Anti-affinity to avoid GPU nodes
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: "nodeType"
+                operator: "NotIn"
+                values: ["gpu"]
+              - key: "workload"
+                operator: "NotIn"
+                values: ["video-processing"]
       
       # Service account for pod security
       serviceAccountName: oriane-pipeline-api-sa

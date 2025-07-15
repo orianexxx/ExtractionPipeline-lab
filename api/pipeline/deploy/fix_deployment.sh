@@ -6,6 +6,10 @@
 
 set -euo pipefail
 
+# Get the script directory and project root
+SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -69,8 +73,8 @@ if [[ "$NODE_ARCH" == "arm64" ]]; then
 else
     success "Node architecture is $NODE_ARCH - compatible with our Docker image"
     log "Re-applying deployments..."
-    kubectl apply -f deploy/kubernetes/deployment-cpu.yaml
-    kubectl apply -f deploy/kubernetes/deployment-gpu.yaml
+    kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
+    kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
 fi
 
 log "Deployment fix script completed"

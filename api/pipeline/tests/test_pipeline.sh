@@ -1,12 +1,16 @@
 #!/bin/bash
 
+# Get the script directory and project root
+SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")" 
+
 # Vars
 DOCKER_IMAGE="pipeline-api:latest"
 K8S_NAMESPACE="pipeline"
 
 # Build Docker Image
 echo "Building Docker Image..."
-docker build -t $DOCKER_IMAGE .
+docker build -t $DOCKER_IMAGE -f "$PROJECT_ROOT/deploy/docker/Dockerfile" "$PROJECT_ROOT"
 
 # Run Docker Container
 echo "Running Docker Container..."
@@ -22,10 +26,10 @@ docker stop pipeline-api-test
 
 # Deploy to Kubernetes
 echo "Deploying to Kubernetes..."
-kubectl apply -f k8s/configmap.yaml -n $K8S_NAMESPACE
-kubectl apply -f k8s/secret.yaml -n $K8S_NAMESPACE
-kubectl apply -f k8s/deployment.yaml -n $K8S_NAMESPACE
-kubectl apply -f k8s/service.yaml -n $K8S_NAMESPACE
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/configmap.yaml" -n $K8S_NAMESPACE
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/secret.yaml" -n $K8S_NAMESPACE
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment.yaml" -n $K8S_NAMESPACE
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/service.yaml" -n $K8S_NAMESPACE
 
 # Wait for Deployment
 echo "Waiting for Deployment..."

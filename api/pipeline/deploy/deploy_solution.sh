@@ -30,8 +30,12 @@ error() {
     exit 1
 }
 
+# Get the script directory and project root
+SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")" 
+
 # Load environment variables
-source .env
+source "$PROJECT_ROOT/.env"
 
 # Configuration
 ECR_REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
@@ -62,10 +66,10 @@ if [[ "$NODE_ARCH" == "arm64" ]]; then
     docker buildx build \
         --platform linux/arm64 \
         -t "${IMAGE_NAME}:${ARM64_IMAGE_TAG}" \
-        -f deploy/docker/Dockerfile \
+        -f "$PROJECT_ROOT/deploy/docker/Dockerfile" \
         --target prod \
         --load \
-        .
+        "$PROJECT_ROOT"
     
     # Tag for ECR
     docker tag "${IMAGE_NAME}:${ARM64_IMAGE_TAG}" "${ECR_ARM64_IMAGE_URI}"
@@ -79,21 +83,21 @@ if [[ "$NODE_ARCH" == "arm64" ]]; then
     
     # Update deployment files to use ARM64 image
     log "Updating deployment files to use ARM64 image..."
-    sed -i "s|image:.*|image: ${ECR_ARM64_IMAGE_URI}|" deploy/kubernetes/deployment-cpu.yaml
-    sed -i "s|image:.*|image: ${ECR_ARM64_IMAGE_URI}|" deploy/kubernetes/deployment-gpu.yaml
+    sed -i "s|image:.*|image: ${ECR_ARM64_IMAGE_URI}|" "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
+    sed -i "s|image:.*|image: ${ECR_ARM64_IMAGE_URI}|" "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
     
 else
     log "Node is AMD64 - using existing image"
     # Update deployment files to use AMD64 image
     AMD64_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
-    sed -i "s|image:.*|image: ${AMD64_IMAGE_URI}|" deploy/kubernetes/deployment-cpu.yaml
-    sed -i "s|image:.*|image: ${AMD64_IMAGE_URI}|" deploy/kubernetes/deployment-gpu.yaml
+    sed -i "s|image:.*|image: ${AMD64_IMAGE_URI}|" "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
+    sed -i "s|image:.*|image: ${AMD64_IMAGE_URI}|" "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
 fi
 
 # Apply the deployments
 log "Applying Kubernetes deployments..."
-kubectl apply -f deploy/kubernetes/deployment-cpu.yaml
-kubectl apply -f deploy/kubernetes/deployment-gpu.yaml
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
+kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
 
 # Wait for deployments to be ready
 log "Waiting for deployments to be ready..."
