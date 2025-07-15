@@ -9,12 +9,12 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
     alb.ingress.kubernetes.io/ssl-redirect: '443'
-    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:509399609859:certificate/YOUR_CERTIFICATE_ARN
+    alb.ingress.kubernetes.io/certificate-arn: ${ALB_CERTIFICATE_ARN}
     alb.ingress.kubernetes.io/load-balancer-name: oriane-pipeline-api-alb
     alb.ingress.kubernetes.io/group.name: oriane-apis
 spec:
   rules:
-  - host: pipeline.api.qdrant.admin.oriane.xyz
+  - host: ${ALB_DOMAIN}
     http:
       paths:
       - path: /
@@ -24,7 +24,7 @@ spec:
             name: oriane-pipeline-api-service
             port:
               number: 80
-  - host: pipeline.api.qdrant.admin.oriane.xyz
+  - host: ${ALB_DOMAIN}
     http:
       paths:
       - path: /docs

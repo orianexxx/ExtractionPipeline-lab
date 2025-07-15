@@ -15,7 +15,7 @@ metadata:
     component: worker
     tier: backend
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: oriane-pipeline-api
@@ -56,7 +56,7 @@ spec:
       
       containers:
       - name: worker
-        image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:0.9.0-20250715-131729
+        image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:0.9.0-20250715-235937
         imagePullPolicy: Always
         
         # Resource requirements for GPU video processing nodes
@@ -173,7 +173,7 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: oriane-pipeline-worker
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 10
   metrics:
   - type: Resource

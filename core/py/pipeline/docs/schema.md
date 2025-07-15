@@ -7,10 +7,12 @@ This document outlines the current Qdrant payload schema used in the frame embed
 ## Current Payload Schema (Baseline)
 
 ### Current Implementation Location
+
 - **Primary file**: `/core/py/pipeline/embed_entrypoint.py` (lines 88-99)
 - **Storage function**: `/core/py/pipeline/src/store_embeds.py`
 
 ### Current Payload Structure
+
 ```python
 {
     "id": f"{code}_{frame_idx}",
@@ -27,12 +29,14 @@ This document outlines the current Qdrant payload schema used in the frame embed
 ### Current Field Analysis
 
 #### Missing/Incorrect Fields:
+
 - ❌ **No deterministic UUID**: Current `id` field uses simple concatenation `{code}_{frame_idx}` which lacks namespace isolation
 - ❌ **No creation timestamp**: Missing `created_at` field for tracking when the record was created
 - ❌ **Inconsistent naming**: Field names don't follow consistent conventions
 - ❌ **No standardized path format**: `frame_path` contains full filesystem paths instead of relative paths
 
 #### Current Field Mapping:
+
 - `video_code` → ✅ **Correct** (keeping as-is)
 - `frame_idx` → 🔄 **Rename** to `frame_number` for clarity
 - `timestamp_s` → 🔄 **Rename** to `frame_second` for consistency
@@ -41,6 +45,7 @@ This document outlines the current Qdrant payload schema used in the frame embed
 ## New Canonical Payload Schema
 
 ### Target Payload Structure
+
 ```python
 {
     "id": str,           # Deterministic UUID5
@@ -59,36 +64,42 @@ This document outlines the current Qdrant payload schema used in the frame embed
 ### Canonical Field Definitions
 
 #### `uuid` (deterministic, str)
+
 - **Type**: String (UUID5 format)
 - **Purpose**: Deterministic, globally unique identifier
 - **Generation**: See "Deterministic UUID Recipe" below
 - **Example**: `"a1b2c3d4-e5f6-5789-a1b2-c3d4e5f67890"`
 
 #### `created_at` (ISO-8601, UTC)
+
 - **Type**: String (ISO-8601 format)
 - **Purpose**: Track when the embedding record was created
 - **Format**: `YYYY-MM-DDTHH:MM:SS.sssZ`
 - **Example**: `"2024-07-07T15:30:45.123Z"`
 
 #### `video_code` (str)
+
 - **Type**: String
 - **Purpose**: Platform-specific video identifier
 - **Format**: Unchanged from current implementation
 - **Example**: `"DKOicvaMxAb"` (Instagram shortcode)
 
 #### `frame_number` (int) [was frame_idx]
+
 - **Type**: Integer
 - **Purpose**: Sequential frame index (0-based)
 - **Renamed from**: `frame_idx`
 - **Example**: `50`
 
 #### `frame_second` (float) [was timestamp_s]
+
 - **Type**: Float
 - **Purpose**: Timestamp position in video (seconds)
 - **Renamed from**: `timestamp_s`
 - **Example**: `6.63`
 
 #### `path` (str)
+
 - **Type**: String
 - **Purpose**: Standardized relative path to frame file
 - **Format**: `{platform}/{video_code}/{frame_number}_{frame_second}.png`
@@ -97,6 +108,7 @@ This document outlines the current Qdrant payload schema used in the frame embed
 ## Deterministic UUID Recipe
 
 ### UUID5 Generation Formula
+
 ```python
 import uuid
 
@@ -108,6 +120,7 @@ uuid_value = uuid.uuid5(
 ```
 
 ### Implementation Example
+
 ```python
 import uuid
 from datetime import datetime
@@ -139,12 +152,14 @@ def create_canonical_payload(video_code: str, frame_number: int, frame_second: f
 ## Migration Considerations
 
 ### Breaking Changes
+
 1. **ID format**: Point IDs will change from `{code}_{frame_idx}` to UUID5 format
 2. **Field renames**: `frame_idx` → `frame_number`, `timestamp_s` → `frame_second`
 3. **Path format**: Full filesystem paths → Relative paths
 4. **New required fields**: `uuid`, `created_at`
 
 ### Backwards Compatibility
+
 - Consider implementing a migration script to update existing records
 - Both old and new schemas could be supported during transition period
 - Verification logic should be updated to handle both formats
@@ -152,12 +167,15 @@ def create_canonical_payload(video_code: str, frame_number: int, frame_second: f
 ## Collection Configuration
 
 ### Qdrant Collection Settings
+
 - **Vector dimension**: 512 (CLIP embeddings)
 - **Distance metric**: Cosine similarity
 - **Collection name**: `watched_frames` (from settings.collection)
 
 ### Indexing Recommendations
+
 Consider creating indexes on frequently queried payload fields:
+
 - `video_code` (for video-specific queries)
 - `created_at` (for temporal filtering)
 - `frame_number` (for sequential access)
@@ -166,5 +184,5 @@ Consider creating indexes on frequently queried payload fields:
 
 **Document Version**: 1.0
 **Last Updated**: July 2024
-**Author**: Oriane Extraction Pipeline Team
+**Author**: Alex Colls
 **Status**: Approved for Implementation

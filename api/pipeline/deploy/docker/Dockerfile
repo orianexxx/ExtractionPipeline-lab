@@ -42,7 +42,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Create application directory
-WORKDIR /app/search
+WORKDIR /app/pipeline
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash --uid 1000 appuser && \
@@ -54,7 +54,7 @@ ENV PATH="/home/appuser/.local/bin:$PATH"
 RUN python3 -m pip install --user --upgrade pip setuptools wheel
 
 # Copy requirements and install Python dependencies
-COPY --chown=appuser:appuser requirements.txt .
+COPY --chown=appuser:appuser pipeline/requirements.txt .
 RUN python3 -m pip install --user -r requirements.txt
 
 # Stage 2: Development image
@@ -70,8 +70,10 @@ RUN python3 -m pip install --user \
     mypy \
     isort
 
-# Copy development scripts
-COPY --chown=appuser:appuser scripts/run-dev.sh scripts/run-tests.sh ./
+# Copy application code (pipeline source tree)
+COPY --chown=appuser:appuser pipeline/ .
+
+# Make scripts executable
 RUN chmod +x run-dev.sh run-tests.sh
 
 # Development command
@@ -80,22 +82,18 @@ CMD ["./run-dev.sh"]
 # Stage 3: Production image
 FROM base as prod
 
-# Copy application code (search source tree)
-COPY --chown=appuser:appuser . .
-
-# Create symbolic links for shared modules
-RUN ln -sf /app/shared/auth /app/search/auth && \
-    ln -sf /app/shared/config /app/search/config
+# Copy application code (pipeline source tree)
+COPY --chown=appuser:appuser pipeline/ .
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:${API_PORT:-8000}/health || exit 1
+    CMD curl -f http://localhost:8000/health || exit 1
 
 # Expose port
-EXPOSE ${API_PORT:-8000}
+EXPOSE 8000
 
 # Production command
-CMD ["python3", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "${API_PORT:-8000}"]
+CMD ["python3", "-m", "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 # =============================================================================
 # Build Instructions:

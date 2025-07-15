@@ -46,7 +46,7 @@ Examples:
     $0 --dry-run --no-rebuild  # Show what would be done using existing image
 
 Environment:
-    Configuration is loaded from .env file in the current directory or parent directory.
+    Configuration is loaded from .env file in the current directory only.
     Required variables: CLUSTER_NAME, EKS_VERSION, AWS_REGION
 
 EOF
@@ -88,15 +88,11 @@ execute_or_print() {
     fi
 }
 
-# Load environment variables from .env (look in pipeline directory first, then parent)
-ENV_FILE="$SCRIPT_DIR/.env"
-if [ ! -f "$ENV_FILE" ]; then
-    ENV_FILE="$PROJECT_ROOT/.env"
-fi
-
-if [ ! -f "$ENV_FILE" ]; then
-    if [[ "$DRY_RUN" == "true" ]]; then
-        echo "[DRY-RUN] .env file not found at $SCRIPT_DIR/.env or $PROJECT_ROOT/.env. Using sample values for dry run."
+# Load environment variables from .env (only from current directory)
+ENV_FILE="$(pwd)/.env"
+if [[ "$DRY_RUN" == "true" ]]; then
+    if [[ ! -f "$ENV_FILE" ]]; then
+        echo "[DRY-RUN] .env file not found in current directory. Using sample values for dry run."
         # Use sample values for dry run
         CLUSTER_NAME="oriane-pipeline-api-cluster"
         EKS_VERSION="1.33"
@@ -108,10 +104,10 @@ if [ ! -f "$ENV_FILE" ]; then
         API_KEY="dummy-api-key"
         QDRANT_KEY="dummy-qdrant-key"
     else
-        echo "[ERROR] .env file not found at $SCRIPT_DIR/.env or $PROJECT_ROOT/.env. Please create one with the required configuration." >&2
-        exit 1
+        source "$ENV_FILE"
     fi
 else
+    [[ -f "$ENV_FILE" ]] || { echo "[ERROR] .env not found in current directory"; exit 1; }
     source "$ENV_FILE"
 fi
 
@@ -437,10 +433,6 @@ build_and_push_image() {
             IMAGE_TAG="${API_VERSION}-${TIMESTAMP}"
             ECR_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
             
-            # Get the script directory and project root
-            SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
-            PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-            
             log "Building and pushing Docker image with tag: $IMAGE_TAG"
             docker build -t "$IMAGE_NAME:$IMAGE_TAG" -f "$SCRIPT_DIR/deploy/docker/Dockerfile" "$PROJECT_ROOT" --target prod
             aws ecr create-repository --repository-name $IMAGE_NAME --region "$AWS_REGION" || true
@@ -467,16 +459,12 @@ update_and_apply_manifests() {
         echo "[DRY-RUN] Would substitute environment variables in ingress: envsubst < '$PROJECT_ROOT/deploy/kubernetes/ingress.yaml' | kubectl apply -f -"
         success "Kubernetes deployments would be applied"
     else
-        # Get the script directory and project root
-        SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
-        PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-        
         # Create namespace if it doesn't exist
         kubectl create namespace "$K8S_NAMESPACE" || true
         
         # Create ConfigMap and Secrets
         log "Creating ConfigMap and Secrets..."
-        kubectl create configmap "${IMAGE_NAME}-config" --from-env-file="$SCRIPT_DIR/.env" -n "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+        kubectl create configmap "${IMAGE_NAME}-config" --from-env-file="$ENV_FILE" -n "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
         kubectl create secret generic "${IMAGE_NAME}-secrets" \
             --from-literal=DB_PASSWORD="${DB_PASSWORD}" \
             --from-literal=API_KEY="${API_KEY}" \
@@ -495,7 +483,7 @@ update_and_apply_manifests() {
         
         # Apply ingress with environment variable substitution
         log "Applying ingress with domain: $ALB_DOMAIN"
-        envsubst < "$SCRIPT_DIR/deploy/kubernetes/ingress.yaml" | kubectl apply -f -
+        envsubst < "${PROJECT_ROOT}/deploy/kubernetes/ingress.yaml" | kubectl apply -f -
         success "Kubernetes deployments applied"
     fi
 }
@@ -517,7 +505,7 @@ deploy_status() {
 
 verify_external_access() {
     log "Verifying external access to API..."
-    execute_or_print "bash ${SCRIPT_DIR}/07-verify.sh"
+    execute_or_print "bash ${SCRIPT_DIR}/deploy/07-verify-api.sh"
     success "External access verification completed!"
 }
 

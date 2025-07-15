@@ -4,8 +4,8 @@
 # 🧪 Oriane API Test Runner
 # =============================================================================
 # Runs all tests with nice formatting and emoji logging
-# Author: Assistant
-# Created: $(date +"%Y-%m-%d")
+# Author: Alex Colls
+# Created: 2025-07-15
 # =============================================================================
 
 set -e  # Exit on any error

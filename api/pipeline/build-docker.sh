@@ -18,7 +18,7 @@ log() {
 }
 
 log "Building Docker image..."
-docker build --target dev -t $IMAGE_NAME:dev -f "$PROJECT_ROOT/deploy/docker/Dockerfile" "$PROJECT_ROOT"
+docker build --target dev -t $IMAGE_NAME:dev -f "$SCRIPT_DIR/deploy/docker/Dockerfile" "$PROJECT_ROOT"
 
 # Run the Docker container
 docker run -d --rm --name $DEV_CONTAINER_NAME -p $PORT:8000 $IMAGE_NAME:dev
