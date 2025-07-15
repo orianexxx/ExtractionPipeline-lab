@@ -1,0 +1,38 @@
+[0;34m[INFO][0m Starting build and run validation (Step 3)
+[0;34m[INFO][0m Project root: /home/quantium/labs/oriane/ExtractionPipeline
+[0;34m[INFO][0m Logs directory: /home/quantium/labs/oriane/ExtractionPipeline/build_logs
+[0;34m[INFO][0m === Phase 1: Setting up Python environments ===
+[0;34m[INFO][0m Setting up Python venv for api at /home/quantium/labs/oriane/ExtractionPipeline/api/.venv
+[0;34m[INFO][0m Creating directory: /home/quantium/labs/oriane/ExtractionPipeline/api/.venv
+[0;34m[INFO][0m Installing requirements from: /home/quantium/labs/oriane/ExtractionPipeline/api/pipeline/config/requirements.txt
+[0;34m[INFO][0m Capturing pip freeze for api
+[0;32m[SUCCESS][0m Pip freeze diff captured for api: /home/quantium/labs/oriane/ExtractionPipeline/build_logs/api_pip_diff_20250715_083322.txt
+[0;32m[SUCCESS][0m Python venv setup complete for api
+[0;34m[INFO][0m Setting up Python venv for core-pipeline at /home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv
+[0;34m[INFO][0m Removing existing venv: .venv
+[0;34m[INFO][0m Installing requirements from: /home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/requirements.txt
+[0;34m[INFO][0m Capturing pip freeze for core-pipeline
+[0;32m[SUCCESS][0m Pip freeze diff captured for core-pipeline: /home/quantium/labs/oriane/ExtractionPipeline/build_logs/core-pipeline_pip_diff_20250715_083322.txt
+[0;32m[SUCCESS][0m Python venv setup complete for core-pipeline
+[0;34m[INFO][0m === Phase 2: Building C++ binaries ===
+[0;34m[INFO][0m Building C++ binaries
+[0;34m[INFO][0m Building C++ project: ./crop
+[0;31m[ERROR][0m CMake configuration failed for ./crop
+[0;34m[INFO][0m Building C++ project: ./test
+[0;31m[ERROR][0m CMake configuration failed for ./test
+[0;34m[INFO][0m === Phase 3: Starting Docker services ===
+[0;34m[INFO][0m Starting Docker Compose services
+[0;31m[ERROR][0m Failed to start Docker Compose services
+[0;34m[INFO][0m === Phase 4: Validating commands ===
+[0;34m[INFO][0m Validating make targets
+[0;34m[INFO][0m Testing 'make extract'
+[0;31m[ERROR][0m make extract failed
+[0;34m[INFO][0m Testing 'make test'
+[0;31m[ERROR][0m make test failed
+[0;34m[INFO][0m Validating core/py/pipeline/entrypoint.py --help
+[0;32m[SUCCESS][0m entrypoint.py --help completed successfully
+[0;32m[SUCCESS][0m Report finalized: /home/quantium/labs/oriane/ExtractionPipeline/build_run_report.md
+[0;32m[SUCCESS][0m Build and run validation completed successfully!
+[0;34m[INFO][0m Check the report at: /home/quantium/labs/oriane/ExtractionPipeline/build_run_report.md
+[0;34m[INFO][0m Cleaning up Docker services
+[0;32m[SUCCESS][0m Docker services cleaned up

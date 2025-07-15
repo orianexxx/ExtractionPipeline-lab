@@ -1,0 +1,12 @@
+[07/15/25 08:35:30] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+usage: entrypoint.py [-h] [--batch-size BATCH_SIZE] [--sleep SLEEP]
+
+Video extraction pipeline entrypoint with resource throttling
+
+options:
+  -h, --help            show this help message and exit
+  --batch-size BATCH_SIZE
+                        Batch size for frame processing (default: 8)
+  --sleep SLEEP         Sleep duration between batches in seconds (default:
+                        0.5)

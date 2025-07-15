@@ -1,0 +1,1428 @@
+
+❌ DKcGs11zh8R - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKcGs11zh8R/video.mp4 not found
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKdfcH9TGvw - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU 
+
+❌ DKooMaazp6o - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU 
+
+❌ DKb5kBdzXFV - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 9 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 
+
+❌ DKosgEGz6hI - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU 
+
+❌ DKbZD8qzG1K - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 9 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 
+
+❌ DKYr6sDzisO - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 43, in <module>
+    from src.pipeline import VideoPipeline
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 13, in <module>
+    import src.infer_embeds as infer_embeds
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 32, in <module>
+    from sentence_transformers import SentenceTransformer
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/__init__.py", line 14, in <module>
+    from sentence_transformers.cross_encoder.CrossEncoder import CrossEncoder
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/cross_encoder/__init__.py", line 3, in <module>
+    from .CrossEncoder import CrossEncoder
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/cross_encoder/CrossEncoder.py", line 18, in <module>
+    from sentence_transformers.evaluation.SentenceEvaluator import SentenceEvaluator
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/evaluation/__init__.py", line 9, in <module>
+    from .NanoBEIREvaluator import NanoBEIREvaluator
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/evaluation/NanoBEIREvaluator.py", line 11, in <module>
+    from sentence_transformers import SentenceTransformer
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 33, in <module>
+    from sentence_transformers.model_card import SentenceTransformerModelCardData, generate_model_card
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/model_card.py", line 25, in <module>
+    from transformers.integrations import CodeCarbonCallback
+  File "<frozen importlib._bootstrap>", line 1075, in _handle_fromlist
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 1956, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 1968, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+  File "/usr/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/integrations/integration_utils.py", line 36, in <module>
+    from .. import PreTrainedModel, TFPreTrainedModel
+  File "<frozen importlib._bootstrap>", line 1075, in _handle_fromlist
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 1956, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 1968, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+  File "/usr/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 55, in <module>
+    from .integrations.flex_attention import flex_attention_forward
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/integrations/flex_attention.py", line 46, in <module>
+    class WrappedFlexAttention:
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/integrations/flex_attention.py", line 61, in WrappedFlexAttention
+    @torch.compiler.disable(recursive=False)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/compiler/__init__.py", line 96, in disable
+    import torch._dynamo
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/__init__.py", line 64, in <module>
+    torch.manual_seed = disable(torch.manual_seed)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/decorators.py", line 50, in disable
+    return DisableContext()(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/eval_frame.py", line 410, in __call__
+    (filename is None or trace_rules.check(fn))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 3378, in check
+    return check_verbose(obj, is_inlined_call).skipped
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 3361, in check_verbose
+    rule = torch._dynamo.trace_rules.lookup_inner(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 3442, in lookup_inner
+    rule = get_torch_obj_rule_map().get(obj, None)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 2782, in get_torch_obj_rule_map
+    obj = load_object(k)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 2811, in load_object
+    val = _load_obj_from_str(x[0])
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/_dynamo/trace_rules.py", line 2795, in _load_obj_from_str
+    return getattr(importlib.import_module(module), obj_name)
+  File "/usr/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1050, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1024, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 170, in __enter__
+  File "<frozen importlib._bootstrap>", line 196, in _get_module_lock
+KeyboardInterrupt
+
+❌ DKZJbm3zUO9 - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKYuohRT2t6 - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKbINM9zrQb - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKZE5bAzGrv - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKZAH1zTWkh - FAILED
+[out#0/image2 @ 0x61d575be6a40] Nothing was written into output file, because at least one of its streams received no packets.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKbRTsZzjBv - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 308, in __init__
+    modules, self.module_kwargs = self._load_sbert_model(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 1728, in _load_sbert_model
+    module = module_class(model_name_or_path, cache_dir=cache_folder, backend=self.backend, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 112, in __init__
+    self.model = AutoModel.from_pretrained(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 568, in from_pretrained
+    return model_class.from_pretrained(
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 229, in from_pretrained
+    return super().from_pretrained(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 272, in _wrapper
+    return func(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4401, in from_pretrained
+    model = cls(config, *model_args, **model_kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 312, in __init__
+    self.vision_model = _build_vision_tower(vision_config)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 97, in _build_vision_tower
+    return EVAVisionTransformer(
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 653, in __init__
+    self.apply(self._init_weights)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 894, in apply
+    module.apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 894, in apply
+    module.apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 894, in apply
+    module.apply(fn)
+  [Previous line repeated 1 more time]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 895, in apply
+    fn(self)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 687, in _init_weights
+    trunc_normal_(m.weight, std=0.02)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/timm/layers/weight_init.py", line 67, in trunc_normal_
+    return _trunc_normal_(tensor, mean, std, a, b)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/timm/layers/weight_init.py", line 28, in _trunc_normal_
+    tensor.uniform_(2 * l - 1, 2 * u - 1)
+KeyboardInterrupt
+
+❌ DKgDqLGzDqs - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py:47: UserWarning: Api key is used with an insecure connection.
+  _QD = QdrantClient(
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 159, in process_item
+    frames = upload_frames(platform, code)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 125, in upload_frames
+    s3.upload_file(str(p), S3_FRAMES_BUCKET, key, ExtraArgs={"ContentType": "image/png"})
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/boto3/s3/inject.py", line 175, in upload_file
+    return transfer.upload_file(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/boto3/s3/transfer.py", line 372, in upload_file
+    future.result()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/s3transfer/futures.py", line 114, in result
+    raise e
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/s3transfer/futures.py", line 111, in result
+    return self._coordinator.result()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/s3transfer/futures.py", line 282, in result
+    self._done_event.wait(MAXINT)
+  File "/usr/lib/python3.10/threading.py", line 607, in wait
+    signaled = self._cond.wait(timeout)
+  File "/usr/lib/python3.10/threading.py", line 320, in wait
+    waiter.acquire()
+KeyboardInterrupt
+
+❌ DKUZ0O7TNVD - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKUZ0O7TNVD/video.mp4 not found
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKeYO_DzFZ4 - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKgDqLGzDqs - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKdfcH9TGvw - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 43, in <module>
+    from src.pipeline import VideoPipeline
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 15, in <module>
+    import src.store_embeds as store_embeds
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 36, in <module>
+    from qdrant_client import QdrantClient, models
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/__init__.py", line 1, in <module>
+    from .async_qdrant_client import AsyncQdrantClient as AsyncQdrantClient
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/async_qdrant_client.py", line 16, in <module>
+    from qdrant_client.async_client_base import AsyncQdrantBase
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/async_client_base.py", line 13, in <module>
+    from qdrant_client.conversions import common_types as types
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/conversions/common_types.py", line 14, in <module>
+    from qdrant_client.http import models as rest
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/http/__init__.py", line 17, in <module>
+    update_forward_refs(model_class)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/_pydantic_compat.py", line 25, in update_forward_refs
+    model_class.model_rebuild(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/main.py", line 662, in model_rebuild
+    return _model_construction.complete_model_class(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_model_construction.py", line 597, in complete_model_class
+    schema = gen_schema.generate_schema(cls)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1004, in _generate_schema_inner
+    return self._model_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in _model_schema
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in <dictcomp>
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1206, in _generate_md_field_schema
+    common_field = self._common_field_schema(name, field_info, decorators)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1372, in _common_field_schema
+    schema = self._apply_annotations(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2297, in _apply_annotations
+    schema = get_inner_schema(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83, in __call__
+    schema = self._handler(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2279, in inner_handler
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1009, in _generate_schema_inner
+    return self.match_type(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1123, in match_type
+    return self._match_generic_type(obj, origin)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1146, in _match_generic_type
+    return self._union_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1434, in _union_schema
+    choices.append(self.generate_schema(arg))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1004, in _generate_schema_inner
+    return self._model_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in _model_schema
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in <dictcomp>
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1206, in _generate_md_field_schema
+    common_field = self._common_field_schema(name, field_info, decorators)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1372, in _common_field_schema
+    schema = self._apply_annotations(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2297, in _apply_annotations
+    schema = get_inner_schema(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83, in __call__
+    schema = self._handler(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2279, in inner_handler
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1009, in _generate_schema_inner
+    return self.match_type(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1123, in match_type
+    return self._match_generic_type(obj, origin)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1150, in _match_generic_type
+    return self._list_schema(self._get_first_arg_or_any(obj))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 372, in _list_schema
+    return core_schema.list_schema(self.generate_schema(items_type))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1009, in _generate_schema_inner
+    return self.match_type(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1123, in match_type
+    return self._match_generic_type(obj, origin)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1146, in _match_generic_type
+    return self._union_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1434, in _union_schema
+    choices.append(self.generate_schema(arg))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1004, in _generate_schema_inner
+    return self._model_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in _model_schema
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in <dictcomp>
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1206, in _generate_md_field_schema
+    common_field = self._common_field_schema(name, field_info, decorators)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1372, in _common_field_schema
+    schema = self._apply_annotations(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2297, in _apply_annotations
+    schema = get_inner_schema(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83, in __call__
+    schema = self._handler(source_type)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 2279, in inner_handler
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1009, in _generate_schema_inner
+    return self.match_type(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1123, in match_type
+    return self._match_generic_type(obj, origin)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1150, in _match_generic_type
+    return self._list_schema(self._get_first_arg_or_any(obj))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 372, in _list_schema
+    return core_schema.list_schema(self.generate_schema(items_type))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1009, in _generate_schema_inner
+    return self.match_type(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1123, in match_type
+    return self._match_generic_type(obj, origin)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1146, in _match_generic_type
+    return self._union_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1434, in _union_schema
+    choices.append(self.generate_schema(arg))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 711, in generate_schema
+    schema = self._generate_schema_inner(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1004, in _generate_schema_inner
+    return self._model_schema(obj)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in _model_schema
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 837, in <dictcomp>
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1206, in _generate_md_field_schema
+    common_field = self._common_field_schema(name, field_info, decorators)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 1401, in _common_field_schema
+    pydantic_js_updates, pydantic_js_extra = _extract_json_schema_info_from_field_info(field_info)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 269, in _extract_json_schema_info_from_field_info
+    json_schema_updates = {k: v for k, v in json_schema_updates.items() if v is not None}
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py", line 269, in <dictcomp>
+    json_schema_updates = {k: v for k, v in json_schema_updates.items() if v is not None}
+KeyboardInterrupt
+
+❌ DKooMaazp6o - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 425, in forward
+    self.attn(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 336, in forward
+    x = self.inner_attn_ln(x)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 65, in forward
+    x = f.layer_norm(x, self.normalized_shape, self.weight, self.bias, self.eps)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/functional.py", line 2573, in layer_norm
+    return torch.layer_norm(input, normalized_shape, weight, bias, eps, torch.backends.cudnn.enabled)
+KeyboardInterrupt
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKcGs11zh8R - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKcGs11zh8R/video.mp4 not found
+
+❌ DKUZ0O7TNVD - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKUZ0O7TNVD/video.mp4 not found
+
+❌ DKgLGEJzvwL - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+
+❌ DKcGs11zh8R - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKcGs11zh8R/video.mp4 not found
+
+❌ DKUZ0O7TNVD - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKUZ0O7TNVD/video.mp4 not found
+
+❌ DKOoSSnpnq- - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKOoSSnpnq-/video.mp4 not found
+
+❌ DKOXubJo1di - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKOXubJo1di/video.mp4 not found
+
+❌ DKOTRfYhZsB - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKOTRfYhZsB/video.mp4 not found
+
+❌ DKOPeA-sy2E - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKOPeA-sy2E/video.mp4 not found
+
+❌ DKOOzgeRra6 - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKOOzgeRra6/video.mp4 not found
+
+❌ DKOE5HaxRDq - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py:47: UserWarning: Api key is used with an insecure connection.
+  _QD = QdrantClient(
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 114, in run
+    store_embeds.upsert_embeddings(self._make_points(video, frames, vectors))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 94, in upsert_embeddings
+    cl = _client()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 53, in _client
+    _ensure_collection()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 62, in _ensure_collection
+    existing = [c.name for c in cl.get_collections().collections]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/qdrant_client.py", line 2210, in get_collections
+    return self._client.get_collections(**kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/qdrant_remote.py", line 2560, in get_collections
+    response = self.grpc_collections.List(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 277, in __call__
+    response, ignored_call = self._with_call(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 332, in _with_call
+    return call.result(), call
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 440, in result
+    raise self
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 315, in continuation
+    response, call = self._thunk(new_method).with_call(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 1198, in with_call
+    return _end_unary_response_blocking(state, call, True, None)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 1006, in _end_unary_response_blocking
+    raise _InactiveRpcError(state)  # pytype: disable=not-instantiable
+grpc._channel._InactiveRpcError: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.DEADLINE_EXCEEDED
+	details = "Deadline Exceeded"
+	debug_error_string = "UNKNOWN:Error received from peer  {grpc_status:4, grpc_message:"Deadline Exceeded"}"
+>
+
+❌ DKOGBA0T6Dc - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py:47: UserWarning: Api key is used with an insecure connection.
+  _QD = QdrantClient(
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 114, in run
+    store_embeds.upsert_embeddings(self._make_points(video, frames, vectors))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 94, in upsert_embeddings
+    cl = _client()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 53, in _client
+    _ensure_collection()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py", line 62, in _ensure_collection
+    existing = [c.name for c in cl.get_collections().collections]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/qdrant_client.py", line 2210, in get_collections
+    return self._client.get_collections(**kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/qdrant_client/qdrant_remote.py", line 2560, in get_collections
+    response = self.grpc_collections.List(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 277, in __call__
+    response, ignored_call = self._with_call(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 332, in _with_call
+    return call.result(), call
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 440, in result
+    raise self
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_interceptor.py", line 315, in continuation
+    response, call = self._thunk(new_method).with_call(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 1198, in with_call
+    return _end_unary_response_blocking(state, call, True, None)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/grpc/_channel.py", line 1006, in _end_unary_response_blocking
+    raise _InactiveRpcError(state)  # pytype: disable=not-instantiable
+grpc._channel._InactiveRpcError: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.DEADLINE_EXCEEDED
+	details = "Deadline Exceeded"
+	debug_error_string = "UNKNOWN:Error received from peer  {grpc_message:"Deadline Exceeded", grpc_status:4}"
+>
+
+❌ DKOFL_RRpj9 - FAILED
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 248, in extract_frames
+    if _process_and_save(img, outdir, ts, seq):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 155, in _process_and_save
+    cv2.imwrite(str(outdir / fname), img)
+KeyboardInterrupt
+
+❌ DKOF2Jjxj4R - FAILED
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 425, in forward
+    self.attn(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 312, in forward
+    if self.relative_position_bias_table is not None:
+KeyboardInterrupt
+
+❌ DKgLGEJzvwL - FAILED
+[07/08/25 11:44:19] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKgLGEJzvwL (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+[07/08/25 11:44:20] WARNING   access denied or not found: instagram/DKgLGEJzvwL/video.mp4 (404)                                                      
+                    ERROR    ❌  DKgLGEJzvwL: S3 key instagram/DKgLGEJzvwL/video.mp4 not found                                                       
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+                    ERROR     1/1 items failed in this batch                                                                                         
+
+❌ DKgLGEJzvwL - FAILED
+[07/08/25 11:48:03] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKgLGEJzvwL (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+[07/08/25 11:48:04] WARNING   access denied or not found: instagram/DKgLGEJzvwL/video.mp4 (404)                                                      
+                    ERROR    ❌  DKgLGEJzvwL: S3 key instagram/DKgLGEJzvwL/video.mp4 not found                                                       
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+                    ERROR     1/1 items failed in this batch                                                                                         
+
+❌ DKdfcH9TGvw - FAILED
+[07/08/25 11:56:43] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+[07/08/25 11:56:45] INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKdfcH9TGvw (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                                 
+[07/08/25 11:56:47] INFO      ▶ DKdfcH9TGvw.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKdfcH9TGvw.mp4 ➡ frames/DKdfcH9TGvw                                                  
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt
+
+❌ DKooMaazp6o - FAILED
+[07/08/25 11:48:03] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKooMaazp6o (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKooMaazp6o/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKooMaazp6o/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKooMaazp6o/video.mp4                                                                 
+[07/08/25 11:48:15] INFO      ▶ DKooMaazp6o.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKooMaazp6o.mp4 ➡ frames/DKooMaazp6o                                                  
+[07/08/25 11:48:30] INFO      DKooMaazp6o.mp4: kept 26 frames                                                                                        
+                    INFO     2️⃣ ✅ scene extraction complete (40%) | 26 frames                                                                        
+                    INFO     3️⃣ 🔄 frame deduplication (60%) | 26 frames                                                                              
+                    INFO     🔍  processing 26 frames for duplicates                                                                                 
+[07/08/25 11:48:32] INFO     ✅  kept 26, removed 0 duplicates                                                                                       
+                    INFO     3️⃣ ✅ frame deduplication complete (60%) | 26 frames kept                                                                
+                    INFO     4️⃣ 🔄 S3 upload (async) (80%) | 26 frames                                                                                
+                    INFO     🚀  → s3://oriane-frames/instagram/DKooMaazp6o/  (26 frames)                                                            
+                    INFO     4️⃣ ✅ S3 upload (async) complete (80%) | initiated                                                                       
+                    INFO     5️⃣ 🔄 CLIP embeddings (100%) | 26 frames                                                                                 
+                    INFO      Processing 26 frames in 7 sequential batches (batch_size=4, sleep=0.1s)                                                
+                    INFO      Processing batch 1/7 (4 frames, 14.3%)                                                                                 
+                    INFO     Load pretrained SentenceTransformer: jinaai/jina-clip-v2                                                                
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+[07/08/25 11:48:46] INFO     ✅  done  DKooMaazp6o                                                                                                   
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+[07/08/25 11:49:12] INFO     1 prompts are loaded, with the keys: ['retrieval.query']                                                                
+                    INFO      loaded jinaai/jina-clip-v2 on cpu in 39.2s                                                                             
+[07/08/25 11:55:02] INFO      Processing batch 2/7 (4 frames, 28.6%)                                                                                 
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 429, in forward
+    x = x + self.drop_path(self.mlp(self.norm2(x)))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 154, in forward
+    hidden = self.act(x1) * x2
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/activation.py", line 396, in forward
+    return F.silu(input, inplace=self.inplace)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/functional.py", line 2102, in silu
+    return torch._C._nn.silu(input)
+KeyboardInterrupt
+
+❌ DKgDqLGzDqs - FAILED
+[07/08/25 11:48:03] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKgDqLGzDqs (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKgDqLGzDqs/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKgDqLGzDqs/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKgDqLGzDqs/video.mp4                                                                 
+[07/08/25 11:48:23] INFO      ▶ DKgDqLGzDqs.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKgDqLGzDqs.mp4 ➡ frames/DKgDqLGzDqs                                                  
+[07/08/25 11:48:43] INFO      DKgDqLGzDqs.mp4: kept 35 frames                                                                                        
+                    INFO     2️⃣ ✅ scene extraction complete (40%) | 35 frames                                                                        
+                    INFO     3️⃣ 🔄 frame deduplication (60%) | 35 frames                                                                              
+                    INFO     🔍  processing 35 frames for duplicates                                                                                 
+[07/08/25 11:48:46] INFO     ✅  kept 35, removed 0 duplicates                                                                                       
+                    INFO     3️⃣ ✅ frame deduplication complete (60%) | 35 frames kept                                                                
+                    INFO     4️⃣ 🔄 S3 upload (async) (80%) | 35 frames                                                                                
+                    INFO     🚀  → s3://oriane-frames/instagram/DKgDqLGzDqs/  (35 frames)                                                            
+                    INFO     4️⃣ ✅ S3 upload (async) complete (80%) | initiated                                                                       
+                    INFO     5️⃣ 🔄 CLIP embeddings (100%) | 35 frames                                                                                 
+                    INFO      Processing 35 frames in 9 sequential batches (batch_size=4, sleep=0.1s)                                                
+                    INFO      Processing batch 1/9 (4 frames, 11.1%)                                                                                 
+[07/08/25 11:48:47] INFO     Load pretrained SentenceTransformer: jinaai/jina-clip-v2                                                                
+[07/08/25 11:48:54] INFO     ✅  done  DKgDqLGzDqs                                                                                                   
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+[07/08/25 11:49:32] INFO     1 prompts are loaded, with the keys: ['retrieval.query']                                                                
+                    INFO      loaded jinaai/jina-clip-v2 on cpu in 45.3s                                                                             
+[07/08/25 11:55:49] INFO      Processing batch 2/9 (4 frames, 22.2%)                                                                                 
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 429, in forward
+    x = x + self.drop_path(self.mlp(self.norm2(x)))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 153, in forward
+    x2 = self.w2(x)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/linear.py", line 116, in forward
+    return F.linear(input, self.weight, self.bias)
+KeyboardInterrupt
+
+❌ DKeYO_DzFZ4 - FAILED
+[07/08/25 11:48:22] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKeYO_DzFZ4 (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                                 
+[07/08/25 11:48:35] INFO      ▶ DKeYO_DzFZ4.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKeYO_DzFZ4.mp4 ➡ frames/DKeYO_DzFZ4                                                  
+[07/08/25 11:48:58] INFO      DKeYO_DzFZ4.mp4: kept 5 frames                                                                                         
+                    INFO     2️⃣ ✅ scene extraction complete (40%) | 5 frames                                                                         
+                    INFO     3️⃣ 🔄 frame deduplication (60%) | 5 frames                                                                               
+                    INFO     🔍  processing 5 frames for duplicates                                                                                  
+[07/08/25 11:48:59] INFO     ✅  kept 5, removed 0 duplicates                                                                                        
+                    INFO     3️⃣ ✅ frame deduplication complete (60%) | 5 frames kept                                                                 
+                    INFO     4️⃣ 🔄 S3 upload (async) (80%) | 5 frames                                                                                 
+                    INFO     🚀  → s3://oriane-frames/instagram/DKeYO_DzFZ4/  (5 frames)                                                             
+                    INFO     4️⃣ ✅ S3 upload (async) complete (80%) | initiated                                                                       
+                    INFO     5️⃣ 🔄 CLIP embeddings (100%) | 5 frames                                                                                  
+                    INFO      Processing 5 frames in 2 sequential batches (batch_size=4, sleep=0.1s)                                                 
+                    INFO      Processing batch 1/2 (4 frames, 50.0%)                                                                                 
+[07/08/25 11:49:00] INFO     Load pretrained SentenceTransformer: jinaai/jina-clip-v2                                                                
+[07/08/25 11:49:02] INFO     ✅  done  DKeYO_DzFZ4                                                                                                   
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+[07/08/25 11:50:05] INFO     1 prompts are loaded, with the keys: ['retrieval.query']                                                                
+                    INFO      loaded jinaai/jina-clip-v2 on cpu in 65.0s                                                                             
+[07/08/25 11:56:19] INFO      Processing batch 2/2 (1 frames, 100.0%)                                                                                
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 425, in forward
+    self.attn(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 253, in forward
+    k = f.linear(input=x, weight=self.k_proj.weight, bias=None)
+KeyboardInterrupt
+
+❌ DKgLGEJzvwL - FAILED
+[07/08/25 12:44:01] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKgLGEJzvwL (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+[07/08/25 12:44:02] WARNING   access denied or not found: instagram/DKgLGEJzvwL/video.mp4 (404)                                                      
+                    ERROR    ❌  DKgLGEJzvwL: S3 key instagram/DKgLGEJzvwL/video.mp4 not found                                                       
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+                    ERROR     1/1 items failed in this batch                                                                                         

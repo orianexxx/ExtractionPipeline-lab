@@ -1,0 +1,6 @@
+Testing logger initialization
+[IDs 1-100] [Batch 1] Starting batch processing - Total records: 100
+Processing test batch...
+[IDs 1-100] [Batch 1] Batch progress: 5/100 (5.0%) (Success: 3, Failed: 2)
+[IDs 1-100] [Batch 1] Batch completed - Total processed: 5, Success rate: 60.0% (Success: 3, Failed: 2) [Elapsed: 0.51s]
+Logger test completed

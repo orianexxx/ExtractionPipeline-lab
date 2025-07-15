@@ -12,21 +12,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: pipeline-api
-  namespace: pipeline
+  name: oriane-pipeline-api
+  namespace: oriane-pipeline-api
   labels:
-    app: pipeline-api
+    app: oriane-pipeline-api
     version: v1.0.0
     component: api
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: pipeline-api
+      app: oriane-pipeline-api
   template:
     metadata:
       labels:
-        app: pipeline-api
+        app: oriane-pipeline-api
         version: v1.0.0
         component: api
     spec:
@@ -41,17 +41,17 @@ spec:
         effect: NoSchedule
       
       # Service account for pod security
-      serviceAccountName: pipeline-api-sa
+      serviceAccountName: oriane-pipeline-api-sa
       
       # Security context
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
+        runAsUser: 1000 
         fsGroup: 1000
       
       containers:
-      - name: pipeline-api
-        image: your-registry/pipeline-api:latest
+      - name: oriane-pipeline-api
+        image: 509399609859.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:latest
         imagePullPolicy: IfNotPresent
         
         # Resource requirements
@@ -81,9 +81,9 @@ spec:
         # Environment from ConfigMap
         envFrom:
         - configMapRef:
-            name: pipeline-api-config
+            name: oriane-pipeline-api-config
         - secretRef:
-            name: pipeline-api-secrets
+            name: oriane-pipeline-api-secrets
         
         # Ports
         ports:
@@ -140,10 +140,10 @@ spec:
       volumes:
       - name: app-config
         configMap:
-          name: pipeline-api-config
+          name: oriane-pipeline-api-config
       - name: shared-storage
         persistentVolumeClaim:
-          claimName: pipeline-shared-pvc
+          claimName: oriane-pipeline-shared-pvc
       - name: tmp-storage
         emptyDir:
           sizeLimit: 1Gi
@@ -165,10 +165,10 @@ spec:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: pipeline-api-sa
-  namespace: pipeline
+  name: oriane-pipeline-api-sa
+  namespace: oriane-pipeline-api
   labels:
-    app: pipeline-api
+    app: oriane-pipeline-api
 
 ---
 # =============================================================================
@@ -177,7 +177,7 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: pipeline-api-role
+  name: oriane-pipeline-api-role
 rules:
 - apiGroups: [""]
   resources: ["pods", "services", "configmaps", "secrets"]
@@ -193,12 +193,12 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: pipeline-api-binding
+  name: oriane-pipeline-api-binding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: pipeline-api-role
+  name: oriane-pipeline-api-role
 subjects:
 - kind: ServiceAccount
-  name: pipeline-api-sa
-  namespace: pipeline
+  name: oriane-pipeline-api-sa
+  namespace: oriane-pipeline-api

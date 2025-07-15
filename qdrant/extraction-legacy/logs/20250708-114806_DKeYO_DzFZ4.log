@@ -1,0 +1,89 @@
+=== Processing DKeYO_DzFZ4 at 20250708-114806 ===
+Environment:  (CUDA), 1 (CPU)
+JOB_INPUT: [{"platform": "instagram", "code": "DKeYO_DzFZ4"}]
+
+[07/08/25 11:48:22] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKeYO_DzFZ4 (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKeYO_DzFZ4/video.mp4                                                                 
+[07/08/25 11:48:35] INFO      ▶ DKeYO_DzFZ4.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKeYO_DzFZ4.mp4 ➡ frames/DKeYO_DzFZ4                                                  
+[07/08/25 11:48:58] INFO      DKeYO_DzFZ4.mp4: kept 5 frames                                                                                         
+                    INFO     2️⃣ ✅ scene extraction complete (40%) | 5 frames                                                                         
+                    INFO     3️⃣ 🔄 frame deduplication (60%) | 5 frames                                                                               
+                    INFO     🔍  processing 5 frames for duplicates                                                                                  
+[07/08/25 11:48:59] INFO     ✅  kept 5, removed 0 duplicates                                                                                        
+                    INFO     3️⃣ ✅ frame deduplication complete (60%) | 5 frames kept                                                                 
+                    INFO     4️⃣ 🔄 S3 upload (async) (80%) | 5 frames                                                                                 
+                    INFO     🚀  → s3://oriane-frames/instagram/DKeYO_DzFZ4/  (5 frames)                                                             
+                    INFO     4️⃣ ✅ S3 upload (async) complete (80%) | initiated                                                                       
+                    INFO     5️⃣ 🔄 CLIP embeddings (100%) | 5 frames                                                                                  
+                    INFO      Processing 5 frames in 2 sequential batches (batch_size=4, sleep=0.1s)                                                 
+                    INFO      Processing batch 1/2 (4 frames, 50.0%)                                                                                 
+[07/08/25 11:49:00] INFO     Load pretrained SentenceTransformer: jinaai/jina-clip-v2                                                                
+[07/08/25 11:49:02] INFO     ✅  done  DKeYO_DzFZ4                                                                                                   
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+[07/08/25 11:50:05] INFO     1 prompts are loaded, with the keys: ['retrieval.query']                                                                
+                    INFO      loaded jinaai/jina-clip-v2 on cpu in 65.0s                                                                             
+[07/08/25 11:56:19] INFO      Processing batch 2/2 (1 frames, 100.0%)                                                                                
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 139, in encode_image_batch
+    vecs = model.encode(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-v2/344d954da76eb8ad47a7aaff42d012e30c15b8fe/custom_st.py", line 219, in forward
+    image_embeddings = self.model.get_image_features(features['pixel_values'])
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py", line 365, in get_image_features
+    return self.visual_projection(self.vision_model(x=x))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 765, in forward
+    x = self.forward_features(x)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 752, in forward_features
+    x = blk(x, rel_pos_bias=rel_pos_bias)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 425, in forward
+    self.attn(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/eva_model.py", line 253, in forward
+    k = f.linear(input=x, weight=self.k_proj.weight, bias=None)
+KeyboardInterrupt

@@ -1,0 +1,604 @@
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 13:32:04
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 8
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+🎬 Starting Simple Instagram Video Processor
+📊 Batch size: 1000
+⚡ Max workers: 8
+🎯 Target: Instagram videos (newest to oldest)
+
+📥 Fetching batch 1 (offset: 0)...
+📋 Found 1000 codes: DKosgEGz6hI ... DKNjpeESQKA
+
+🚀 Processing batch of 1000 videos with 8 workers...
+  ❌ DKcGs11zh8R - FAILED: Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKcGs11zh8R/video.mp4 not found...
+  ❌ DKgLGEJzvwL - FAILED: Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found...
+  ✅ DKcGGMnz_7F - SUCCESS
+  ✅ DKeYO_DzFZ4 - SUCCESS
+  ❌ DKdfcH9TGvw - FAILED: /home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU...
+  ❌ DKooMaazp6o - FAILED: /home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU...
+  ❌ DKb5kBdzXFV - FAILED: /home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 9 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU...
+  ❌ DKosgEGz6hI - FAILED: /home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:140: UserWarning: Flash attention is not installed. Check https://github.com/Dao-AILab/flash-attention?tab=readme-ov-file#installation-and-features for installation instructions, disabling
+  warnings.warn(
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:175: UserWarning: xFormers is not installed. Check https://github.com/facebookresearch/xformers?tab=readme-ov-file#installing-xformers for installation instructions, disabling
+  warnings.warn(
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 108, in run
+    vectors = self._encode_frames_in_batches(frames)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 165, in _encode_frames_in_batches
+    batch_vectors = infer_embeds.encode_image_batch(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 116, in encode_image_batch
+    model = _load_model()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/infer_embeds.py", line 51, in _load_model
+    _MODEL = SentenceTransformer(
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/sentence_transformers/SentenceTransformer.py", line 347, in __init__
+    self.to(device)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 6 more times]
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 490.00 MiB. GPU...
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 13:41:47
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+🚀 Starting GPU Memory Cleanup...
+==================================================
+✅ NVIDIA GPU detected
+🔧 Clearing PyTorch CUDA cache...
+✅ Clearing PyTorch CUDA cache completed
+   Output: GPU memory cache cleared
+🔧 Killing lingering pipeline processes...
+⚠️  Killing lingering pipeline processes failed (this may be normal)
+🔧 Killing lingering extraction processes...
+⚠️  Killing lingering extraction processes failed (this may be normal)
+⏳ Waiting for processes to clean up...
+
+📊 Current GPU Memory Status:
+🔧 GPU memory usage...
+✅ GPU memory usage completed
+   Output: 77, 6144
+
+✅ GPU cleanup completed!
+🚀 You can now run your extraction pipeline
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 2
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 13:44:36
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+🚀 Starting GPU Memory Cleanup...
+==================================================
+✅ NVIDIA GPU detected
+🔧 Clearing PyTorch CUDA cache...
+✅ Clearing PyTorch CUDA cache completed
+   Output: GPU memory cache cleared
+🔧 Killing lingering pipeline processes...
+⚠️  Killing lingering pipeline processes failed (this may be normal)
+🔧 Killing lingering extraction processes...
+⚠️  Killing lingering extraction processes failed (this may be normal)
+⏳ Waiting for processes to clean up...
+
+📊 Current GPU Memory Status:
+🔧 GPU memory usage...
+✅ GPU memory usage completed
+   Output: 77, 6144
+
+✅ GPU cleanup completed!
+🚀 You can now run your extraction pipeline
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 2
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 13:54:44
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+🚀 Starting GPU Memory Cleanup...
+==================================================
+✅ NVIDIA GPU detected
+🔧 Clearing PyTorch CUDA cache...
+✅ Clearing PyTorch CUDA cache completed
+   Output: GPU memory cache cleared
+🔧 Killing lingering pipeline processes...
+⚠️  Killing lingering pipeline processes failed (this may be normal)
+🔧 Killing lingering extraction processes...
+⚠️  Killing lingering extraction processes failed (this may be normal)
+⏳ Waiting for processes to clean up...
+
+📊 Current GPU Memory Status:
+🔧 GPU memory usage...
+✅ GPU memory usage completed
+   Output: 77, 6144
+
+✅ GPU cleanup completed!
+🚀 You can now run your extraction pipeline
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 2
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+🎬 Starting Simple Instagram Video Processor
+📊 Batch size: 1000
+⚡ Max workers: 2
+🎯 Target: Instagram videos (newest to oldest)
+
+📥 Fetching batch 1 (offset: 0)...
+   🔄 Connecting to database...
+   ✅ Database query completed
+📋 Found 1000 codes: DKosgEGz6hI ... DKNjpeESQKA
+
+🚀 Processing batch of 1000 videos with 2 workers...
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 14:13:10
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 1
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+[0;32m[SUCCESS][0m Processing completed successfully!
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 14:40:17
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 5
+   ➜ Max workers: 1
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+[0;32m[SUCCESS][0m Processing completed successfully!
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 14:46:42
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 1
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+[0;32m[SUCCESS][0m Processing completed successfully!
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-07 18:12:24
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 4
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-08 11:31:52
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 5
+   ➜ Max workers: 1
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+[0;32m[SUCCESS][0m Processing completed successfully!
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-08 11:43:36
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 4
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+[0;32m[SUCCESS][0m Processing completed successfully!
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-08 11:47:38
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 4
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+
+🚀 ========== SIMPLE INSTAGRAM VIDEO PROCESSOR ========== 🚀
+📅 Started at: 2025-07-08 12:43:11
+📁 Working directory: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy
+📄 Log file: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+🔴 Error log: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log
+═══════════════════════════════════════════════════════════
+
+
+🔸 1️⃣ ENVIRONMENT CONFIGURATION
+   ➜ Loading local environment: .env
+   ➜ Loading core pipeline environment: ../../core/py/pipeline/.env
+   ✅ Environment loaded successfully!
+
+🔸 2️⃣ VIRTUAL ENVIRONMENT ACTIVATION
+   ➜ Activating virtual environment...
+   ➜ Virtual environment activated: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv
+   ➜ Python executable: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/.venv/bin/python
+   ➜ Python version: Python 3.12.3
+   ✅ Virtual environment ready
+
+🔸 3️⃣ GPU MEMORY CLEANUP
+   ➜ Clearing GPU memory and lingering processes...
+   ✅ GPU cleanup completed
+
+🔸 4️⃣ PROCESSOR EXECUTION
+   ➜ Starting Instagram Video Processor...
+   ➜ Batch size: 1000
+   ➜ Max workers: 4
+   ➜ All output will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor.log
+   ➜ Full error details will be logged to: /home/quantium/labs/oriane/ExtractionPipeline/qdrant/extraction-legacy/simple_processor_errors.log

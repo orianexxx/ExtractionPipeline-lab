@@ -1,0 +1,104 @@
+[2025-07-11 19:29:27] 🚀 Starting EKS Cluster Comprehensive Fix
+[2025-07-11 19:29:27] Cluster: oriane-pipeline-api-cluster
+[2025-07-11 19:29:27] Region: us-east-1
+[2025-07-11 19:29:27] VPC ID: vpc-0c3ab41805ec7bf44
+[2025-07-11 19:29:27] 📋 STEP 1: Fix Route Table Configuration
+[2025-07-11 19:29:29] Found Internet Gateway: igw-090d4d6f6ff8d2a3b
+[2025-07-11 19:29:29] Found subnets: subnet-0702358f8e59d0215	subnet-0c6f1c2c3c6f79d16	subnet-0527069488dcc3ce3	subnet-0b7d85549db8fcbc7	subnet-0e5f5f91ddca3b4fd	subnet-02c703e1ca74fc145
+[2025-07-11 19:29:29] 🔍 Checking route table for subnet subnet-0702358f8e59d0215
+[2025-07-11 19:29:31] ⚠️  No explicit route table found for subnet subnet-0702358f8e59d0215, using main route table
+[2025-07-11 19:29:32] Route table for subnet subnet-0702358f8e59d0215: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:33] ✅ Internet route already exists for subnet subnet-0702358f8e59d0215
+[2025-07-11 19:29:33] 🔍 Checking route table for subnet subnet-0c6f1c2c3c6f79d16
+[2025-07-11 19:29:34] ⚠️  No explicit route table found for subnet subnet-0c6f1c2c3c6f79d16, using main route table
+[2025-07-11 19:29:35] Route table for subnet subnet-0c6f1c2c3c6f79d16: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:37] ✅ Internet route already exists for subnet subnet-0c6f1c2c3c6f79d16
+[2025-07-11 19:29:37] 🔍 Checking route table for subnet subnet-0527069488dcc3ce3
+[2025-07-11 19:29:38] ⚠️  No explicit route table found for subnet subnet-0527069488dcc3ce3, using main route table
+[2025-07-11 19:29:39] Route table for subnet subnet-0527069488dcc3ce3: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:40] ✅ Internet route already exists for subnet subnet-0527069488dcc3ce3
+[2025-07-11 19:29:40] 🔍 Checking route table for subnet subnet-0b7d85549db8fcbc7
+[2025-07-11 19:29:41] ⚠️  No explicit route table found for subnet subnet-0b7d85549db8fcbc7, using main route table
+[2025-07-11 19:29:42] Route table for subnet subnet-0b7d85549db8fcbc7: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:44] ✅ Internet route already exists for subnet subnet-0b7d85549db8fcbc7
+[2025-07-11 19:29:44] 🔍 Checking route table for subnet subnet-0e5f5f91ddca3b4fd
+[2025-07-11 19:29:45] ⚠️  No explicit route table found for subnet subnet-0e5f5f91ddca3b4fd, using main route table
+[2025-07-11 19:29:46] Route table for subnet subnet-0e5f5f91ddca3b4fd: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:47] ✅ Internet route already exists for subnet subnet-0e5f5f91ddca3b4fd
+[2025-07-11 19:29:47] 🔍 Checking route table for subnet subnet-02c703e1ca74fc145
+[2025-07-11 19:29:48] ⚠️  No explicit route table found for subnet subnet-02c703e1ca74fc145, using main route table
+[2025-07-11 19:29:49] Route table for subnet subnet-02c703e1ca74fc145: rtb-0014ef84231a74ae3
+[2025-07-11 19:29:51] ✅ Internet route already exists for subnet subnet-02c703e1ca74fc145
+[2025-07-11 19:29:51] 📋 STEP 2: Create VPC Endpoints for EKS Services
+[2025-07-11 19:29:52] ✅ VPC endpoint for com.amazonaws.us-east-1.eks already exists: vpce-0df030df2d38d8868
+[2025-07-11 19:29:53] ✅ VPC endpoint for com.amazonaws.us-east-1.ec2 already exists: vpce-069b68b63af4ce317
+[2025-07-11 19:29:54] ✅ VPC endpoint for com.amazonaws.us-east-1.ecr.dkr already exists: vpce-0b04a466e200a8c08
+[2025-07-11 19:29:55] ✅ VPC endpoint for com.amazonaws.us-east-1.ecr.api already exists: vpce-0bb06bffd70effeee
+[2025-07-11 19:29:57] ✅ VPC endpoint for com.amazonaws.us-east-1.s3 already exists: vpce-0886bb58a21eafea0
+[2025-07-11 19:29:57] 📋 STEP 3: Delete Failed Node Group
+[2025-07-11 19:29:57] 🔍 Deleting failed node group: working-nodes-v2
+[2025-07-11 19:29:57] 🔍 Deleting failed node group
+[2025-07-11 19:29:57] Command: aws eks delete-nodegroup --cluster-name oriane-pipeline-api-cluster --nodegroup-name working-nodes-v2 --region us-east-1
+[2025-07-11 19:29:57] ----------------------------------------
+
+An error occurred (ResourceNotFoundException) when calling the DeleteNodegroup operation: nodeGroup working-nodes-v2 not found for cluster oriane-pipeline-api-cluster
+[2025-07-11 19:29:58] ✅ Command completed successfully
+[2025-07-11 19:29:58] ==========================================
+
+[2025-07-11 19:29:58] ⏳ Waiting for node group deletion (timeout: 600s)
+[2025-07-11 19:29:59] ✅ node group deletion completed successfully
+[2025-07-11 19:29:59] 📋 STEP 4: Create New Node Group with Proper Configuration
+[2025-07-11 19:29:59] 🔍 Creating new node group: fixed-nodes-20250711-192959
+[2025-07-11 19:29:59] Selected subnets: subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16
+[2025-07-11 19:29:59] 🔍 Creating new node group with fixed configuration
+[2025-07-11 19:29:59] Command: aws eks create-nodegroup \
+    --cluster-name oriane-pipeline-api-cluster \
+    --nodegroup-name fixed-nodes-20250711-192959 \
+    --subnets subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16 \
+    --instance-types t3.medium \
+    --ami-type AL2023_x86_64_STANDARD \
+    --node-role arn:aws:iam::509399609859:role/AmazonEKSAutoNodeRole \
+    --scaling-config minSize=1,maxSize=3,desiredSize=2 \
+    --disk-size 20 \
+    --capacity-type ON_DEMAND \
+    --update-config maxUnavailable=1 \
+    --region us-east-1
+[2025-07-11 19:29:59] ----------------------------------------
+
+An error occurred (InvalidParameterException) when calling the CreateNodegroup operation: The subnet ID 'subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16' does not exist (Service: AmazonEC2; Status Code: 400; Error Code: InvalidSubnetID.NotFound; Request ID: de6dd08c-01de-4c3d-b7cf-b9b92f0184e8; Proxy: null)
+[2025-07-11 19:30:00] ✅ Command completed successfully
+[2025-07-11 19:30:00] ==========================================
+
+[2025-07-11 19:30:00] ⏳ Waiting for node group creation (this may take 10-15 minutes)
+[2025-07-11 19:30:00] ⏳ Waiting for node group creation (timeout: 900s)
+[2025-07-11 19:30:01] ⏳ Still waiting for node group creation... (0s elapsed)
+[2025-07-11 19:30:32] ⏳ Still waiting for node group creation... (30s elapsed)
+[2025-07-11 19:31:03] ⏳ Still waiting for node group creation... (60s elapsed)
+[2025-07-11 19:31:34] ⏳ Still waiting for node group creation... (90s elapsed)
+[2025-07-11 19:32:06] ⏳ Still waiting for node group creation... (120s elapsed)
+[2025-07-11 19:32:37] ⏳ Still waiting for node group creation... (150s elapsed)
+[2025-07-11 19:33:08] ⏳ Still waiting for node group creation... (180s elapsed)
+[2025-07-11 19:33:39] ⏳ Still waiting for node group creation... (210s elapsed)
+[2025-07-11 19:34:10] ⏳ Still waiting for node group creation... (240s elapsed)
+[2025-07-11 19:34:41] ⏳ Still waiting for node group creation... (270s elapsed)
+[2025-07-11 19:35:13] ⏳ Still waiting for node group creation... (300s elapsed)
+[2025-07-11 19:35:44] ⏳ Still waiting for node group creation... (330s elapsed)
+[2025-07-11 19:36:15] ⏳ Still waiting for node group creation... (360s elapsed)
+[2025-07-11 19:36:46] ⏳ Still waiting for node group creation... (390s elapsed)
+[2025-07-11 19:37:17] ⏳ Still waiting for node group creation... (420s elapsed)
+[2025-07-11 19:37:48] ⏳ Still waiting for node group creation... (450s elapsed)
+[2025-07-11 19:38:19] ⏳ Still waiting for node group creation... (480s elapsed)
+[2025-07-11 19:38:50] ⏳ Still waiting for node group creation... (510s elapsed)
+[2025-07-11 19:39:22] ⏳ Still waiting for node group creation... (540s elapsed)
+[2025-07-11 19:39:53] ⏳ Still waiting for node group creation... (570s elapsed)
+[2025-07-11 19:40:24] ⏳ Still waiting for node group creation... (600s elapsed)
+[2025-07-11 19:40:55] ⏳ Still waiting for node group creation... (630s elapsed)
+[2025-07-11 19:41:26] ⏳ Still waiting for node group creation... (660s elapsed)
+[2025-07-11 19:41:57] ⏳ Still waiting for node group creation... (690s elapsed)
+[2025-07-11 19:42:28] ⏳ Still waiting for node group creation... (720s elapsed)
+[2025-07-11 19:42:59] ⏳ Still waiting for node group creation... (750s elapsed)
+[2025-07-11 19:43:30] ⏳ Still waiting for node group creation... (780s elapsed)
+[2025-07-11 19:44:01] ⏳ Still waiting for node group creation... (810s elapsed)
+[2025-07-11 19:44:32] ⏳ Still waiting for node group creation... (840s elapsed)
+[2025-07-11 19:45:03] ⏳ Still waiting for node group creation... (870s elapsed)
+[2025-07-11 19:45:33] ❌ node group creation timed out after 900s

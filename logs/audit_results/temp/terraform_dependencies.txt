@@ -1,0 +1,22 @@
+# Terraform AMIs and Images
+# Generated on Tue Jul 15 08:40:47 AM CEST 2025
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/provider.tf
+source  = "hashicorp/aws"
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/iam.tf
+resources = [
+resources = [
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/variables.tf
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/ssm.tf
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/security.tf
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/main.tf
+image      = "${aws_ecr_repository.pipeline.repository_url}:latest"
+resourceRequirements = [{type="GPU",value="1"}]
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/terraform/ecr.tf
+

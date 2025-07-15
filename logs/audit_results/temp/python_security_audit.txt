@@ -1,0 +1,217 @@
+# Python Security Audit Results
+# Generated on Tue Jul 15 08:40:47 AM CEST 2025
+
+## pip-audit Results
+```
+ERROR:pip_audit._virtual_env:internal pip failure: ERROR: Could not open requirements file: [Errno 2] No such file or directory: '/home/quantium/labs/oriane/ExtractionPipeline/audit_results/temp/requirements.txt'
+
+ERROR:pip_audit._cli:Failed to install packages: ['/tmp/tmpt8sqqkp7/bin/python3.12', '-m', 'pip', 'install', '--no-input', '--keyring-provider=subprocess', '--dry-run', '--report', '/tmp/tmpp375qpr7/tmp68sap_rz', '-r', '/home/quantium/labs/oriane/ExtractionPipeline/audit_results/temp/consolidated_requirements.txt']
+```
+
+## Safety Check Results
+```
+
+
+[33m[1m+===========================================================================================================================================================================================+[0m
+
+
+[31m[1mDEPRECATED: [0m[33m[1mthis command (`check`) has been DEPRECATED, and will be unsupported beyond 01 June 2024.[0m
+
+
+[32mWe highly encourage switching to the new [0m[32m[1m`scan`[0m[32m command which is easier to use, more powerful, and can be set up to mimic the deprecated command if required.[0m
+
+
+[33m[1m+===========================================================================================================================================================================================+[0m
+
+
++==============================================================================+
+
+                               /$$$$$$            /$$
+                              /$$__  $$          | $$
+           /$$$$$$$  /$$$$$$ | $$  \__//$$$$$$  /$$$$$$   /$$   /$$
+          /$$_____/ |____  $$| $$$$   /$$__  $$|_  $$_/  | $$  | $$
+         |  $$$$$$   /$$$$$$$| $$_/  | $$$$$$$$  | $$    | $$  | $$
+          \____  $$ /$$__  $$| $$    | $$_____/  | $$ /$$| $$  | $$
+          /$$$$$$$/|  $$$$$$$| $$    |  $$$$$$$  |  $$$$/|  $$$$$$$
+         |_______/  \_______/|__/     \_______/   \___/   \____  $$
+                                                          /$$  | $$
+                                                         |  $$$$$$/
+  by safetycli.com                                        \______/
+
++==============================================================================+
+
+ [1mANNOUNCEMENTS[0m 
+
+[33m  * Warning: aiofiles, aioredis, asyncio-mqtt, black, boto3, click, einops,[0m 
+[33m    fastapi, flake8, httpx, imagehash, ipdb, ipython, isort, memory-profiler,[0m 
+[33m    mypy, numpy, opencv-python-headless, passlib, pillow, pre-commit,[0m 
+[33m    prometheus-client, psutil, pydantic, pytest, pytest-asyncio, pytest-cov,[0m 
+[33m    pytest-mock, python-dotenv, python-jose, python-multipart, qdrant-client,[0m 
+[33m    redis, requests, rich, safetensors, scenedetect, sentence-transformers,[0m 
+[33m    sphinx, sphinx-rtd-theme, structlog, timm, tqdm and uvicorn are unpinned.[0m 
+[33m    Safety by default does not report on potential vulnerabilities in unpinned[0m 
+[33m    packages. It is recommended to pin your dependencies unless this is a[0m 
+[33m    library meant for distribution. To learn more about reporting these,[0m 
+[33m    specifier range handling, and options for scanning unpinned packages visit[0m 
+[33m    https://docs.pyup.io/docs/safety-range-specs[0m 
+
++==============================================================================+
+
+ [1mREPORT[0m 
+
+  Safety [1mv3.6.0[0m is scanning for [1mVulnerabilities[0m[1m...[0m
+[1m  Scanning dependencies[0m in your [1mfiles:[0m
+
+  -> /home/quantium/labs/oriane/ExtractionPipeline/audit_results/temp/consolidat
+  ed_requirements.txt
+
+  Using [1mopen-source vulnerability database[0m
+[1m  Found and scanned 50 packages[0m
+  Timestamp [1m2025-07-15 08:40:56[0m
+[1m  2[0m[1m vulnerabilities reported[0m
+[1m  13[0m[1m vulnerabilities ignored[0m
+
++==============================================================================+
+ [1mVULNERABILITIES REPORTED[0m 
++==============================================================================+
+
+[33m-> Warning: 1 known vulnerability matches the tqdm versions that could be[0m 
+[33m   installed from your specifiers: tqdm<5.0,>=4.66, tqdm>=4.66 (unpinned).[0m 
+[33m   These vulnerabilities are not reported by default. To report these[0m 
+[33m   vulnerabilities set 'ignore-unpinned-requirements' to False under 'security'[0m 
+[33m   in your policy file. See https://docs.pyup.io/docs/safety-20-policy-file for[0m 
+[33m   more information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 1 known vulnerability matches the requests versions that could be[0m 
+[33m   installed from your specifier: requests<3.0.0,>=2.31.0 (unpinned). These[0m 
+[33m   vulnerabilities are not reported by default. To report these vulnerabilities[0m 
+[33m   set 'ignore-unpinned-requirements' to False under 'security' in your policy[0m 
+[33m   file. See https://docs.pyup.io/docs/safety-20-policy-file for more[0m 
+[33m   information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 2 known vulnerabilities match the python-multipart versions that[0m 
+[33m   could be installed from your specifier: python-multipart<1.0.0,>=0.0.6[0m 
+[33m   (unpinned). These vulnerabilities are not reported by default. To report[0m 
+[33m   these vulnerabilities set 'ignore-unpinned-requirements' to False under[0m 
+[33m   'security' in your policy file. See[0m 
+[33m   https://docs.pyup.io/docs/safety-20-policy-file for more information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 2 known vulnerabilities match the python-jose versions that could[0m 
+[33m   be installed from your specifier: python-jose[cryptography]<4.0.0,>=3.3.0[0m 
+[33m   (unpinned). These vulnerabilities are not reported by default. To report[0m 
+[33m   these vulnerabilities set 'ignore-unpinned-requirements' to False under[0m 
+[33m   'security' in your policy file. See[0m 
+[33m   https://docs.pyup.io/docs/safety-20-policy-file for more information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 1 known vulnerability matches the pillow versions that could be[0m 
+[33m   installed from your specifier: pillow>=10.2 (unpinned). These[0m 
+[33m   vulnerabilities are not reported by default. To report these vulnerabilities[0m 
+[33m   set 'ignore-unpinned-requirements' to False under 'security' in your policy[0m 
+[33m   file. See https://docs.pyup.io/docs/safety-20-policy-file for more[0m 
+[33m   information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 2 known vulnerabilities match the ipython versions that could be[0m 
+[33m   installed from your specifier: ipython<9.0.0,>=8.0.0 (unpinned). These[0m 
+[33m   vulnerabilities are not reported by default. To report these vulnerabilities[0m 
+[33m   set 'ignore-unpinned-requirements' to False under 'security' in your policy[0m 
+[33m   file. See https://docs.pyup.io/docs/safety-20-policy-file for more[0m 
+[33m   information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 2 known vulnerabilities match the fastapi versions that could be[0m 
+[33m   installed from your specifier: fastapi<1.0.0,>=0.104.0 (unpinned). These[0m 
+[33m   vulnerabilities are not reported by default. To report these vulnerabilities[0m 
+[33m   set 'ignore-unpinned-requirements' to False under 'security' in your policy[0m 
+[33m   file. See https://docs.pyup.io/docs/safety-20-policy-file for more[0m 
+[33m   information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[33m-> Warning: 1 known vulnerability matches the black versions that could be[0m 
+[33m   installed from your specifier: black<24.0.0,>=23.0.0 (unpinned). These[0m 
+[33m   vulnerabilities are not reported by default. To report these vulnerabilities[0m 
+[33m   set 'ignore-unpinned-requirements' to False under 'security' in your policy[0m 
+[33m   file. See https://docs.pyup.io/docs/safety-20-policy-file for more[0m 
+[33m   information.[0m 
+[33m   It is recommended to pin your dependencies unless this is a library meant[0m 
+[33m   for distribution. To learn more about reporting these, specifier range[0m 
+[33m   handling, and options for scanning unpinned packages visit[0m 
+[33m   https://docs.pyup.io/docs/safety-range-specs[0m 
+
+[31m-> Vulnerability found in torch version 2.3.0+cu121[0m
+[1m   Vulnerability ID: [0m76769
+[1m   Affected spec: [0m<=2.6.0
+[1m   ADVISORY: [0m*Disputed* A vulnerability, which was classified as
+   problematic, was found in PyTorch 2.6.0. Affected is the function...
+[1m   CVE-2025-3730[0m
+[1m   For more information about this vulnerability, visit
+   [0mhttps://data.safetycli.com/v/76769/97c[0m
+   To ignore this vulnerability, use PyUp vulnerability id 76769 in safety’s
+   ignore command-line argument or add the ignore to your safety policy file.
+
+
+[31m-> Vulnerability found in torch version 2.3.0+cu121[0m
+[1m   Vulnerability ID: [0m76771
+[1m   Affected spec: [0m<2.6.0
+[1m   ADVISORY: [0mPyTorch is a Python package that provides tensor
+   computation with strong GPU acceleration and deep neural networks built...
+[1m   CVE-2025-32434[0m
+[1m   For more information about this vulnerability, visit
+   [0mhttps://data.safetycli.com/v/76771/97c[0m
+   To ignore this vulnerability, use PyUp vulnerability id 76771 in safety’s
+   ignore command-line argument or add the ignore to your safety policy file.
+
+
++==============================================================================+
+   [32m[1mREMEDIATIONS[0m
+
+  2 vulnerabilities were reported in 1 package. For detailed remediation & 
+  fix recommendations, upgrade to a commercial license. 
+
++==============================================================================+
+
+ Scan was completed. 2 vulnerabilities were reported. 13 vulnerabilities from 8 
+ packages were ignored. 
+
++==============================================================================+[0m
+
+
+[33m[1m+===========================================================================================================================================================================================+[0m
+
+
+[31m[1mDEPRECATED: [0m[33m[1mthis command (`check`) has been DEPRECATED, and will be unsupported beyond 01 June 2024.[0m
+
+
+[32mWe highly encourage switching to the new [0m[32m[1m`scan`[0m[32m command which is easier to use, more powerful, and can be set up to mimic the deprecated command if required.[0m
+
+
+[33m[1m+===========================================================================================================================================================================================+[0m
+
+
+```
+

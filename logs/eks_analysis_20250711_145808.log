@@ -1,0 +1,319 @@
+[2025-07-11 14:58:08] 🚀 Starting EKS Cluster Analysis and Solutions
+[2025-07-11 14:58:08] Cluster: oriane-pipeline-api-cluster
+[2025-07-11 14:58:08] Region: us-east-1
+[2025-07-11 14:58:08] Failed Instance: i-08fa7c98fcd3a8b03
+[2025-07-11 14:58:08] 📋 ANALYSIS 1: Failed Instance Details
+[2025-07-11 14:58:08] 🔍 Checking failed instance details
+[2025-07-11 14:58:08] Command: aws ec2 describe-instances --instance-ids i-08fa7c98fcd3a8b03 --region us-east-1 --query 'Reservations[0].Instances[0].{InstanceId:InstanceId,State:State.Name,LaunchTime:LaunchTime,InstanceType:InstanceType,SubnetId:SubnetId,SecurityGroups:SecurityGroups,IamInstanceProfile:IamInstanceProfile,Tags:Tags}' --output json
+[2025-07-11 14:58:08] ----------------------------------------
+{
+    "InstanceId": "i-08fa7c98fcd3a8b03",
+    "State": "running",
+    "LaunchTime": "2025-07-11T12:07:44+00:00",
+    "InstanceType": "t3.medium",
+    "SubnetId": "subnet-0c6f1c2c3c6f79d16",
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0cd1e7025abfd2036",
+            "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871"
+        }
+    ],
+    "IamInstanceProfile": {
+        "Arn": "arn:aws:iam::509399609859:instance-profile/eks-82cbfcb0-dac2-c979-fef3-79efbb2a5b1b",
+        "Id": "AIPAXNGUVGIBYHLQAWZ5L"
+    },
+    "Tags": [
+        {
+            "Key": "aws:ec2:fleet-id",
+            "Value": "fleet-59b591a6-0b2e-ec1c-0e92-27aa7531e4e2"
+        },
+        {
+            "Key": "aws:ec2launchtemplate:id",
+            "Value": "lt-05daefa469b172d35"
+        },
+        {
+            "Key": "aws:autoscaling:groupName",
+            "Value": "eks-working-nodes-v2-82cbfcb0-dac2-c979-fef3-79efbb2a5b1b"
+        },
+        {
+            "Key": "aws:ec2launchtemplate:version",
+            "Value": "1"
+        },
+        {
+            "Key": "eks:cluster-name",
+            "Value": "oriane-pipeline-api-cluster"
+        },
+        {
+            "Key": "k8s.io/cluster-autoscaler/oriane-pipeline-api-cluster",
+            "Value": "owned"
+        },
+        {
+            "Key": "eks:nodegroup-name",
+            "Value": "working-nodes-v2"
+        },
+        {
+            "Key": "k8s.io/cluster-autoscaler/enabled",
+            "Value": "true"
+        },
+        {
+            "Key": "kubernetes.io/cluster/oriane-pipeline-api-cluster",
+            "Value": "owned"
+        }
+    ]
+}
+[2025-07-11 14:58:10] ✅ Command completed successfully
+[2025-07-11 14:58:10] ==========================================
+
+[2025-07-11 14:58:10] 📋 ANALYSIS 2: Instance System Logs
+[2025-07-11 14:58:10] 🔍 Getting console output for failed instance
+[2025-07-11 14:58:10] Command: aws ec2 get-console-output --instance-id i-08fa7c98fcd3a8b03 --region us-east-1 --query 'Output' --output text | tail -50
+[2025-07-11 14:58:10] ----------------------------------------
+[    8.902452] cloud-init[1471]: The key fingerprint is:
+[    8.903327] cloud-init[1471]: SHA256:S7buG/cfzVt6F5Uu36Fj7gDmYiCx5jnigNyxBJ1dqTU root@ip-172-30-3-32.ec2.internal
+[    8.905095] cloud-init[1471]: The key's randomart image is:
+[    8.906047] cloud-init[1471]: +--[ED25519 256]--+
+[    8.906878] cloud-init[1471]: |       ..        |
+[    8.907690] cloud-init[1471]: |  . o .E         |
+[    8.908502] cloud-init[1471]: | . + .o .       .|
+[    8.909393] cloud-init[1471]: |  . o.         ..|
+[    8.910283] cloud-init[1471]: |   * .  So    . .|
+[    8.911115] cloud-init[1471]: |o = = .ooo.  . * |
+[    8.911925] cloud-init[1471]: |oo *   o+...  = B|
+[    8.912728] cloud-init[1471]: |o . . ...o ..+ +*|
+[    8.913692] cloud-init[1471]: | .     .+.  =++o.|
+[    8.914512] cloud-init[1471]: +----[SHA256]-----+
+[    8.915325] cloud-init[1471]: Generating public/private ecdsa key pair.
+[    8.916431] cloud-init[1471]: Your identification has been saved in /etc/ssh/ssh_host_ecdsa_key
+[    8.917923] cloud-init[1471]: Your public key has been saved in /etc/ssh/ssh_host_ecdsa_key.pub
+[    8.919569] cloud-init[1471]: The key fingerprint is:
+[    8.920564] cloud-init[1471]: SHA256:DoSBy+HacIsdvaCoYMTt3F0llIG+4PYfsSzXuRdjdkY root@ip-172-30-3-32.ec2.internal
+[    8.928587] cloud-init[1471]: The key's randomart image is:
+[    8.929710] cloud-init[1471]: +---[ECDSA 256]---+
+[    8.930672] cloud-init[1471]: |   ..   ooo      |
+[    8.931570] cloud-init[1471]: |  o  o . o .     |
+[    8.932481] cloud-init[1471]: |.o.+. o   o      |
+[    8.937415] cloud-init[1471]: |.oB..o . .     E |
+[    8.940362] cloud-init[1471]: |oOo+o.+ S.    .  |
+[    8.943772] cloud-init[1471]: |*.+o.+ =. + .= o |
+[    8.944827] cloud-init[1471]: |+   . ...= oo =  |
+[    8.945844] cloud-init[1471]: |.      .o . ..   |
+[    8.946673] cloud-init[1471]: |        .. ..    |
+[    8.947499] cloud-init[1471]: +----[SHA256]-----+
+[    9.376698] cloud-init[1545]: Cloud-init v. 22.2.2 running 'modules:config' at Fri, 11 Jul 2025 12:07:57 +0000. Up 9.28 seconds.
+[   10.064152] cloud-init[1558]: Cloud-init v. 22.2.2 running 'modules:final' at Fri, 11 Jul 2025 12:07:58 +0000. Up 9.98 seconds.
+ci-info: no authorized SSH keys fingerprints found for user ec2-user.
+<14>Jul 11 12:07:58 cloud-init: #############################################################
+<14>Jul 11 12:07:58 cloud-init: -----BEGIN SSH HOST KEY FINGERPRINTS-----
+<14>Jul 11 12:07:58 cloud-init: 256 SHA256:DoSBy+HacIsdvaCoYMTt3F0llIG+4PYfsSzXuRdjdkY root@ip-172-30-3-32.ec2.internal (ECDSA)
+<14>Jul 11 12:07:58 cloud-init: 256 SHA256:S7buG/cfzVt6F5Uu36Fj7gDmYiCx5jnigNyxBJ1dqTU root@ip-172-30-3-32.ec2.internal (ED25519)
+<14>Jul 11 12:07:58 cloud-init: -----END SSH HOST KEY FINGERPRINTS-----
+<14>Jul 11 12:07:58 cloud-init: #############################################################
+-----BEGIN SSH HOST KEY KEYS-----
+ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBaKy04lviSw20LO7SJ1+zuRSV+szeE7/eooh5dGiAxj6/YIVqiNpJ1qm5/FY81btCoKMsnXydme2+nUh0RAHv4= root@ip-172-30-3-32.ec2.internal
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUmZqH+f22s6LIGtCCHodHWBd+AsyGZqFgwv///kcOw root@ip-172-30-3-32.ec2.internal
+-----END SSH HOST KEY KEYS-----
+[   10.263348] cloud-init[1558]: Cloud-init v. 22.2.2 finished at Fri, 11 Jul 2025 12:07:58 +0000. Datasource DataSourceEc2.  Up 10.25 seconds
+
+Amazon Linux 2023.7.20250623
+Kernel 6.1.141-155.222.amzn2023.x86_64 on an x86_64 (-)
+
+
+[2025-07-11 14:58:12] ✅ Command completed successfully
+[2025-07-11 14:58:12] ==========================================
+
+[2025-07-11 14:58:12] 📋 ANALYSIS 3: Launch Template Analysis
+[2025-07-11 14:58:13] 📋 ANALYSIS 4: Security Group Rules
+[2025-07-11 14:58:15] 🔍 Checking security group sg-0cd1e7025abfd2036 rules
+[2025-07-11 14:58:15] Command: aws ec2 describe-security-groups --group-ids sg-0cd1e7025abfd2036 --region us-east-1 --query 'SecurityGroups[0].{GroupId:GroupId,GroupName:GroupName,IngressRules:IpPermissions,EgressRules:IpPermissionsEgress}' --output json
+[2025-07-11 14:58:15] ----------------------------------------
+{
+    "GroupId": "sg-0cd1e7025abfd2036",
+    "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871",
+    "IngressRules": [
+        {
+            "IpProtocol": "-1",
+            "UserIdGroupPairs": [
+                {
+                    "Description": "Allows EFA traffic, which is not matched by CIDR rules.",
+                    "UserId": "509399609859",
+                    "GroupId": "sg-0cd1e7025abfd2036"
+                }
+            ],
+            "IpRanges": [],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        },
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "CidrIp": "172.30.0.0/16"
+                }
+            ],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        }
+    ],
+    "EgressRules": [
+        {
+            "IpProtocol": "-1",
+            "UserIdGroupPairs": [
+                {
+                    "Description": "Allows EFA traffic, which is not matched by CIDR rules.",
+                    "UserId": "509399609859",
+                    "GroupId": "sg-0cd1e7025abfd2036"
+                }
+            ],
+            "IpRanges": [
+                {
+                    "CidrIp": "0.0.0.0/0"
+                }
+            ],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        }
+    ]
+}
+[2025-07-11 14:58:16] ✅ Command completed successfully
+[2025-07-11 14:58:16] ==========================================
+
+[2025-07-11 14:58:16] 📋 ANALYSIS 5: VPC Endpoints
+[2025-07-11 14:58:18] 🔍 Checking VPC endpoints
+[2025-07-11 14:58:18] Command: aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=vpc-0c3ab41805ec7bf44 --region us-east-1 --query 'VpcEndpoints[].{VpcEndpointId:VpcEndpointId,ServiceName:ServiceName,State:State}' --output json
+[2025-07-11 14:58:18] ----------------------------------------
+[]
+[2025-07-11 14:58:19] ✅ Command completed successfully
+[2025-07-11 14:58:19] ==========================================
+
+[2025-07-11 14:58:19] 📋 ANALYSIS 6: Route Tables
+[2025-07-11 14:58:21] 🔍 Checking route table for subnet subnet-0c6f1c2c3c6f79d16
+[2025-07-11 14:58:21] Command: aws ec2 describe-route-tables --filters Name=association.subnet-id,Values=subnet-0c6f1c2c3c6f79d16 --region us-east-1 --query 'RouteTables[0].Routes' --output json
+[2025-07-11 14:58:21] ----------------------------------------
+null
+[2025-07-11 14:58:23] ✅ Command completed successfully
+[2025-07-11 14:58:23] ==========================================
+
+[2025-07-11 14:58:23] 📋 ANALYSIS 7: NAT Gateway Configuration
+[2025-07-11 14:58:23] 🔍 Checking NAT gateways
+[2025-07-11 14:58:23] Command: aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=vpc-0c3ab41805ec7bf44 --region us-east-1 --query 'NatGateways[].{NatGatewayId:NatGatewayId,State:State,SubnetId:SubnetId}' --output json
+[2025-07-11 14:58:23] ----------------------------------------
+[]
+[2025-07-11 14:58:24] ✅ Command completed successfully
+[2025-07-11 14:58:24] ==========================================
+
+[2025-07-11 14:58:24] 📋 ANALYSIS 8: Internet Gateway
+[2025-07-11 14:58:24] 🔍 Checking Internet Gateway
+[2025-07-11 14:58:24] Command: aws ec2 describe-internet-gateways --filters Name=attachment.vpc-id,Values=vpc-0c3ab41805ec7bf44 --region us-east-1 --query 'InternetGateways[].{InternetGatewayId:InternetGatewayId,State:Attachments[0].State}' --output json
+[2025-07-11 14:58:24] ----------------------------------------
+[
+    {
+        "InternetGatewayId": "igw-090d4d6f6ff8d2a3b",
+        "State": "available"
+    }
+]
+[2025-07-11 14:58:26] ✅ Command completed successfully
+[2025-07-11 14:58:26] ==========================================
+
+[2025-07-11 14:58:26] 📋 ANALYSIS 9: EKS Endpoint Connectivity
+[2025-07-11 14:58:27] 🔍 Testing EKS endpoint connectivity
+[2025-07-11 14:58:27] Command: curl -I --connect-timeout 10 https://D70B8B786855EF19EB11756F7E25E11C.gr7.us-east-1.eks.amazonaws.com || echo 'EKS endpoint not reachable from this machine'
+[2025-07-11 14:58:27] ----------------------------------------
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+EKS endpoint not reachable from this machine
+[2025-07-11 14:58:27] ✅ Command completed successfully
+[2025-07-11 14:58:27] ==========================================
+
+[2025-07-11 14:58:27] 📋 ANALYSIS 10: EKS Cluster Configuration
+[2025-07-11 14:58:27] 🔍 Checking EKS cluster configuration
+[2025-07-11 14:58:27] Command: aws eks describe-cluster --name oriane-pipeline-api-cluster --region us-east-1 --query 'cluster.{EndpointConfig:endpointConfig,Logging:logging,ResourcesVpcConfig:resourcesVpcConfig}' --output json
+[2025-07-11 14:58:27] ----------------------------------------
+{
+    "EndpointConfig": null,
+    "Logging": {
+        "clusterLogging": [
+            {
+                "types": [
+                    "api",
+                    "audit",
+                    "authenticator",
+                    "controllerManager",
+                    "scheduler"
+                ],
+                "enabled": true
+            }
+        ]
+    },
+    "ResourcesVpcConfig": {
+        "subnetIds": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16",
+            "subnet-0527069488dcc3ce3",
+            "subnet-0b7d85549db8fcbc7",
+            "subnet-02c703e1ca74fc145"
+        ],
+        "securityGroupIds": [],
+        "clusterSecurityGroupId": "sg-0cd1e7025abfd2036",
+        "vpcId": "vpc-0c3ab41805ec7bf44",
+        "endpointPublicAccess": true,
+        "endpointPrivateAccess": true,
+        "publicAccessCidrs": [
+            "0.0.0.0/0"
+        ]
+    }
+}
+[2025-07-11 14:58:29] ✅ Command completed successfully
+[2025-07-11 14:58:29] ==========================================
+
+[2025-07-11 14:58:29] 📋 SOLUTIONS GENERATION
+[2025-07-11 14:58:29] Based on the analysis, here are the recommended solutions:
+
+=========================================
+🔧 RECOMMENDED SOLUTIONS
+=========================================
+
+Based on the analysis, here are the most likely causes and solutions:
+
+1. SECURITY GROUP ISSUES:
+   - Check if the cluster security group allows communication on port 443 (HTTPS)
+   - Ensure node security group allows communication on ports 1025-65535
+   - Verify DNS resolution (port 53)
+
+2. IAM ROLE PERMISSIONS:
+   - Verify the node IAM role has the correct trust policy
+   - Check if the role can assume the correct permissions
+   - Ensure the instance profile is correctly attached
+
+3. NETWORK CONNECTIVITY:
+   - Check if the subnet has a route to the internet (via IGW or NAT)
+   - Verify DNS resolution works
+   - Check if the EKS endpoint is reachable from the subnet
+
+4. LAUNCH TEMPLATE ISSUES:
+   - Check if the user data script is correct
+   - Verify the AMI is compatible with the EKS version
+   - Check if the instance type is supported
+
+5. CLUSTER CONFIGURATION:
+   - Verify the cluster endpoint access configuration
+   - Check if the cluster version is compatible with the node group
+
+IMMEDIATE ACTIONS TO TRY:
+1. Delete the failed node group and create a new one with updated configuration
+2. Check and fix security group rules
+3. Create private subnets with NAT gateways for better networking
+4. Enable EKS cluster logging for better debugging
+
+[2025-07-11 14:58:29] 🏁 Analysis completed
+[2025-07-11 14:58:29] Full analysis saved to: /home/quantium/labs/oriane/ExtractionPipeline/api/pipeline/eks_analysis_20250711_145808.log
+[2025-07-11 14:58:29] Review the solutions section for next steps

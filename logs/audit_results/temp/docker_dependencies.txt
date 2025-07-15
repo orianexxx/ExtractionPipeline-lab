@@ -1,0 +1,33 @@
+# Docker Base Images
+# Generated on Tue Jul 15 08:40:47 AM CEST 2025
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/Dockerfile
+nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/core/cpp/Dockerfile
+nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/Dockerfile.gpu
+nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/api/pipeline/deploy/docker/Dockerfile
+ubuntu:22.04 as base
+base as dev
+base as prod
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/api/pipeline/deploy/docker/Dockerfile.test
+python:3.9-slim
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/api/search/Dockerfile
+nvidia/cuda:12.4.1-devel-ubuntu22.04 as base
+base as ffmpeg-builder
+base as application
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/api/search/Dockerfile.test
+python:3.9-slim
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/api/search/Dockerfile2
+nvidia/cuda:12.4.1-devel-ubuntu22.04 as base
+base as ffmpeg-builder
+base as application
+

@@ -1,0 +1,9 @@
+# NPM Security Audit Results
+# Generated on Tue Jul 15 08:40:56 AM CEST 2025
+
+## Audit for: /home/quantium/labs/oriane/ExtractionPipeline/utilities/ts/package.json
+```
+No package-lock.json found. Creating one for audit...
+found 0 vulnerabilities
+```
+

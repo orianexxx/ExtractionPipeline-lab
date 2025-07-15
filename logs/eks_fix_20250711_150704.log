@@ -1,0 +1,435 @@
+[2025-07-11 15:07:04] 🚀 Starting EKS Cluster Comprehensive Fix
+[2025-07-11 15:07:04] Cluster: oriane-pipeline-api-cluster
+[2025-07-11 15:07:04] Region: us-east-1
+[2025-07-11 15:07:04] VPC ID: vpc-0c3ab41805ec7bf44
+[2025-07-11 15:07:04] 📋 STEP 1: Fix Route Table Configuration
+[2025-07-11 15:07:07] Found Internet Gateway: igw-090d4d6f6ff8d2a3b
+[2025-07-11 15:07:07] Found subnets: subnet-0702358f8e59d0215	subnet-0c6f1c2c3c6f79d16	subnet-0527069488dcc3ce3	subnet-0b7d85549db8fcbc7	subnet-0e5f5f91ddca3b4fd	subnet-02c703e1ca74fc145
+[2025-07-11 15:07:07] 🔍 Checking route table for subnet subnet-0702358f8e59d0215
+[2025-07-11 15:07:09] ⚠️  No explicit route table found for subnet subnet-0702358f8e59d0215, using main route table
+[2025-07-11 15:07:10] Route table for subnet subnet-0702358f8e59d0215: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:12] ✅ Internet route already exists for subnet subnet-0702358f8e59d0215
+[2025-07-11 15:07:12] 🔍 Checking route table for subnet subnet-0c6f1c2c3c6f79d16
+[2025-07-11 15:07:13] ⚠️  No explicit route table found for subnet subnet-0c6f1c2c3c6f79d16, using main route table
+[2025-07-11 15:07:14] Route table for subnet subnet-0c6f1c2c3c6f79d16: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:16] ✅ Internet route already exists for subnet subnet-0c6f1c2c3c6f79d16
+[2025-07-11 15:07:16] 🔍 Checking route table for subnet subnet-0527069488dcc3ce3
+[2025-07-11 15:07:17] ⚠️  No explicit route table found for subnet subnet-0527069488dcc3ce3, using main route table
+[2025-07-11 15:07:18] Route table for subnet subnet-0527069488dcc3ce3: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:20] ✅ Internet route already exists for subnet subnet-0527069488dcc3ce3
+[2025-07-11 15:07:20] 🔍 Checking route table for subnet subnet-0b7d85549db8fcbc7
+[2025-07-11 15:07:21] ⚠️  No explicit route table found for subnet subnet-0b7d85549db8fcbc7, using main route table
+[2025-07-11 15:07:23] Route table for subnet subnet-0b7d85549db8fcbc7: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:24] ✅ Internet route already exists for subnet subnet-0b7d85549db8fcbc7
+[2025-07-11 15:07:24] 🔍 Checking route table for subnet subnet-0e5f5f91ddca3b4fd
+[2025-07-11 15:07:26] ⚠️  No explicit route table found for subnet subnet-0e5f5f91ddca3b4fd, using main route table
+[2025-07-11 15:07:27] Route table for subnet subnet-0e5f5f91ddca3b4fd: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:28] ✅ Internet route already exists for subnet subnet-0e5f5f91ddca3b4fd
+[2025-07-11 15:07:28] 🔍 Checking route table for subnet subnet-02c703e1ca74fc145
+[2025-07-11 15:07:30] ⚠️  No explicit route table found for subnet subnet-02c703e1ca74fc145, using main route table
+[2025-07-11 15:07:31] Route table for subnet subnet-02c703e1ca74fc145: rtb-0014ef84231a74ae3
+[2025-07-11 15:07:32] ✅ Internet route already exists for subnet subnet-02c703e1ca74fc145
+[2025-07-11 15:07:32] 📋 STEP 2: Create VPC Endpoints for EKS Services
+[2025-07-11 15:07:34] 🔍 Creating VPC endpoint for com.amazonaws.us-east-1.eks
+[2025-07-11 15:07:34] 🔍 Creating interface VPC endpoint for com.amazonaws.us-east-1.eks
+[2025-07-11 15:07:34] Command: aws ec2 create-vpc-endpoint --vpc-id vpc-0c3ab41805ec7bf44 --service-name com.amazonaws.us-east-1.eks --vpc-endpoint-type Interface --subnet-ids subnet-0702358f8e59d0215 subnet-0c6f1c2c3c6f79d16  --security-group-ids sg-0cd1e7025abfd2036 --region us-east-1
+[2025-07-11 15:07:34] ----------------------------------------
+{
+    "VpcEndpoint": {
+        "VpcEndpointId": "vpce-0df030df2d38d8868",
+        "VpcEndpointType": "Interface",
+        "VpcId": "vpc-0c3ab41805ec7bf44",
+        "ServiceName": "com.amazonaws.us-east-1.eks",
+        "State": "pending",
+        "RouteTableIds": [],
+        "SubnetIds": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16"
+        ],
+        "Groups": [
+            {
+                "GroupId": "sg-0cd1e7025abfd2036",
+                "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871"
+            }
+        ],
+        "IpAddressType": "ipv4",
+        "DnsOptions": {
+            "DnsRecordIpType": "ipv4"
+        },
+        "PrivateDnsEnabled": true,
+        "RequesterManaged": false,
+        "NetworkInterfaceIds": [
+            "eni-01f2d23fcb71cff1f",
+            "eni-00c82dd5a978f6e3f"
+        ],
+        "DnsEntries": [
+            {
+                "DnsName": "vpce-0df030df2d38d8868-uzldc25g.eks.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0df030df2d38d8868-uzldc25g-us-east-1b.eks.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0df030df2d38d8868-uzldc25g-us-east-1d.eks.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "eks.us-east-1.amazonaws.com",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "eks.us-east-1.api.aws",
+                "HostedZoneId": "ZONEIDPENDING"
+            }
+        ],
+        "CreationTimestamp": "2025-07-11T13:07:35.836000+00:00",
+        "OwnerId": "509399609859",
+        "ServiceRegion": "us-east-1"
+    }
+}
+[2025-07-11 15:07:36] ✅ Command completed successfully
+[2025-07-11 15:07:36] ==========================================
+
+[2025-07-11 15:07:38] 🔍 Creating VPC endpoint for com.amazonaws.us-east-1.ec2
+[2025-07-11 15:07:38] 🔍 Creating interface VPC endpoint for com.amazonaws.us-east-1.ec2
+[2025-07-11 15:07:38] Command: aws ec2 create-vpc-endpoint --vpc-id vpc-0c3ab41805ec7bf44 --service-name com.amazonaws.us-east-1.ec2 --vpc-endpoint-type Interface --subnet-ids subnet-0702358f8e59d0215 subnet-0c6f1c2c3c6f79d16  --security-group-ids sg-0cd1e7025abfd2036 --region us-east-1
+[2025-07-11 15:07:38] ----------------------------------------
+{
+    "VpcEndpoint": {
+        "VpcEndpointId": "vpce-069b68b63af4ce317",
+        "VpcEndpointType": "Interface",
+        "VpcId": "vpc-0c3ab41805ec7bf44",
+        "ServiceName": "com.amazonaws.us-east-1.ec2",
+        "State": "pending",
+        "RouteTableIds": [],
+        "SubnetIds": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16"
+        ],
+        "Groups": [
+            {
+                "GroupId": "sg-0cd1e7025abfd2036",
+                "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871"
+            }
+        ],
+        "IpAddressType": "ipv4",
+        "DnsOptions": {
+            "DnsRecordIpType": "ipv4"
+        },
+        "PrivateDnsEnabled": true,
+        "RequesterManaged": false,
+        "NetworkInterfaceIds": [
+            "eni-0c5d9f72efa4de70f",
+            "eni-058f81956338e17da"
+        ],
+        "DnsEntries": [
+            {
+                "DnsName": "vpce-069b68b63af4ce317-4zzjei9d.ec2.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-069b68b63af4ce317-4zzjei9d-us-east-1d.ec2.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-069b68b63af4ce317-4zzjei9d-us-east-1b.ec2.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "ec2.us-east-1.amazonaws.com",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "ec2.us-east-1.api.aws",
+                "HostedZoneId": "ZONEIDPENDING"
+            }
+        ],
+        "CreationTimestamp": "2025-07-11T13:07:39.706000+00:00",
+        "OwnerId": "509399609859",
+        "ServiceRegion": "us-east-1"
+    }
+}
+[2025-07-11 15:07:41] ✅ Command completed successfully
+[2025-07-11 15:07:41] ==========================================
+
+[2025-07-11 15:07:42] 🔍 Creating VPC endpoint for com.amazonaws.us-east-1.ecr.dkr
+[2025-07-11 15:07:42] 🔍 Creating interface VPC endpoint for com.amazonaws.us-east-1.ecr.dkr
+[2025-07-11 15:07:42] Command: aws ec2 create-vpc-endpoint --vpc-id vpc-0c3ab41805ec7bf44 --service-name com.amazonaws.us-east-1.ecr.dkr --vpc-endpoint-type Interface --subnet-ids subnet-0702358f8e59d0215 subnet-0c6f1c2c3c6f79d16  --security-group-ids sg-0cd1e7025abfd2036 --region us-east-1
+[2025-07-11 15:07:42] ----------------------------------------
+{
+    "VpcEndpoint": {
+        "VpcEndpointId": "vpce-0b04a466e200a8c08",
+        "VpcEndpointType": "Interface",
+        "VpcId": "vpc-0c3ab41805ec7bf44",
+        "ServiceName": "com.amazonaws.us-east-1.ecr.dkr",
+        "State": "pending",
+        "RouteTableIds": [],
+        "SubnetIds": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16"
+        ],
+        "Groups": [
+            {
+                "GroupId": "sg-0cd1e7025abfd2036",
+                "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871"
+            }
+        ],
+        "IpAddressType": "ipv4",
+        "DnsOptions": {
+            "DnsRecordIpType": "ipv4"
+        },
+        "PrivateDnsEnabled": true,
+        "RequesterManaged": false,
+        "NetworkInterfaceIds": [
+            "eni-02da9b496d9c4a083",
+            "eni-0ca3ec47407aa5a06"
+        ],
+        "DnsEntries": [
+            {
+                "DnsName": "vpce-0b04a466e200a8c08-2bn8vslx.dkr.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0b04a466e200a8c08-2bn8vslx-us-east-1d.dkr.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0b04a466e200a8c08-2bn8vslx-us-east-1b.dkr.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "dkr.ecr.us-east-1.amazonaws.com",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "*.dkr.ecr.us-east-1.amazonaws.com",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "dkr-ecr.us-east-1.on.aws",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "*.dkr-ecr.us-east-1.on.aws",
+                "HostedZoneId": "ZONEIDPENDING"
+            }
+        ],
+        "CreationTimestamp": "2025-07-11T13:07:43.906000+00:00",
+        "OwnerId": "509399609859",
+        "ServiceRegion": "us-east-1"
+    }
+}
+[2025-07-11 15:07:44] ✅ Command completed successfully
+[2025-07-11 15:07:44] ==========================================
+
+[2025-07-11 15:07:46] 🔍 Creating VPC endpoint for com.amazonaws.us-east-1.ecr.api
+[2025-07-11 15:07:46] 🔍 Creating interface VPC endpoint for com.amazonaws.us-east-1.ecr.api
+[2025-07-11 15:07:46] Command: aws ec2 create-vpc-endpoint --vpc-id vpc-0c3ab41805ec7bf44 --service-name com.amazonaws.us-east-1.ecr.api --vpc-endpoint-type Interface --subnet-ids subnet-0702358f8e59d0215 subnet-0c6f1c2c3c6f79d16  --security-group-ids sg-0cd1e7025abfd2036 --region us-east-1
+[2025-07-11 15:07:46] ----------------------------------------
+{
+    "VpcEndpoint": {
+        "VpcEndpointId": "vpce-0bb06bffd70effeee",
+        "VpcEndpointType": "Interface",
+        "VpcId": "vpc-0c3ab41805ec7bf44",
+        "ServiceName": "com.amazonaws.us-east-1.ecr.api",
+        "State": "pending",
+        "RouteTableIds": [],
+        "SubnetIds": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16"
+        ],
+        "Groups": [
+            {
+                "GroupId": "sg-0cd1e7025abfd2036",
+                "GroupName": "eks-cluster-sg-oriane-pipeline-api-cluster-670838871"
+            }
+        ],
+        "IpAddressType": "ipv4",
+        "DnsOptions": {
+            "DnsRecordIpType": "ipv4"
+        },
+        "PrivateDnsEnabled": true,
+        "RequesterManaged": false,
+        "NetworkInterfaceIds": [
+            "eni-014adc17bd7c21aa9",
+            "eni-0fe63f8d4ece8ed6c"
+        ],
+        "DnsEntries": [
+            {
+                "DnsName": "vpce-0bb06bffd70effeee-bq559jxr.api.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0bb06bffd70effeee-bq559jxr-us-east-1d.api.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "vpce-0bb06bffd70effeee-bq559jxr-us-east-1b.api.ecr.us-east-1.vpce.amazonaws.com",
+                "HostedZoneId": "Z7HUB22UULQXV"
+            },
+            {
+                "DnsName": "api.ecr.us-east-1.amazonaws.com",
+                "HostedZoneId": "ZONEIDPENDING"
+            },
+            {
+                "DnsName": "ecr.us-east-1.api.aws",
+                "HostedZoneId": "ZONEIDPENDING"
+            }
+        ],
+        "CreationTimestamp": "2025-07-11T13:07:47.834000+00:00",
+        "OwnerId": "509399609859",
+        "ServiceRegion": "us-east-1"
+    }
+}
+[2025-07-11 15:07:48] ✅ Command completed successfully
+[2025-07-11 15:07:48] ==========================================
+
+[2025-07-11 15:07:50] 🔍 Creating VPC endpoint for com.amazonaws.us-east-1.s3
+[2025-07-11 15:07:51] 🔍 Creating S3 VPC endpoint
+[2025-07-11 15:07:51] Command: aws ec2 create-vpc-endpoint --vpc-id vpc-0c3ab41805ec7bf44 --service-name com.amazonaws.us-east-1.s3 --vpc-endpoint-type Gateway --route-table-ids rtb-0014ef84231a74ae3 --region us-east-1
+[2025-07-11 15:07:51] ----------------------------------------
+{
+    "VpcEndpoint": {
+        "VpcEndpointId": "vpce-0886bb58a21eafea0",
+        "VpcEndpointType": "Gateway",
+        "VpcId": "vpc-0c3ab41805ec7bf44",
+        "ServiceName": "com.amazonaws.us-east-1.s3",
+        "State": "available",
+        "PolicyDocument": "{\"Version\":\"2008-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"*\",\"Resource\":\"*\"}]}",
+        "RouteTableIds": [
+            "rtb-0014ef84231a74ae3"
+        ],
+        "SubnetIds": [],
+        "Groups": [],
+        "PrivateDnsEnabled": false,
+        "RequesterManaged": false,
+        "NetworkInterfaceIds": [],
+        "DnsEntries": [],
+        "CreationTimestamp": "2025-07-11T13:07:53+00:00",
+        "OwnerId": "509399609859"
+    }
+}
+[2025-07-11 15:07:53] ✅ Command completed successfully
+[2025-07-11 15:07:53] ==========================================
+
+[2025-07-11 15:07:53] 📋 STEP 3: Delete Failed Node Group
+[2025-07-11 15:07:53] 🔍 Deleting failed node group: working-nodes-v2
+[2025-07-11 15:07:53] 🔍 Deleting failed node group
+[2025-07-11 15:07:53] Command: aws eks delete-nodegroup --cluster-name oriane-pipeline-api-cluster --nodegroup-name working-nodes-v2 --region us-east-1
+[2025-07-11 15:07:53] ----------------------------------------
+{
+    "nodegroup": {
+        "nodegroupName": "working-nodes-v2",
+        "nodegroupArn": "arn:aws:eks:us-east-1:509399609859:nodegroup/oriane-pipeline-api-cluster/working-nodes-v2/82cbfcb0-dac2-c979-fef3-79efbb2a5b1b",
+        "clusterName": "oriane-pipeline-api-cluster",
+        "version": "1.33",
+        "releaseVersion": "1.33.0-20250627",
+        "createdAt": "2025-07-11T14:07:00.532000+02:00",
+        "modifiedAt": "2025-07-11T15:07:54.782000+02:00",
+        "status": "DELETING",
+        "capacityType": "ON_DEMAND",
+        "scalingConfig": {
+            "minSize": 1,
+            "maxSize": 2,
+            "desiredSize": 1
+        },
+        "instanceTypes": [
+            "t3.medium"
+        ],
+        "subnets": [
+            "subnet-0702358f8e59d0215",
+            "subnet-0c6f1c2c3c6f79d16"
+        ],
+        "amiType": "AL2023_x86_64_STANDARD",
+        "nodeRole": "arn:aws:iam::509399609859:role/AmazonEKSAutoNodeRole",
+        "resources": {
+            "autoScalingGroups": [
+                {
+                    "name": "eks-working-nodes-v2-82cbfcb0-dac2-c979-fef3-79efbb2a5b1b"
+                }
+            ]
+        },
+        "diskSize": 20,
+        "health": {
+            "issues": [
+                {
+                    "code": "NodeCreationFailure",
+                    "message": "Instances failed to join the kubernetes cluster",
+                    "resourceIds": [
+                        "i-08fa7c98fcd3a8b03"
+                    ]
+                }
+            ]
+        },
+        "updateConfig": {
+            "maxUnavailable": 1
+        },
+        "tags": {}
+    }
+}
+[2025-07-11 15:07:55] ✅ Command completed successfully
+[2025-07-11 15:07:55] ==========================================
+
+[2025-07-11 15:07:55] ⏳ Waiting for node group deletion (timeout: 600s)
+[2025-07-11 15:07:56] ⏳ Still waiting for node group deletion... (0s elapsed)
+[2025-07-11 15:08:28] ⏳ Still waiting for node group deletion... (30s elapsed)
+[2025-07-11 15:08:59] ⏳ Still waiting for node group deletion... (60s elapsed)
+[2025-07-11 15:09:31] ⏳ Still waiting for node group deletion... (90s elapsed)
+[2025-07-11 15:10:03] ✅ node group deletion completed successfully
+[2025-07-11 15:10:03] 📋 STEP 4: Create New Node Group with Proper Configuration
+[2025-07-11 15:10:03] 🔍 Creating new node group: fixed-nodes-20250711-151003
+[2025-07-11 15:10:03] Selected subnets: subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16
+[2025-07-11 15:10:03] 🔍 Creating new node group with fixed configuration
+[2025-07-11 15:10:03] Command: aws eks create-nodegroup \
+    --cluster-name oriane-pipeline-api-cluster \
+    --nodegroup-name fixed-nodes-20250711-151003 \
+    --subnets subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16 \
+    --instance-types t3.medium \
+    --ami-type AL2023_x86_64_STANDARD \
+    --node-role arn:aws:iam::509399609859:role/AmazonEKSAutoNodeRole \
+    --scaling-config minSize=1,maxSize=3,desiredSize=2 \
+    --disk-size 20 \
+    --capacity-type ON_DEMAND \
+    --update-config maxUnavailable=1 \
+    --region us-east-1
+[2025-07-11 15:10:03] ----------------------------------------
+
+An error occurred (InvalidParameterException) when calling the CreateNodegroup operation: The subnet ID 'subnet-0702358f8e59d0215,subnet-0c6f1c2c3c6f79d16' does not exist (Service: AmazonEC2; Status Code: 400; Error Code: InvalidSubnetID.NotFound; Request ID: dd0987eb-3ee4-4708-874e-6113164c9925; Proxy: null)
+[2025-07-11 15:10:05] ✅ Command completed successfully
+[2025-07-11 15:10:05] ==========================================
+
+[2025-07-11 15:10:05] ⏳ Waiting for node group creation (this may take 10-15 minutes)
+[2025-07-11 15:10:05] ⏳ Waiting for node group creation (timeout: 900s)
+[2025-07-11 15:10:07] ⏳ Still waiting for node group creation... (0s elapsed)
+[2025-07-11 15:10:39] ⏳ Still waiting for node group creation... (30s elapsed)
+[2025-07-11 15:11:10] ⏳ Still waiting for node group creation... (60s elapsed)
+[2025-07-11 15:11:42] ⏳ Still waiting for node group creation... (90s elapsed)
+[2025-07-11 15:12:13] ⏳ Still waiting for node group creation... (120s elapsed)
+[2025-07-11 15:12:45] ⏳ Still waiting for node group creation... (150s elapsed)
+[2025-07-11 15:13:17] ⏳ Still waiting for node group creation... (180s elapsed)
+[2025-07-11 15:13:49] ⏳ Still waiting for node group creation... (210s elapsed)
+[2025-07-11 15:14:20] ⏳ Still waiting for node group creation... (240s elapsed)
+[2025-07-11 15:14:52] ⏳ Still waiting for node group creation... (270s elapsed)
+[2025-07-11 15:15:23] ⏳ Still waiting for node group creation... (300s elapsed)
+[2025-07-11 15:15:55] ⏳ Still waiting for node group creation... (330s elapsed)
+[2025-07-11 15:16:27] ⏳ Still waiting for node group creation... (360s elapsed)
+[2025-07-11 15:16:58] ⏳ Still waiting for node group creation... (390s elapsed)
+[2025-07-11 15:17:30] ⏳ Still waiting for node group creation... (420s elapsed)
+[2025-07-11 15:18:01] ⏳ Still waiting for node group creation... (450s elapsed)
+[2025-07-11 15:18:33] ⏳ Still waiting for node group creation... (480s elapsed)
+[2025-07-11 15:19:05] ⏳ Still waiting for node group creation... (510s elapsed)
+[2025-07-11 15:19:36] ⏳ Still waiting for node group creation... (540s elapsed)
+[2025-07-11 15:20:08] ⏳ Still waiting for node group creation... (570s elapsed)
+[2025-07-11 15:20:40] ⏳ Still waiting for node group creation... (600s elapsed)
+[2025-07-11 15:21:12] ⏳ Still waiting for node group creation... (630s elapsed)
+[2025-07-11 15:21:43] ⏳ Still waiting for node group creation... (660s elapsed)
+[2025-07-11 15:22:14] ⏳ Still waiting for node group creation... (690s elapsed)
+[2025-07-11 15:22:46] ⏳ Still waiting for node group creation... (720s elapsed)
+[2025-07-11 15:23:17] ⏳ Still waiting for node group creation... (750s elapsed)
+[2025-07-11 15:23:48] ⏳ Still waiting for node group creation... (780s elapsed)
+[2025-07-11 15:24:20] ⏳ Still waiting for node group creation... (810s elapsed)
+[2025-07-11 15:24:51] ⏳ Still waiting for node group creation... (840s elapsed)
+[2025-07-11 15:25:23] ⏳ Still waiting for node group creation... (870s elapsed)
+[2025-07-11 15:25:53] ❌ node group creation timed out after 900s

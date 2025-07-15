@@ -8,16 +8,16 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: pipeline-api-hpa
-  namespace: pipeline
+  name: oriane-pipeline-api-hpa
+  namespace: oriane-pipeline-api
   labels:
-    app: pipeline-api
+    app: oriane-pipeline-api
     component: autoscaler
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: pipeline-api
+    name: oriane-pipeline-api
   
   minReplicas: 2
   maxReplicas: 20
@@ -79,35 +79,3 @@ spec:
         periodSeconds: 60
       selectPolicy: Max
 
----
-# =============================================================================
-# Vertical Pod Autoscaler for Pipeline API (Optional)
-# =============================================================================
-apiVersion: autoscaling.k8s.io/v1
-kind: VerticalPodAutoscaler
-metadata:
-  name: pipeline-api-vpa
-  namespace: pipeline
-  labels:
-    app: pipeline-api
-    component: vpa
-spec:
-  targetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: pipeline-api
-  
-  updatePolicy:
-    updateMode: "Auto"  # Options: Off, Initial, Auto
-  
-  resourcePolicy:
-    containerPolicies:
-    - containerName: pipeline-api
-      minAllowed:
-        cpu: 500m
-        memory: 1Gi
-      maxAllowed:
-        cpu: 8000m
-        memory: 16Gi
-      controlledResources: ["cpu", "memory"]
-      controlledValues: RequestsAndLimits

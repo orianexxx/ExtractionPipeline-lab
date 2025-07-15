@@ -1,0 +1,47 @@
+=== Processing DKdfcH9TGvw at 20250708-115548 ===
+Environment:  (CUDA), 1 (CPU)
+JOB_INPUT: [{"platform": "instagram", "code": "DKdfcH9TGvw"}]
+
+[07/08/25 11:56:43] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+[07/08/25 11:56:45] INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKdfcH9TGvw (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKdfcH9TGvw/video.mp4                                                                 
+[07/08/25 11:56:47] INFO      ▶ DKdfcH9TGvw.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKdfcH9TGvw.mp4 ➡ frames/DKdfcH9TGvw                                                  
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 263, in <module>
+    main()
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 227, in main
+    success = process_item(itm, workdir, idx, len(items))
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 156, in process_item
+    VideoPipeline().run(local_mp4)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/pipeline.py", line 74, in run
+    frames = scene_framing.extract_frames(work_clip, frame_dir)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 191, in extract_frames
+    scene_paths = _ffmpeg_scene_frames(str(video), tmp_scene, scene_thresh)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/config/profiler.py", line 40, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/scene_framing.py", line 126, in _ffmpeg_scene_frames
+    subprocess.run(cmd, check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1146, in communicate
+    self.wait()
+  File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+KeyboardInterrupt

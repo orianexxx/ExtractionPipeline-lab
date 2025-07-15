@@ -1,0 +1,60 @@
+=== Processing DKosgEGz6hI at 20250708-114748 ===
+Environment:  (CUDA), 1 (CPU)
+JOB_INPUT: [{"platform": "instagram", "code": "DKosgEGz6hI"}]
+
+[07/08/25 11:48:03] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKosgEGz6hI (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKosgEGz6hI/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKosgEGz6hI/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKosgEGz6hI/video.mp4                                                                 
+[07/08/25 11:48:32] INFO      ▶ DKosgEGz6hI.mp4                                                                                                      
+                    INFO     1️⃣ 🔄 border cropping (20%)                                                                                              
+                    INFO     1️⃣ ✅ border cropping complete (20%)                                                                                     
+                    INFO     2️⃣ 🔄 scene extraction (40%)                                                                                             
+                    INFO     🎬  Starting scene extraction for DKosgEGz6hI.mp4 ➡ frames/DKosgEGz6hI                                                  
+[07/08/25 11:49:03] INFO      DKosgEGz6hI.mp4: kept 3 frames                                                                                         
+                    INFO     2️⃣ ✅ scene extraction complete (40%) | 3 frames                                                                         
+                    INFO     3️⃣ 🔄 frame deduplication (60%) | 3 frames                                                                               
+                    INFO     🔍  processing 3 frames for duplicates                                                                                  
+                    INFO     ✅  kept 3, removed 0 duplicates                                                                                        
+                    INFO     3️⃣ ✅ frame deduplication complete (60%) | 3 frames kept                                                                 
+                    INFO     4️⃣ 🔄 S3 upload (async) (80%) | 3 frames                                                                                 
+                    INFO     🚀  → s3://oriane-frames/instagram/DKosgEGz6hI/  (3 frames)                                                             
+                    INFO     4️⃣ ✅ S3 upload (async) complete (80%) | initiated                                                                       
+                    INFO     5️⃣ 🔄 CLIP embeddings (100%) | 3 frames                                                                                  
+                    INFO      Processing 3 frames in 1 sequential batches (batch_size=4, sleep=0.1s)                                                 
+                    INFO      Processing batch 1/1 (3 frames, 100.0%)                                                                                
+                    INFO     Load pretrained SentenceTransformer: jinaai/jina-clip-v2                                                                
+[07/08/25 11:49:05] INFO     ✅  done  DKosgEGz6hI                                                                                                   
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:137: UserWarning: Flash attention requires CUDA, disabling
+  warnings.warn('Flash attention requires CUDA, disabling')
+/home/quantium/.cache/huggingface/modules/transformers_modules/jinaai/jina-clip-implementation/51f02de9f2cf8afcd3bac4ce996859ba96f9f8e9/modeling_clip.py:172: UserWarning: xFormers requires CUDA, disabling
+  warnings.warn('xFormers requires CUDA, disabling')
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.50, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+[07/08/25 11:50:10] INFO     1 prompts are loaded, with the keys: ['retrieval.query']                                                                
+[07/08/25 11:50:11] INFO      loaded jinaai/jina-clip-v2 on cpu in 67.3s                                                                             
+[07/08/25 11:55:09] INFO      Completed sequential processing of 3 vectors                                                                           
+                    INFO     5️⃣ ✅ CLIP embeddings complete (100%) | 3 vectors                                                                        
+                    INFO     🔢 🔄 Qdrant upsert (120%) | 3 vectors                                                                                  
+/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/store_embeds.py:47: UserWarning: Api key is used with an insecure connection.
+  _QD = QdrantClient(
+[07/08/25 11:55:15] INFO     HTTP Request: GET http://qdrant.admin.oriane.xyz:6333 "HTTP/1.1 200 OK"                                                 
+                    INFO     🔗  connected → http://qdrant.admin.oriane.xyz:6333//                                                                   
+[07/08/25 11:55:16] INFO     ✅  upserted 3/3 pts in 0.12s                                                                                           
+                    INFO     🔢 ✅ Qdrant upsert complete (120%) | 3 vectors stored                                                                  
+                    INFO      ✅ DKosgEGz6hI.mp4 done in 404.1s  (frames=3)                                                                          
+                    INFO     ✅  DKosgEGz6hI: frames=0                                                                                               
+                    INFO     🔍  checking embedded status for 1 processed codes                                                                      
+                    INFO      processing 1 codes                                                                                                     
+                    INFO      checking 1 codes for embedded vectors                                                                                  
+/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/src/verify_embedded.py:65: UserWarning: Api key is used with an insecure connection.
+  _QD = QdrantClient(
+[07/08/25 11:55:19] INFO     HTTP Request: GET http://qdrant.admin.oriane.xyz:6333 "HTTP/1.1 200 OK"                                                 
+                    INFO     🔗  connected → http://qdrant.admin.oriane.xyz:6333//                                                                   
+                    ERROR    ❌  DKosgEGz6hI: error checking vectors - Protocol message Condition has no "key" field.                                
+                    INFO      0/1 codes have embedded vectors                                                                                        
+                    INFO      no codes have vectors, skipping database update                                                                        
+                    INFO     ✅  embedded status verification complete                                                                               

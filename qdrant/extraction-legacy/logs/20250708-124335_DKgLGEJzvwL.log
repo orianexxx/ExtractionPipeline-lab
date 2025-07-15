@@ -1,0 +1,19 @@
+=== Processing DKgLGEJzvwL at 20250708-124335 ===
+Environment:  (CUDA), 1 (CPU)
+JOB_INPUT: [{"platform": "instagram", "code": "DKgLGEJzvwL"}]
+
+[07/08/25 12:44:01] WARNING  Database dependencies not available: No module named 'db'                                                               
+                    INFO     Found credentials in environment variables.                                                                             
+                    INFO      Resource throttling config: batch_size=8, sleep_between_batches=0.5s                                                   
+                    INFO     📎  1 item(s) received  |  LOCAL_MODE=True  SKIP_UPLOAD=True                                                            
+                    INFO     🔄  processing DKgLGEJzvwL (100.0% total)                                                                               
+                    INFO     ⬇️  ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                               
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+                    INFO      ↓ s3://oriane-contents/instagram/DKgLGEJzvwL/video.mp4                                                                 
+[07/08/25 12:44:02] WARNING   access denied or not found: instagram/DKgLGEJzvwL/video.mp4 (404)                                                      
+                    ERROR    ❌  DKgLGEJzvwL: S3 key instagram/DKgLGEJzvwL/video.mp4 not found                                                       
+Traceback (most recent call last):
+  File "/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py", line 152, in process_item
+    raise FileNotFoundError(f"S3 key {platform}/{code}/video.mp4 not found")
+FileNotFoundError: S3 key instagram/DKgLGEJzvwL/video.mp4 not found
+                    ERROR     1/1 items failed in this batch                                                                                         

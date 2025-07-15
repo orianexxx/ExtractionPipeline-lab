@@ -1,0 +1,15 @@
+# C++ Dependencies from CMakeLists.txt
+# Generated on Tue Jul 15 08:40:46 AM CEST 2025
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/core/cpp/test/CMakeLists.txt
+find_package(CUDAToolkit REQUIRED)
+find_package(PkgConfig REQUIRED)
+target_link_libraries(app
+# With find_package(CUDAToolkit), you can link against imported targets like CUDA::cudart
+target_link_libraries(app PRIVATE CUDA::cudart) # Link the CUDA runtime
+
+# From: /home/quantium/labs/oriane/ExtractionPipeline/core/cpp/crop/CMakeLists.txt
+find_package(CUDAToolkit REQUIRED)
+find_package(PkgConfig REQUIRED)
+target_link_libraries(app PRIVATE
+

@@ -8,10 +8,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: pipeline-api-config
-  namespace: pipeline
+  name: oriane-pipeline-api-config
+  namespace: oriane-pipeline-api
   labels:
-    app: pipeline-api
+    app: oriane-pipeline-api
     component: config
 data:
   # API Configuration
