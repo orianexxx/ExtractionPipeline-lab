@@ -16,17 +16,58 @@
 # - GPU resource requests and limits for video processing
 # - All configuration managed via .env file
 # - Removes AL2 downgrade logic - requires AL2023 for EKS 1.33
+#
+# Run examples:
+# bash deploy_to_eks.sh
+# bash deploy_to_eks.sh --help
+# bash deploy_to_eks.sh --dry-run
+# bash deploy_to_eks.sh --no-rebuild
+# bash deploy_to_eks.sh --dry-run --no-rebuild
 # =============================================================================
 
 set -euo pipefail
 
+# Help function
+show_help() {
+    cat << EOF
+Usage: $0 [OPTIONS]
+
+Deploy the Oriane Pipeline API to AWS EKS.
+
+Options:
+    --dry-run         Show what would be done without executing
+    --no-rebuild      Skip Docker image rebuild and use the latest existing image from ECR
+    -h, --help        Show this help message
+
+Examples:
+    $0                    # Normal deployment with new image build
+    $0 --dry-run          # Show what would be done without executing
+    $0 --no-rebuild       # Deploy using the latest existing image from ECR
+    $0 --dry-run --no-rebuild  # Show what would be done using existing image
+
+Environment:
+    Configuration is loaded from .env file in the current directory or parent directory.
+    Required variables: CLUSTER_NAME, EKS_VERSION, AWS_REGION
+
+EOF
+}
+
 # Parse command line arguments
 DRY_RUN=false
+NO_REBUILD=false
 for arg in "$@"; do
     case $arg in
         --dry-run)
             DRY_RUN=true
             shift
+            ;;
+        --no-rebuild)
+            NO_REBUILD=true
+            shift
+            ;;
+        -h|--help)
+            show_help
+            exit 0
             ;;
         *)
             ;;
@@ -88,6 +129,11 @@ CPU_MAX_NODES="${CPU_MAX_NODES:-10}"
 CPU_DESIRED_NODES="${CPU_DESIRED_NODES:-3}"
 GPU_DISK_SIZE="${GPU_DISK_SIZE:-200}"
 CPU_DISK_SIZE="${CPU_DISK_SIZE:-80}"
+# ALB Controller settings
+AWS_PROFILE="${AWS_PROFILE:-default}"
+ALB_DOMAIN="${ALB_DOMAIN:-pipeline.api.qdrant.admin.oriane.xyz}"
+ALB_CERTIFICATE_ARN="${ALB_CERTIFICATE_ARN:-}"
+ALB_POLICY_ARN_FILE="$SCRIPT_DIR/deploy/alb-policy-arn.txt"
 
 # Colors for output
 RED='\033[0;31m'
@@ -97,13 +143,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Validate EKS version and AMI family compatibility
-# Check if Amazon Linux 2023 GPU AMIs are available for the specified EKS version
-if [[ "$AMI_FAMILY" == "AmazonLinux2023" ]]; then
-    # AL2023 GPU AMIs are not yet available in AWS EKS optimized AMI parameters
-    echo -e "${RED}[ERROR] Amazon Linux 2023 GPU AMIs are not yet available for EKS.${NC}"
-    echo -e "${RED}[ERROR] Please use AMI_FAMILY=AmazonLinux2 for now.${NC}"
-    exit 1
-fi
+# For EKS 1.33+, we use AL2023 GPU AMIs which are available
 
 # Validate required environment variables
 if [[ -z "${CLUSTER_NAME:-}" || -z "${EKS_VERSION:-}" || -z "${AWS_REGION:-}" ]]; then
@@ -120,6 +160,24 @@ success() {
     echo -e "${GREEN}[SUCCESS] $1${NC}"
 }
 
+setup_alb_controller() {
+    log "Setting up ALB Controller IAM Policy..."
+    execute_or_print "bash ${SCRIPT_DIR}/deploy/01-create-iam-policy.sh"
+    
+    if [[ "$DRY_RUN" == "true" ]]; then
+        POLICY_ARN="arn:aws:iam::123456789012:policy/AWSLoadBalancerControllerIAMPolicy"
+        log "[DRY-RUN] Would use ALB Policy ARN: ${POLICY_ARN}"
+    else
+        if [[ -f ${ALB_POLICY_ARN_FILE} ]]; then
+            POLICY_ARN=$(cat ${ALB_POLICY_ARN_FILE})
+            log "ALB Policy ARN: ${POLICY_ARN}"
+        else
+            error "ALB IAM Policy ARN file not found."
+        fi
+    fi
+    success "ALB Controller setup completed!"
+}
+
 error() {
     echo -e "${RED}[ERROR] $1${NC}" >&2
     exit 1
@@ -132,7 +190,9 @@ if [[ "$DRY_RUN" == "true" ]]; then
 else
     # Build the correct SSM parameter path based on AMI_FAMILY
     if [[ "$AMI_FAMILY" == "AmazonLinux2023" ]]; then
-        SSM_PATH="/aws/service/eks/optimized-ami/${EKS_VERSION}/amazon-linux-2023-gpu/recommended/image_id"
+        SSM_PATH="/aws/service/eks/optimized-ami/1.33/amazon-linux-2023-gpu/recommended/image_id"
+    elif [[ "$EKS_VERSION" == "1.32" ]]; then
+        SSM_PATH="/aws/service/eks/optimized-ami/1.32/amazon-linux-2-gpu/recommended/image_id"
     else
         SSM_PATH="/aws/service/eks/optimized-ami/${EKS_VERSION}/amazon-linux-2-gpu/recommended/image_id"
     fi
@@ -146,9 +206,21 @@ else
 fi
 
 # Sanity check - ensure GPU_AMI_ID is not empty and valid
+# If AL2023 GPU AMI is not available, fall back to AL2 GPU AMI
 if [[ -z "$GPU_AMI_ID" || "$GPU_AMI_ID" == "None" ]]; then
     if [[ "$AMI_FAMILY" == "AmazonLinux2023" ]]; then
-        error "Amazon Linux 2023 GPU AMIs are not yet available for EKS version ${EKS_VERSION}."
+        log "AL2023 GPU AMI not available for EKS ${EKS_VERSION}, falling back to AL2 GPU AMI"
+        AMI_FAMILY="AmazonLinux2"
+        SSM_PATH="/aws/service/eks/optimized-ami/1.32/amazon-linux-2-gpu/recommended/image_id"
+        echo "[INFO] Querying fallback SSM parameter: $SSM_PATH"
+        GPU_AMI_ID=$(aws ssm get-parameters \
+          --names "$SSM_PATH" \
+          --query 'Parameters[0].Value' --output text 2>/dev/null || echo "None")
+        echo "[INFO] Retrieved fallback GPU AMI ID: $GPU_AMI_ID"
+        
+        if [[ -z "$GPU_AMI_ID" || "$GPU_AMI_ID" == "None" ]]; then
+            error "No GPU AMI ID found for fallback AL2 either. Please check your AWS configuration."
+        fi
     elif [[ "$GPU_AMI_ID" == "None" ]]; then
         error "No GPU AMI ID found for EKS version ${EKS_VERSION} with AMI family ${AMI_FAMILY}. This combination may not be supported yet."
     else
@@ -275,7 +347,38 @@ create_node_groups() {
             # Add GPU-specific labels
             GPU_NODEGROUP_CMD+=" --node-labels 'nodeType=gpu,workload=video-processing'"
             
-            eval "$GPU_NODEGROUP_CMD"
+            # For AL2 AMI with EKS 1.33, we need to use a config file approach
+            if [[ "$AMI_FAMILY" == "AmazonLinux2" && "$EKS_VERSION" == "1.33" ]]; then
+                log "Using AL2 AMI with EKS 1.33 requires config file approach"
+                # Create a temporary config file for the nodegroup
+                cat > /tmp/gpu-nodegroup.yaml << EOF
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: $CLUSTER_NAME
+  region: $AWS_REGION
+  version: "$EKS_VERSION"
+managedNodeGroups:
+  - name: $GPU_NODE_GROUP_NAME
+    instanceTypes: [$(echo $GPU_INSTANCE_TYPES | sed 's/,/", "/g' | sed 's/^/"/' | sed 's/$/"/')]
+    minSize: $GPU_MIN_NODES
+    maxSize: $GPU_MAX_NODES
+    desiredCapacity: $GPU_DESIRED_NODES
+    volumeSize: $GPU_DISK_SIZE
+    ami: $GPU_AMI_ID
+    amiFamily: $AMI_FAMILY
+    labels:
+      nodeType: gpu
+      workload: video-processing
+    overrideBootstrapCommand: |
+      #!/bin/bash
+      /etc/eks/bootstrap.sh $CLUSTER_NAME
+EOF
+                eksctl create nodegroup -f /tmp/gpu-nodegroup.yaml
+                rm -f /tmp/gpu-nodegroup.yaml
+            else
+                eval "$GPU_NODEGROUP_CMD"
+            fi
             success "GPU node group '$GPU_NODE_GROUP_NAME' created"
         else
             success "GPU node group '$GPU_NODE_GROUP_NAME' already exists"
@@ -294,34 +397,58 @@ create_node_groups() {
 
 build_and_push_image() {
     if [[ "$DRY_RUN" == "true" ]]; then
-        echo "[DRY-RUN] Would get AWS account ID: aws sts get-caller-identity --query Account --output text"
-        echo "[DRY-RUN] Would build Docker image: docker build -t '$IMAGE_NAME:$API_VERSION-timestamp' -f '$PROJECT_ROOT/deploy/docker/Dockerfile' '$PROJECT_ROOT' --target prod"
-        echo "[DRY-RUN] Would create ECR repository: aws ecr create-repository --repository-name $IMAGE_NAME --region '$AWS_REGION'"
-        echo "[DRY-RUN] Would tag image: docker tag '$IMAGE_NAME:$API_VERSION-timestamp' '123456789012.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_NAME:$API_VERSION-timestamp'"
-        echo "[DRY-RUN] Would login to ECR: aws ecr get-login-password --region '$AWS_REGION' | docker login --username AWS --password-stdin"
-        echo "[DRY-RUN] Would push image: docker push '123456789012.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_NAME:$API_VERSION-timestamp'"
-        ECR_IMAGE_URI="123456789012.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}:${API_VERSION}-timestamp"
-        success "Image would be pushed to ECR"
+        if [[ "$NO_REBUILD" == "true" ]]; then
+            echo "[DRY-RUN] Would get AWS account ID: aws sts get-caller-identity --query Account --output text"
+            echo "[DRY-RUN] Would get most recent image: aws ecr describe-images --repository-name $IMAGE_NAME --region '$AWS_REGION' --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageTags[0]' --output text"
+            ECR_IMAGE_URI="123456789012.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}:latest-tag"
+            success "Would use existing image from ECR"
+        else
+            echo "[DRY-RUN] Would get AWS account ID: aws sts get-caller-identity --query Account --output text"
+            echo "[DRY-RUN] Would build Docker image: docker build -t '$IMAGE_NAME:$API_VERSION-timestamp' -f '$PROJECT_ROOT/deploy/docker/Dockerfile' '$PROJECT_ROOT' --target prod"
+            echo "[DRY-RUN] Would create ECR repository: aws ecr create-repository --repository-name $IMAGE_NAME --region '$AWS_REGION'"
+            echo "[DRY-RUN] Would tag image: docker tag '$IMAGE_NAME:$API_VERSION-timestamp' '123456789012.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_NAME:$API_VERSION-timestamp'"
+            echo "[DRY-RUN] Would login to ECR: aws ecr get-login-password --region '$AWS_REGION' | docker login --username AWS --password-stdin"
+            echo "[DRY-RUN] Would push image: docker push '123456789012.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_NAME:$API_VERSION-timestamp'"
+            ECR_IMAGE_URI="123456789012.dkr.ecr.${AWS_REGION}.amazonaws.com/${IMAGE_NAME}:${API_VERSION}-timestamp"
+            success "Image would be pushed to ECR"
+        fi
     else
         AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
         ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
         
-        # Create image tag with version and timestamp
-        TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-        IMAGE_TAG="${API_VERSION}-${TIMESTAMP}"
-        ECR_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
-        
-        # Get the script directory and project root
-        SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
-        PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-        
-        log "Building and pushing Docker image with tag: $IMAGE_TAG"
-        docker build -t "$IMAGE_NAME:$IMAGE_TAG" -f "$PROJECT_ROOT/deploy/docker/Dockerfile" "$PROJECT_ROOT" --target prod
-        aws ecr create-repository --repository-name $IMAGE_NAME --region "$AWS_REGION" || true
-        docker tag "$IMAGE_NAME:$IMAGE_TAG" "$ECR_IMAGE_URI"
-        aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
-        docker push "$ECR_IMAGE_URI"
-        success "Image pushed to ECR: $ECR_IMAGE_URI"
+        if [[ "$NO_REBUILD" == "true" ]]; then
+            # Use the most recent image from ECR
+            log "Using existing image from ECR (--no-rebuild flag set)"
+            
+            # Get the most recent image tag from ECR
+            LATEST_TAG=$(aws ecr describe-images --repository-name $IMAGE_NAME --region "$AWS_REGION" --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageTags[0]' --output text 2>/dev/null || echo "")
+            
+            if [[ -z "$LATEST_TAG" || "$LATEST_TAG" == "null" ]]; then
+                error "No existing images found in ECR repository. Please run without --no-rebuild flag to build a new image."
+            fi
+            
+            ECR_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${LATEST_TAG}"
+            log "Using existing image: $ECR_IMAGE_URI"
+            success "Using existing image from ECR"
+        else
+            # Build and push new image
+            # Create image tag with version and timestamp
+            TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+            IMAGE_TAG="${API_VERSION}-${TIMESTAMP}"
+            ECR_IMAGE_URI="${ECR_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+            
+            # Get the script directory and project root
+            SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
+            PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+            
+            log "Building and pushing Docker image with tag: $IMAGE_TAG"
+            docker build -t "$IMAGE_NAME:$IMAGE_TAG" -f "$SCRIPT_DIR/deploy/docker/Dockerfile" "$PROJECT_ROOT" --target prod
+            aws ecr create-repository --repository-name $IMAGE_NAME --region "$AWS_REGION" || true
+            docker tag "$IMAGE_NAME:$IMAGE_TAG" "$ECR_IMAGE_URI"
+            aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+            docker push "$ECR_IMAGE_URI"
+            success "Image pushed to ECR: $ECR_IMAGE_URI"
+        fi
     fi
 }
 
@@ -337,6 +464,7 @@ update_and_apply_manifests() {
         echo "[DRY-RUN]   kubectl apply -f '$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml'"
         echo "[DRY-RUN]   kubectl apply -f '$PROJECT_ROOT/deploy/kubernetes/service.yaml'"
         echo "[DRY-RUN]   kubectl apply -f '$PROJECT_ROOT/deploy/kubernetes/hpa.yaml'"
+        echo "[DRY-RUN] Would substitute environment variables in ingress: envsubst < '$PROJECT_ROOT/deploy/kubernetes/ingress.yaml' | kubectl apply -f -"
         success "Kubernetes deployments would be applied"
     else
         # Get the script directory and project root
@@ -348,7 +476,7 @@ update_and_apply_manifests() {
         
         # Create ConfigMap and Secrets
         log "Creating ConfigMap and Secrets..."
-        kubectl create configmap "${IMAGE_NAME}-config" --from-env-file="$PROJECT_ROOT/.env" -n "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+        kubectl create configmap "${IMAGE_NAME}-config" --from-env-file="$SCRIPT_DIR/.env" -n "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
         kubectl create secret generic "${IMAGE_NAME}-secrets" \
             --from-literal=DB_PASSWORD="${DB_PASSWORD}" \
             --from-literal=API_KEY="${API_KEY}" \
@@ -356,14 +484,18 @@ update_and_apply_manifests() {
             -n "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
         
         # Update image in deployment files
-        sed -i "s|image:.*|image: $ECR_IMAGE_URI|g" "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
-        sed -i "s|image:.*|image: $ECR_IMAGE_URI|g" "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
+        sed -i "s|image:.*|image: $ECR_IMAGE_URI|g" "$SCRIPT_DIR/deploy/kubernetes/deployment-cpu.yaml"
+        sed -i "s|image:.*|image: $ECR_IMAGE_URI|g" "$SCRIPT_DIR/deploy/kubernetes/deployment-gpu.yaml"
 
         log "Applying Kubernetes manifests..."
-        kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-cpu.yaml"
-        kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/deployment-gpu.yaml"
-        kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/service.yaml" || true
-        kubectl apply -f "$PROJECT_ROOT/deploy/kubernetes/hpa.yaml" || true
+        kubectl apply -f "$SCRIPT_DIR/deploy/kubernetes/deployment-cpu.yaml"
+        kubectl apply -f "$SCRIPT_DIR/deploy/kubernetes/deployment-gpu.yaml"
+        kubectl apply -f "$SCRIPT_DIR/deploy/kubernetes/service.yaml" || true
+        kubectl apply -f "$SCRIPT_DIR/deploy/kubernetes/hpa.yaml" || true
+        
+        # Apply ingress with environment variable substitution
+        log "Applying ingress with domain: $ALB_DOMAIN"
+        envsubst < "$SCRIPT_DIR/deploy/kubernetes/ingress.yaml" | kubectl apply -f -
         success "Kubernetes deployments applied"
     fi
 }
@@ -383,6 +515,12 @@ deploy_status() {
     fi
 }
 
+verify_external_access() {
+    log "Verifying external access to API..."
+    execute_or_print "bash ${SCRIPT_DIR}/07-verify.sh"
+    success "External access verification completed!"
+}
+
 # --- Main Execution ---
 
 main() {
@@ -392,9 +530,11 @@ main() {
     
     create_eks_cluster
     create_node_groups
+    setup_alb_controller
     build_and_push_image
     update_and_apply_manifests
     deploy_status
+    verify_external_access
     
     if [[ "$DRY_RUN" == "true" ]]; then
         log "Dry-run of deployment to EKS cluster '$CLUSTER_NAME' is complete!"
