@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Author: Alex Colls
+
 # =============================================================================
 # Comprehensive Deployment Script for Oriane Pipeline API to AWS EKS
 # =============================================================================

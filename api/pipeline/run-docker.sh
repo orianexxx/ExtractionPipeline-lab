@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Script to run the Docker development container
-# Author: Alex Colls
+
 
 echo "Starting Docker development container..."
 

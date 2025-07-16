@@ -1,7 +1,5 @@
 # Extract All Pipeline Test Suite
 
-Author: Alex Colls
-
 Comprehensive test suite for the extraction pipeline that processes all files from S3 through the API endpoints with full state management and resumable execution.
 
 ## Overview
@@ -147,14 +145,14 @@ async def main():
     api_client = APIClient(config)
     state_manager = StateManager(config)
     job_monitor = JobMonitor(config, api_client, state_manager)
-    
+
     # List files to process
     files = await s3_utils.list_files()
-    
+
     # Process a single file
     job_id = await api_client.submit_job(files[0])
     result = await job_monitor.monitor_job(job_id)
-    
+
     # Mark as processed
     await state_manager.mark_processed(files[0], job_id, result)
 
@@ -278,20 +276,23 @@ watch -n 1 "ls -la requests/ responses/"
 ### Common Issues
 
 1. **Missing Dependencies**
+
    ```bash
    pip3 install asyncio aiohttp aiofiles boto3 python-dotenv
    ```
 
 2. **Environment Variables**
+
    ```bash
    # Check if .env file exists
    ls -la ../../../.env
-   
+
    # Verify environment variables
    ./run.sh --help
    ```
 
 3. **Permission Issues**
+
    ```bash
    # Make scripts executable
    chmod +x run.sh resume.sh

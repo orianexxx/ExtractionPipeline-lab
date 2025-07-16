@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Extract All Pipeline Runner
-# Author: Alex Colls
+
 # Description: Bash script to run the extraction pipeline test suite
 
 set -euo pipefail

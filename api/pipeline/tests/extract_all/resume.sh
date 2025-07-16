@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Resume Extract All Pipeline
-# Author: Alex Colls
+
 # Description: Bash script to resume the extraction pipeline from last checkpoint
 
 set -euo pipefail

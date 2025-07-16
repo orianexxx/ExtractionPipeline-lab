@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Author: Alex Colls
+
 # =============================================================================
 # AWS Load Balancer Controller Installation and Ingress Setup Script
 # =============================================================================

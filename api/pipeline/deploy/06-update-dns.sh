@@ -1,6 +1,6 @@
 #!/bin/bash
 # Script 06-update-dns.sh – Update Route 53 CNAME record to point to ALB
-# Author: Alex Colls
+
 # This script retrieves the ALB DNS name from the ingress and updates Route 53 CNAME record
 
 set -e
