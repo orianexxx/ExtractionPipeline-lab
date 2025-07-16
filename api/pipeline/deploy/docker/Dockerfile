@@ -54,8 +54,8 @@ ENV PATH="/home/appuser/.local/bin:$PATH"
 RUN python3 -m pip install --user --upgrade pip setuptools wheel
 
 # Copy requirements and install Python dependencies
-COPY --chown=appuser:appuser requirements.txt ./api_requirements.txt
-COPY --chown=appuser:appuser ../../core/py/pipeline/requirements.txt ./core_requirements.txt
+COPY --chown=appuser:appuser api/pipeline/requirements.txt ./api_requirements.txt
+COPY --chown=appuser:appuser core/py/pipeline/requirements.txt ./core_requirements.txt
 RUN python3 -m pip install --user -r api_requirements.txt
 RUN python3 -m pip install --user -r core_requirements.txt
 
@@ -73,12 +73,12 @@ RUN python3 -m pip install --user \
     isort
 
 # Copy application code (pipeline source tree)
-COPY --chown=appuser:appuser . .
+COPY --chown=appuser:appuser api/pipeline/ .
 # Copy core pipeline code
-COPY --chown=appuser:appuser ../../core/py/pipeline/ /core/py/pipeline/
+COPY --chown=appuser:appuser core/py/pipeline/ /core/py/pipeline/
 
 # Copy .env file for runtime configuration (if exists)
-COPY --chown=appuser:appuser .env* /app/
+COPY --chown=appuser:appuser api/pipeline/.env* /app/
 
 # Make scripts executable
 RUN chmod +x run-dev.sh run-tests.sh
@@ -90,9 +90,9 @@ CMD ["./run-dev.sh"]
 FROM base as prod
 
 # Copy application code (pipeline source tree)
-COPY --chown=appuser:appuser . .
+COPY --chown=appuser:appuser api/pipeline/ .
 # Copy core pipeline code
-COPY --chown=appuser:appuser ../../core/py/pipeline/ /core/py/pipeline/
+COPY --chown=appuser:appuser core/py/pipeline/ /core/py/pipeline/
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
