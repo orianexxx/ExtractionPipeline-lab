@@ -24,7 +24,10 @@ logger = configure_logging()
 uvicorn_logger = logging.getLogger("uvicorn")
 
 # Define the absolute path to the entrypoint
-ENTRYPOINT_PATH = Path("/home/quantium/labs/oriane/ExtractionPipeline/core/py/pipeline/entrypoint.py")
+ENTRYPOINT_PATH = Path(os.getenv("PIPELINE_ENTRYPOINT", Path(__file__).resolve().parents[5] / "core" / "py" / "pipeline" / "entrypoint.py"))
+
+# Fail fast if the entrypoint does not exist
+assert ENTRYPOINT_PATH.exists(), f"Pipeline entrypoint not found at {ENTRYPOINT_PATH}"
 
 
 async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]], env: Dict[str, str]) -> Tuple[int, str, str]:

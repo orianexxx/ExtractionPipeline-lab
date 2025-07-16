@@ -85,6 +85,7 @@ def poll_job_status(api_url, api_key, job_id, timeout_minutes=30):
                 status_data = response.json()
                 status = status_data.get('status', 'unknown')
                 progress = status_data.get('progress', 0)
+                log_tail = status_data.get('log_tail', '')
                 
                 # Print progress update
                 print(f"[{get_timestamp()}] Job status: {status.upper()} | progress {progress}%")
@@ -96,6 +97,12 @@ def poll_job_status(api_url, api_key, job_id, timeout_minutes=30):
                         return True
                     else:
                         print(f"[{get_timestamp()}] Job finished with status: {status.upper()}")
+                        # Print the job logs to see what went wrong
+                        if log_tail:
+                            print(f"[{get_timestamp()}] Job logs:")
+                            print("─" * 50)
+                            print(log_tail)
+                            print("─" * 50)
                         return False
             
             else:
@@ -123,7 +130,8 @@ def main():
     print(f"[{get_timestamp()}] Using API URL: {api_url}")
     
     # Load JSON payload from absolute path
-    payload_path = "/home/quantium/oriane_pipeline_test/input-payload.json"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    payload_path = os.path.join(script_dir, "test-payload.json")
     payload = load_json_payload(payload_path)
     
     if not payload:

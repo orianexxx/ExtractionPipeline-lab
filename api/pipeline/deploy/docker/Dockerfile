@@ -54,8 +54,10 @@ ENV PATH="/home/appuser/.local/bin:$PATH"
 RUN python3 -m pip install --user --upgrade pip setuptools wheel
 
 # Copy requirements and install Python dependencies
-COPY --chown=appuser:appuser pipeline/requirements.txt .
-RUN python3 -m pip install --user -r requirements.txt
+COPY --chown=appuser:appuser requirements.txt ./api_requirements.txt
+COPY --chown=appuser:appuser ../../core/py/pipeline/requirements.txt ./core_requirements.txt
+RUN python3 -m pip install --user -r api_requirements.txt
+RUN python3 -m pip install --user -r core_requirements.txt
 
 # Stage 2: Development image
 FROM base as dev
@@ -71,7 +73,12 @@ RUN python3 -m pip install --user \
     isort
 
 # Copy application code (pipeline source tree)
-COPY --chown=appuser:appuser pipeline/ .
+COPY --chown=appuser:appuser . .
+# Copy core pipeline code
+COPY --chown=appuser:appuser ../../core/py/pipeline/ /core/py/pipeline/
+
+# Copy .env file for runtime configuration (if exists)
+COPY --chown=appuser:appuser .env* /app/
 
 # Make scripts executable
 RUN chmod +x run-dev.sh run-tests.sh
@@ -83,7 +90,9 @@ CMD ["./run-dev.sh"]
 FROM base as prod
 
 # Copy application code (pipeline source tree)
-COPY --chown=appuser:appuser pipeline/ .
+COPY --chown=appuser:appuser . .
+# Copy core pipeline code
+COPY --chown=appuser:appuser ../../core/py/pipeline/ /core/py/pipeline/
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

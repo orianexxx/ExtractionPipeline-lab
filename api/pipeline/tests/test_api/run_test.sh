@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Absolute working dir
-TEST_DIR="/home/$USER/oriane_pipeline_test"
+TEST_DIR="./"
 cd "$TEST_DIR"
 
 # Export env vars

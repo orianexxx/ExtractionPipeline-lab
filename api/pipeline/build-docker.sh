@@ -39,6 +39,16 @@ else
     exit 1
 fi
 
+# Run ENTRYPOINT path regression test
+log "Running ENTRYPOINT path regression test..."
+if docker exec $DEV_CONTAINER_NAME /app/tests/test_entrypoint_path.sh; then
+    log "ENTRYPOINT path test passed"
+else
+    echo "[ERROR] ENTRYPOINT path test failed."
+    docker stop $DEV_CONTAINER_NAME
+    exit 1
+fi
+
 # Stop the container after test
 docker stop $DEV_CONTAINER_NAME
 log "Build and test completed successfully."
