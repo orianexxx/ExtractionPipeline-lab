@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """
 Job monitoring with async polling for job status.
+
+Implements:
+• Async task per job: poll /status every STATUS_INTERVAL until status in {COMPLETED, FAILED}.
+• Write final JSON to responses/batch-<n>.json, update logs/batch-<n>.log.
+• On failure, surface reason and optionally retry failed videos in next run.
 """
 import asyncio
 import logging
-from typing import Dict, Any, Optional
+import json
+import aiofiles
+from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta
 from enum import Enum
+from pathlib import Path
 
 
 class JobStatus(Enum):
@@ -32,6 +40,10 @@ class JobMonitor:
         # Active jobs tracking
         self.active_jobs = {}
         
+        # Batch index counter for file naming
+        self.batch_counter = 0
+        self.batch_lock = asyncio.Lock()
+        
     async def monitor_job(self, job_id: str, timeout: Optional[int] = None) -> Dict[str, Any]:
         """
         Monitor a job until completion or timeout.
@@ -51,6 +63,19 @@ class JobMonitor:
         start_time = datetime.utcnow()
         timeout_time = start_time + timedelta(seconds=timeout)
         
+        # Get unique batch index
+        async with self.batch_lock:
+            batch_index = self.batch_counter
+            self.batch_counter += 1
+            
+        responses_dir = Path(self.config.responses_dir)
+        logs_dir = Path(self.config.logs_dir)
+        responses_dir.mkdir(parents=True, exist_ok=True)
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        
+        response_path = responses_dir / f"batch-{batch_index}.json"
+        log_path = logs_dir / f"batch-{batch_index}.log"
+
         # Track job in active jobs
         self.active_jobs[job_id] = {
             'start_time': start_time,
@@ -84,6 +109,9 @@ class JobMonitor:
                             except Exception as e:
                                 self.logger.warning(f"Could not get result for job {job_id}: {e}")
                         
+                        # Write results to files
+                        await self._write_job_result(job_id, result, response_path, log_path, start_time)
+
                         # Clean up tracking
                         del self.active_jobs[job_id]
                         
@@ -104,6 +132,10 @@ class JobMonitor:
             # Timeout reached
             self.logger.error(f"Job {job_id} timed out after {timeout} seconds")
             
+            # Write timeout result
+            timeout_result = {'job_id': job_id, 'status': 'timeout', 'error': f'Job timed out after {timeout} seconds'}
+            await self._write_job_result(job_id, timeout_result, response_path, log_path, start_time, is_timeout=True)
+
             # Try to cancel the job
             try:
                 await self.api_client.cancel_job(job_id)
@@ -124,6 +156,10 @@ class JobMonitor:
         except Exception as e:
             self.logger.error(f"Unexpected error monitoring job {job_id}: {e}")
             
+            # Write error result
+            error_result = {'job_id': job_id, 'status': 'error', 'error': str(e)}
+            await self._write_job_result(job_id, error_result, response_path, log_path, start_time, is_error=True)
+
             # Clean up tracking
             if job_id in self.active_jobs:
                 del self.active_jobs[job_id]

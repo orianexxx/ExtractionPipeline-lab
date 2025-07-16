@@ -44,6 +44,10 @@ class Settings:
         """Get Qdrant API key."""
         return os.getenv('QDRANT_KEY')
     
+    def get_qdrant_collection(self) -> str:
+        """Get Qdrant collection name."""
+        return os.getenv('QDRANT_COLLECTION', 'watched_frames')
+    
     def get_s3_bucket(self) -> Optional[str]:
         """Get S3 bucket name."""
         return os.getenv('S3_FRAMES_BUCKET') or os.getenv('S3_VIDEOS_BUCKET')
@@ -80,6 +84,42 @@ class Settings:
             'aws_secret_access_key': self.get_aws_secret_access_key(),
             'region_name': self.get_aws_region()
         }
+
+
+class Config:
+    """Configuration wrapper for the extraction pipeline."""
+    
+    def __init__(self, env_file=None, limit=None, interval=None, timeout=None, log_level=None):
+        """Initialize configuration."""
+        self.settings = Settings()
+        
+        # Override with CLI arguments if provided
+        self.limit = limit or self.settings.get_batch_limit()
+        self.interval = interval or self.settings.get_status_interval()
+        self.timeout = timeout or self.settings.get_http_timeout()
+        self.log_level = log_level or 'INFO'
+        
+        # State file paths in working directory
+        self.state_file = Path('./state.json')
+        self.processed_file = Path('./processed.json')
+        self.pending_file = Path('./pending.json')
+        
+        # Directory paths for responses and logs
+        self.responses_dir = Path('./responses')
+        self.logs_dir = Path('./logs')
+        
+        # AWS and API settings
+        self.aws_credentials = self.settings.aws_credentials
+        self.aws_access_key_id = self.settings.get_aws_access_key_id()
+        self.aws_secret_access_key = self.settings.get_aws_secret_access_key()
+        self.aws_region = self.settings.get_aws_region()
+        self.s3_bucket = self.settings.get_s3_bucket()
+        self.s3_prefix = self.settings.get_s3_prefix()
+        self.pipeline_api_url = self.settings.get_pipeline_api_url()
+        self.api_key = self.settings.get_api_key()
+        self.qdrant_url = self.settings.get_qdrant_url()
+        self.qdrant_key = self.settings.get_qdrant_key()
+        self.qdrant_collection = self.settings.get_qdrant_collection()
 
 
 # Expose a single settings object for other modules

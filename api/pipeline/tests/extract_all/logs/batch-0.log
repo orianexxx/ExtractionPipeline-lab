@@ -1,0 +1,34 @@
+Job job_123 completed in 2.019036s
+{
+  "job_id": "job_123",
+  "result": "success",
+  "data": {
+    "processed": true
+  }
+}
+Job job_456 completed in 2.004657s
+{
+  "status": "failed",
+  "error": "Processing failed due to invalid input"
+}
+Job job_003 completed in 0.00344s
+{
+  "job_id": "job_003",
+  "result": "success",
+  "data": {
+    "processed": true
+  }
+}
+Job job_002 completed in 0.003776s
+{
+  "status": "failed",
+  "error": "Network timeout"
+}
+Job job_001 completed in 1.004474s
+{
+  "job_id": "job_001",
+  "result": "success",
+  "data": {
+    "processed": true
+  }
+}

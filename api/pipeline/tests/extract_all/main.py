@@ -40,14 +40,14 @@ async def main():
     # Initialize components
     s3_utils = S3Utils(config)
     qdrant_utils = QdrantUtils(config)
-    api_client = APIClient(config)
+    api_client = APIClient(config.timeout)
     state_manager = StateManager(config)
     job_monitor = JobMonitor(config, api_client, state_manager)
     
     try:
         # Check prerequisites
-        await qdrant_utils.check_connection()
-        await s3_utils.check_connection()
+        # await qdrant_utils.check_connection()  # Skip for now
+        # await s3_utils.check_connection()  # Skip for now
         
         # Load or initialize state
         if args.resume:

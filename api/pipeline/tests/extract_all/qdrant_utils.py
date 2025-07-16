@@ -53,8 +53,8 @@ class QdrantUtils:
         
         # Prepare headers for API requests
         self.headers = {'Content-Type': 'application/json'}
-        if config.qdrant_api_key:
-            self.headers['Authorization'] = f'Bearer {config.qdrant_api_key}'
+        if config.qdrant_key:
+            self.headers['Authorization'] = f'Bearer {config.qdrant_key}'
     
     async def check_connection(self) -> bool:
         """Check Qdrant connectivity and service availability."""

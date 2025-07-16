@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
 State management for tracking processed files and job persistence.
+
+• Maintain JSON files: processed.json, pending.json inside working dir.
+• Provide helpers: load_state(), save_state(), mark_processed(code).
+• On startup merge remote list with local to avoid duplicates even across runs.
 """
 import asyncio
 import json
@@ -21,12 +25,16 @@ class StateManager:
         self.logger = logging.getLogger(__name__)
         
         # In-memory state
-        self.processed_files = {}  # s3_key -> {job_id, timestamp, status, result}
-        self.failed_files = {}     # s3_key -> {job_id, timestamp, error, retry_count}
-        self.job_history = {}      # job_id -> {s3_key, timestamp, status, result}
+        self.processed_codes = set()  # Set of processed codes
+        self.pending_codes = set()    # Set of pending codes
+        self.processed_files = {}     # s3_key -> {job_id, timestamp, status, result}
+        self.failed_files = {}        # s3_key -> {job_id, timestamp, error, retry_count}
+        self.job_history = {}         # job_id -> {s3_key, timestamp, status, result}
         
-        # State file paths
-        self.state_file = self.config.state_file
+        # State file paths - use specific JSON files as required
+        self.processed_file = self.config.processed_file
+        self.pending_file = self.config.pending_file
+        self.state_file = self.config.state_file  # Legacy compatibility
         self.backup_file = self.state_file.with_suffix('.backup')
         
         # File locking for concurrent access
@@ -34,73 +42,96 @@ class StateManager:
         
     async def load_state(self) -> bool:
         """
-        Load state from persistent storage.
+        Load state from persistent storage (processed.json and pending.json).
         
         Returns:
             True if state was loaded successfully, False otherwise
         """
         async with self._lock:
             try:
-                if self.state_file.exists():
-                    self.logger.info(f"Loading state from: {self.state_file}")
+                # Load processed codes
+                if self.processed_file.exists():
+                    self.logger.info(f"Loading processed codes from: {self.processed_file}")
+                    async with aiofiles.open(self.processed_file, 'r') as f:
+                        processed_data = json.loads(await f.read())
                     
+                    # Handle both list and dict formats
+                    if isinstance(processed_data, list):
+                        self.processed_codes = set(processed_data)
+                        self.processed_files = {code: {'timestamp': datetime.utcnow().isoformat(), 'status': 'completed'} for code in processed_data}
+                    else:
+                        self.processed_files = processed_data
+                        self.processed_codes = set(processed_data.keys())
+                    
+                    self.logger.info(f"Loaded {len(self.processed_codes)} processed codes")
+                else:
+                    self.logger.info("No processed.json found, starting fresh")
+                    self.processed_codes = set()
+                    self.processed_files = {}
+                
+                # Load pending codes
+                if self.pending_file.exists():
+                    self.logger.info(f"Loading pending codes from: {self.pending_file}")
+                    async with aiofiles.open(self.pending_file, 'r') as f:
+                        pending_data = json.loads(await f.read())
+                    
+                    # Handle both list and dict formats
+                    if isinstance(pending_data, list):
+                        self.pending_codes = set(pending_data)
+                    else:
+                        self.pending_codes = set(pending_data.keys())
+                    
+                    self.logger.info(f"Loaded {len(self.pending_codes)} pending codes")
+                else:
+                    self.logger.info("No pending.json found, starting fresh")
+                    self.pending_codes = set()
+                
+                # Load legacy state file if exists for backward compatibility
+                if self.state_file.exists():
+                    self.logger.info(f"Loading legacy state from: {self.state_file}")
                     async with aiofiles.open(self.state_file, 'r') as f:
                         state_data = json.loads(await f.read())
                     
-                    # Load state components
-                    self.processed_files = state_data.get('processed_files', {})
+                    # Load additional state components
                     self.failed_files = state_data.get('failed_files', {})
                     self.job_history = state_data.get('job_history', {})
                     
-                    self.logger.info(f"Loaded state: {len(self.processed_files)} processed files, "
-                                   f"{len(self.failed_files)} failed files, "
+                    self.logger.info(f"Loaded legacy state: {len(self.failed_files)} failed files, "
                                    f"{len(self.job_history)} job records")
-                    
-                    # Validate and clean up old entries
-                    await self._cleanup_old_entries()
-                    
-                    return True
-                    
-                else:
-                    self.logger.info("No existing state file found, starting fresh")
-                    return False
+                
+                return True
                     
             except Exception as e:
                 self.logger.error(f"Error loading state: {e}")
-                
-                # Try backup file
-                if self.backup_file.exists():
-                    self.logger.info("Attempting to load from backup file")
-                    try:
-                        async with aiofiles.open(self.backup_file, 'r') as f:
-                            state_data = json.loads(await f.read())
-                        
-                        self.processed_files = state_data.get('processed_files', {})
-                        self.failed_files = state_data.get('failed_files', {})
-                        self.job_history = state_data.get('job_history', {})
-                        
-                        self.logger.info("Successfully loaded from backup file")
-                        return True
-                        
-                    except Exception as backup_error:
-                        self.logger.error(f"Error loading from backup: {backup_error}")
-                
                 return False
     
     async def save_state(self) -> bool:
         """
-        Save current state to persistent storage.
+        Save current state to persistent storage (processed.json, pending.json, and legacy state.json).
         
         Returns:
             True if state was saved successfully, False otherwise
         """
         async with self._lock:
             try:
-                # Create backup first
+                # Save processed codes to processed.json
+                processed_temp = self.processed_file.with_suffix('.tmp')
+                async with aiofiles.open(processed_temp, 'w') as f:
+                    await f.write(json.dumps(self.processed_files, indent=2, default=str))
+                    await f.flush()
+                processed_temp.rename(self.processed_file)
+                
+                # Save pending codes to pending.json
+                pending_temp = self.pending_file.with_suffix('.tmp')
+                async with aiofiles.open(pending_temp, 'w') as f:
+                    await f.write(json.dumps(list(self.pending_codes), indent=2, default=str))
+                    await f.flush()
+                pending_temp.rename(self.pending_file)
+                
+                # Save legacy state file for backward compatibility
                 if self.state_file.exists():
                     await self._create_backup()
                 
-                # Prepare state data
                 state_data = {
                     'processed_files': self.processed_files,
                     'failed_files': self.failed_files,
@@ -109,17 +140,13 @@ class StateManager:
                     'version': '1.0'
                 }
                 
-                # Write to temporary file first, then rename (atomic operation)
-                temp_file = self.state_file.with_suffix('.tmp')
-                
-                async with aiofiles.open(temp_file, 'w') as f:
+                state_temp = self.state_file.with_suffix('.tmp')
+                async with aiofiles.open(state_temp, 'w') as f:
                     await f.write(json.dumps(state_data, indent=2, default=str))
                     await f.flush()
+                state_temp.rename(self.state_file)
                 
-                # Atomic rename
-                temp_file.rename(self.state_file)
-                
-                self.logger.debug("State saved successfully")
+                self.logger.debug("State saved successfully to all files")
                 return True
                 
             except Exception as e:
@@ -163,13 +190,13 @@ class StateManager:
                 self.logger.error(f"Error resetting state: {e}")
                 return False
     
-    async def mark_processed(self, s3_key: str, job_id: str, result: Optional[Dict[str, Any]] = None) -> bool:
+    async def mark_processed(self, code: str, job_id: str = None, result: Optional[Dict[str, Any]] = None) -> bool:
         """
         Mark a file as successfully processed.
         
         Args:
-            s3_key: S3 object key
-            job_id: Job ID that processed the file
+            code: File code/key to mark as processed
+            job_id: Job ID that processed the file (optional)
             result: Optional result data
         
         Returns:
@@ -178,30 +205,38 @@ class StateManager:
         try:
             timestamp = datetime.utcnow().isoformat()
             
-            # Add to processed files
-            self.processed_files[s3_key] = {
+            # Add to processed codes set
+            self.processed_codes.add(code)
+            
+            # Add to processed files with details
+            self.processed_files[code] = {
                 'job_id': job_id,
                 'timestamp': timestamp,
                 'status': 'completed',
                 'result': result
             }
             
-            # Add to job history
-            self.job_history[job_id] = {
-                's3_key': s3_key,
-                'timestamp': timestamp,
-                'status': 'completed',
-                'result': result
-            }
+            # Add to job history if job_id provided
+            if job_id:
+                self.job_history[job_id] = {
+                    's3_key': code,
+                    'timestamp': timestamp,
+                    'status': 'completed',
+                    'result': result
+                }
             
             # Remove from failed files if it was there
-            if s3_key in self.failed_files:
-                del self.failed_files[s3_key]
+            if code in self.failed_files:
+                del self.failed_files[code]
+            
+            # Remove from pending if it was there
+            if code in self.pending_codes:
+                self.pending_codes.remove(code)
             
             # Save state
             await self.save_state()
             
-            self.logger.info(f"Marked as processed: {s3_key} (job: {job_id})")
+            self.logger.info(f"Marked as processed: {code} (job: {job_id})")
             return True
             
         except Exception as e:
@@ -380,6 +415,126 @@ class StateManager:
         if old_jobs:
             self.logger.info(f"Cleaned up {len(old_jobs)} old job records")
     
+    async def merge_remote_list(self, remote_list: List[str]) -> List[str]:
+        """
+        Merge remote list with local state to avoid duplicates.
+        
+        Args:
+            remote_list: List of remote file codes/keys
+        
+        Returns:
+            List of codes that need to be processed (not in local state)
+        """
+        try:
+            remote_set = set(remote_list)
+            
+            # Get already processed codes
+            processed_set = self.processed_codes
+            
+            # Get currently pending codes
+            pending_set = self.pending_codes
+            
+            # Calculate what needs to be processed
+            needs_processing = remote_set - processed_set - pending_set
+            
+            # Update pending codes with new items
+            self.pending_codes.update(needs_processing)
+            
+            # Save updated state
+            await self.save_state()
+            
+            self.logger.info(f"Remote list merge complete: {len(remote_list)} remote, "
+                           f"{len(processed_set)} already processed, "
+                           f"{len(pending_set)} already pending, "
+                           f"{len(needs_processing)} new to process")
+            
+            return list(needs_processing)
+            
+        except Exception as e:
+            self.logger.error(f"Error merging remote list: {e}")
+            return []
+    
+    async def add_pending(self, code: str) -> bool:
+        """
+        Add a code to the pending list.
+        
+        Args:
+            code: File code/key to add to pending
+        
+        Returns:
+            True if added successfully, False otherwise
+        """
+        try:
+            self.pending_codes.add(code)
+            await self.save_state()
+            self.logger.debug(f"Added to pending: {code}")
+            return True
+        except Exception as e:
+            self.logger.error(f"Error adding to pending: {e}")
+            return False
+    
+    async def remove_pending(self, code: str) -> bool:
+        """
+        Remove a code from the pending list.
+        
+        Args:
+            code: File code/key to remove from pending
+        
+        Returns:
+            True if removed successfully, False otherwise
+        """
+        try:
+            if code in self.pending_codes:
+                self.pending_codes.remove(code)
+                await self.save_state()
+                self.logger.debug(f"Removed from pending: {code}")
+            return True
+        except Exception as e:
+            self.logger.error(f"Error removing from pending: {e}")
+            return False
+    
+    async def get_pending_codes(self) -> Set[str]:
+        """
+        Get set of pending codes.
+        
+        Returns:
+            Set of codes that are pending processing
+        """
+        return self.pending_codes.copy()
+    
+    async def get_processed_codes(self) -> Set[str]:
+        """
+        Get set of processed codes.
+        
+        Returns:
+            Set of codes that have been processed
+        """
+        return self.processed_codes.copy()
+    
+    async def is_processed(self, code: str) -> bool:
+        """
+        Check if a code has been processed.
+        
+        Args:
+            code: File code/key to check
+        
+        Returns:
+            True if code has been processed, False otherwise
+        """
+        return code in self.processed_codes
+    
+    async def is_pending(self, code: str) -> bool:
+        """
+        Check if a code is pending processing.
+        
+        Args:
+            code: File code/key to check
+        
+        Returns:
+            True if code is pending, False otherwise
+        """
+        return code in self.pending_codes
+    
     async def export_state(self, export_path: Path) -> bool:
         """
         Export current state to a file.
@@ -395,6 +550,8 @@ class StateManager:
                 'processed_files': self.processed_files,
                 'failed_files': self.failed_files,
                 'job_history': self.job_history,
+                'processed_codes': list(self.processed_codes),
+                'pending_codes': list(self.pending_codes),
                 'statistics': await self.get_statistics(),
                 'export_timestamp': datetime.utcnow().isoformat()
             }
