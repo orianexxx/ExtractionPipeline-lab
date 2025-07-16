@@ -18,6 +18,8 @@ from qdrant_utils import QdrantUtils
 from api_client import APIClient
 from job_monitor import JobMonitor
 from state import StateManager
+from logging_config import LoggingConfig
+from retry_utils import network_retry
 
 # Global variables for graceful shutdown
 shutdown_event = asyncio.Event()
@@ -251,14 +253,12 @@ async def main():
     
     args = parser.parse_args()
     
-    # Setup logging
-    log_level = getattr(logging, args.log_level or 'INFO')
-    logging.basicConfig(
-        level=log_level,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
+    # Setup centralized logging
+    log_level = args.log_level or 'INFO'
+    logging_config = LoggingConfig(log_level=log_level, log_dir=config.logs_dir if 'config' in locals() else './logs')
     
     logger = logging.getLogger(__name__)
+    logger.info("Starting extraction pipeline...")
     
     # Load configuration
     config = Config(
@@ -268,6 +268,9 @@ async def main():
         timeout=args.timeout,
         log_level=args.log_level
     )
+    
+    # Update logging configuration with config paths
+    logging_config = LoggingConfig(log_level=log_level, log_dir=config.logs_dir)
     
     # Initialize components
     s3_utils = S3Utils(config)
@@ -286,8 +289,12 @@ async def main():
         
         # Reset state if not resuming
         if not args.resume:
-            await state_manager.reset_state()
-            logger.info("State reset completed")
+            try:
+                await state_manager.reset_state()
+                logger.info("State reset completed")
+            except Exception as e:
+                logger.error(f"Error resetting state: {e}")
+                raise
         
         # Run the main batching logic
         results = await process_batches(config, state_manager, api_client, qdrant_utils, job_monitor)
@@ -306,15 +313,27 @@ async def main():
             print("\n✅ Processing completed successfully!")
         
     except KeyboardInterrupt:
+        logger.info("Interrupted by user")
         print("\nInterrupted by user")
         shutdown_event.set()
     except Exception as e:
-        logger.error(f"Fatal error: {e}")
+        logger.error(f"Fatal error: {e}", exc_info=True)
         print(f"Fatal error: {e}")
         shutdown_event.set()
     finally:
-        # Always attempt graceful shutdown
-        await graceful_shutdown()
+        # Always attempt graceful shutdown and save state
+        try:
+            await graceful_shutdown()
+        except Exception as e:
+            logger.error(f"Error during graceful shutdown: {e}", exc_info=True)
+        
+        # Ensure state is saved in finally block
+        if state_manager:
+            try:
+                await state_manager.save_state()
+                logger.info("Final state save completed")
+            except Exception as e:
+                logger.error(f"Error saving final state: {e}", exc_info=True)
 
 
 if __name__ == '__main__':

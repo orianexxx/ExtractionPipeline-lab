@@ -8,6 +8,7 @@ import logging
 from typing import Optional, Dict, Any
 import aiohttp
 import json
+from retry_utils import qdrant_retry
 
 
 class QdrantUtils:
@@ -23,6 +24,7 @@ class QdrantUtils:
         if config.qdrant_key:
             self.headers['Authorization'] = f'Bearer {config.qdrant_key}'
     
+    @qdrant_retry()
     async def check_connection(self) -> bool:
         """Check Qdrant connectivity and service availability."""
         try:
@@ -263,6 +265,7 @@ class QdrantUtils:
             self.logger.error(f"Error creating collection: {e}")
             return False
     
+    @qdrant_retry()
     async def is_video_extracted(self, code: str, collection_name: Optional[str] = None) -> bool:
         """
         Check if a video with the given code is already extracted in Qdrant.

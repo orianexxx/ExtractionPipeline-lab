@@ -22,6 +22,7 @@ from src.core.models.concurrency_manager import (
   shutdown_concurrency_manager,
   get_concurrency_manager
 )
+from src.core.models.model_preloader import preload_models, get_preloader
 
 # Configure logging using consistent format
 log = configure_logging()
@@ -70,8 +71,9 @@ app.add_middleware(
 # --- Startup/Shutdown Events ---
 @app.on_event("startup")
 async def startup_event():
-    """Initialize the concurrency manager when the app starts."""
+    """Initialize the concurrency manager and preload models when the app starts."""
     await initialize_concurrency_manager()
+    await preload_models()
     log.info("Application startup complete")
 
 @app.on_event("shutdown")
@@ -261,6 +263,16 @@ def get_concurrency_stats():
     """Get concurrency manager statistics."""
     manager = get_concurrency_manager()
     return manager.get_stats()
+
+# Model status endpoint
+@app.get("/models/status", tags=["Monitoring"])
+def get_model_status():
+    """Get model preloading status."""
+    preloader = get_preloader()
+    return {
+        "clip_model_loaded": preloader.is_model_loaded(),
+        "clip_model_name": settings.clip_model
+    }
 
 # Custom Swagger UI Route
 @app.get("/api/docs", dependencies=[Depends(verify_credentials)])

@@ -7,6 +7,7 @@ import logging
 from typing import Dict, Any, List, Optional, Union
 import httpx
 from config import settings
+from retry_utils import api_retry
 
 
 class APIClient:
@@ -44,6 +45,7 @@ class APIClient:
         if not self.base_url:
             raise ValueError("PIPELINE_API_URL must be set in environment")
     
+    @api_retry()
     async def submit_batch(self, items: List[Dict]) -> str:
         """
         Submit a batch of items for processing.
@@ -56,22 +58,27 @@ class APIClient:
         """
         payload = {"items": items}
         
-        async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
-            response = await self._make_request_with_retry(
-                client.post, "/batch", 
-                json=payload, 
-                headers=self.headers
-            )
-            
-            response_data = response.json()
-            job_id = response_data.get('job_id')
-            
-            if not job_id:
-                raise Exception("No job_id returned from batch submission")
-            
-            self.logger.info(f"Batch submitted successfully: {job_id}")
-            return job_id
+        try:
+            async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
+                response = await self._make_request_with_retry(
+                    client.post, "/batch", 
+                    json=payload, 
+                    headers=self.headers
+                )
+                
+                response_data = response.json()
+                job_id = response_data.get('job_id')
+                
+                if not job_id:
+                    raise Exception("No job_id returned from batch submission")
+                
+                self.logger.info(f"Batch submitted successfully: {job_id}")
+                return job_id
+        except Exception as e:
+            self.logger.error(f"Error submitting batch: {e}")
+            raise
     
+    @api_retry()
     async def get_status(self, job_id: str) -> Dict[str, Any]:
         """
         Get the status of a job.
@@ -82,16 +89,20 @@ class APIClient:
         Returns:
             Dictionary with parsed JobStatusResponse
         """
-        async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
-            response = await self._make_request_with_retry(
-                client.get, f"/status/{job_id}", 
-                headers=self.headers
-            )
-            
-            response_data = response.json()
-            self.logger.debug(f"Status for job {job_id}: {response_data.get('status')}")
-            
-            return response_data
+        try:
+            async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
+                response = await self._make_request_with_retry(
+                    client.get, f"/status/{job_id}", 
+                    headers=self.headers
+                )
+                
+                response_data = response.json()
+                self.logger.debug(f"Status for job {job_id}: {response_data.get('status')}")
+                
+                return response_data
+        except Exception as e:
+            self.logger.error(f"Error getting status for job {job_id}: {e}")
+            raise
     
     async def _make_request_with_retry(self, request_func, *args, **kwargs):
         """
@@ -215,7 +226,7 @@ class APIClient:
             self.logger.debug(f"Result for job {job_id}: {response_data}")
             
             return response_data
-    
+    @api_retry()
     async def cancel_job(self, job_id: str) -> bool:
         """
         Cancel a job (backward compatibility).

@@ -11,6 +11,7 @@ import boto3
 from botocore.exceptions import ClientError, NoCredentialsError
 from concurrent.futures import ThreadPoolExecutor
 from config import settings
+from retry_utils import s3_operation_retry
 
 
 class S3Utils:
@@ -266,6 +267,7 @@ def _exponential_backoff_retry(func, max_retries=5, base_delay=1.0, max_delay=60
     raise Exception("Max retries exceeded")
 
 
+@s3_operation_retry()
 def list_instagram_codes() -> Set[str]:
     """
     List Instagram codes from S3 bucket 'oriane-contents' with prefix 'instagram/'.

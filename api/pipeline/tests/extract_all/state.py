@@ -233,15 +233,18 @@ class StateManager:
             if code in self.pending_codes:
                 self.pending_codes.remove(code)
             
-            # Save state
-            await self.save_state()
-            
             self.logger.info(f"Marked as processed: {code} (job: {job_id})")
             return True
             
         except Exception as e:
             self.logger.error(f"Error marking file as processed: {e}")
             return False
+        finally:
+            # Always attempt to save state
+            try:
+                await self.save_state()
+            except Exception as e:
+                self.logger.error(f"Error saving state after marking processed: {e}")
     
     async def mark_failed(self, s3_key: str, job_id: str, error: str, retry_count: int = 0) -> bool:
         """
@@ -275,15 +278,18 @@ class StateManager:
                 'error': error
             }
             
-            # Save state
-            await self.save_state()
-            
             self.logger.info(f"Marked as failed: {s3_key} (job: {job_id})")
             return True
             
         except Exception as e:
             self.logger.error(f"Error marking file as failed: {e}")
             return False
+        finally:
+            # Always attempt to save state
+            try:
+                await self.save_state()
+            except Exception as e:
+                self.logger.error(f"Error saving state after marking failed: {e}")
     
     async def get_processed_files(self) -> Set[str]:
         """
