@@ -32,9 +32,9 @@ echo "Starting pipeline-api-dev container..."
 docker run -d \
     -p 8000:8000 \
     --name pipeline-api-dev \
-    -v "$PROJECT_ROOT:/app/search" \
+    -v "$PROJECT_ROOT:/app/pipeline" \
     pipeline-api:dev \
-    bash -c "cd /app/search && export PYTHONPATH=/app/search/src:\$PYTHONPATH && python3 -m uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload"
+    bash -c "cd /app/pipeline && export PYTHONPATH=/app/pipeline/src:\$PYTHONPATH && python3 -m uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload"
 
 echo "Container started successfully!"
 echo "API will be available at: http://localhost:8000"

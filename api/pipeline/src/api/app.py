@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from uuid import uuid4, UUID
+from datetime import datetime
 
 # Load environment variables before importing settings
 load_dotenv(".env", override=True)
@@ -34,6 +35,12 @@ class VideoItem(BaseModel):
     platform: str = Field(..., description="Platform name (e.g., 'instagram', 'youtube')")
     code: str = Field(..., description="Video code/ID")
 
+class VideoItemWithStatus(BaseModel):
+    """Model for individual video processing items with status."""
+    platform: str = Field(..., description="Platform name (e.g., 'instagram', 'youtube')")
+    code: str = Field(..., description="Video code/ID")
+    status: str = Field(..., description="Item processing status: 'waiting', 'processing', 'success', 'failed'")
+
 class ProcessRequest(BaseModel):
     """Model for POST /process request body."""
     items: List[VideoItem] = Field(..., description="List of video items to process")
@@ -42,14 +49,20 @@ class ProcessResponse(BaseModel):
     """Model for POST /process response."""
     jobId: str = Field(..., description="Unique job identifier")
 
+class LogEntryResponse(BaseModel):
+    """Model for log entry response."""
+    ts: datetime = Field(..., description="Timestamp when log entry was created")
+    level: str = Field(..., description="Log level (e.g., 'INFO', 'ERROR', 'DEBUG')")
+    msg: str = Field(..., description="Log message content")
+
 class JobStatusResponse(BaseModel):
     """Model for GET /status/{jobId} response."""
     status: str = Field(..., description="Current job status")
     progress: int = Field(..., description="Progress percentage (0-100)")
     createdAt: str = Field(..., description="Job creation timestamp")
     updatedAt: str = Field(..., description="Job last update timestamp")
-    items: List[VideoItem] = Field(..., description="List of video items being processed")
-    log_tail: str = Field(..., description="Job execution logs (optionally limited by tail parameter)")
+    items: List[VideoItemWithStatus] = Field(..., description="List of video items being processed with status")
+    logs: List[LogEntryResponse] = Field(..., description="List of structured log entries from job execution")
 
 app = FastAPI(
     title=settings.api_name,
@@ -121,8 +134,12 @@ async def process_videos(
             detail="Request must contain at least one video item"
         )
     
-    # Convert Pydantic models to dictionaries for job storage
-    job_items = [item.dict() for item in request.items]
+    # Convert Pydantic models to dictionaries for job storage and add status
+    job_items = []
+    for item in request.items:
+        item_dict = item.dict()
+        item_dict['status'] = 'waiting'  # Initial status for all items
+        job_items.append(item_dict)
     
     # Create job with PENDING status
     job = await create_job(job_items)
@@ -147,15 +164,15 @@ async def get_job_status(
     Get job status and metadata.
     
     Returns full job metadata including status, progress, creation/update timestamps,
-    items, and log output. Optionally supports limiting log output to last N lines.
+    items, and structured logs. Optionally supports limiting logs to last N entries.
     
     Args:
         jobId: Unique job identifier
-        tail: Optional number of log lines to return (default: all)
+        tail: Optional number of log entries to return (default: all)
         api_key: API key for authentication
         
     Returns:
-        JobStatusResponse with job metadata and logs
+        JobStatusResponse with job metadata and structured logs
         
     Raises:
         HTTPException: 404 if job_id is unknown
@@ -171,15 +188,19 @@ async def get_job_status(
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     
-    # Process log output based on tail parameter
-    log_output = job.log or ""
-    if tail is not None and tail > 0:
-        log_lines = log_output.splitlines()
-        if len(log_lines) > tail:
-            log_output = "\n".join(log_lines[-tail:])
-    
-    # Convert job items back to VideoItem objects
-    video_items = [VideoItem(platform=item["platform"], code=item["code"]) for item in job.items]
+    # Process log entries based on tail parameter
+    # Return structured logs as LogEntryResponse objects
+    log_entries = job.logs
+
+    if tail is not None and tail > 0 and len(log_entries) > tail:
+        log_entries = log_entries[-tail:]
+        
+    # Convert job items back to VideoItemWithStatus objects
+    video_items = [VideoItemWithStatus(
+        platform=item["platform"], 
+        code=item["code"],
+        status=item.get("status", "waiting")  # Default to waiting if status not present
+    ) for item in job.items]
     
     log.info(f"Retrieved status for job {jobId}: {job.status.value}")
     
@@ -189,7 +210,7 @@ async def get_job_status(
         createdAt=job.created_at.isoformat(),
         updatedAt=job.updated_at.isoformat(),
         items=video_items,
-        log_tail=log_output
+        logs=[LogEntryResponse(ts=log_entry.ts, level=log_entry.level, msg=log_entry.msg) for log_entry in log_entries]
     )
 
 # --- Include Routers from Controllers ---

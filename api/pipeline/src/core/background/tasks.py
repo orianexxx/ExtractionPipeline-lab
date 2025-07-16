@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import subprocess
 from pathlib import Path
 from typing import List, Dict, Any, Tuple
@@ -34,6 +35,7 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
     """
     Asynchronous pipeline execution function that streams output line-by-line.
     Updates Job.log in real-time and forwards to UVicorn logger when DEBUG_PIPELINE is true.
+    Parses JSON status beacons and tracks progress.
     
     Args:
         job_id: UUID of the job being processed
@@ -48,6 +50,11 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
         
         # Check if DEBUG_PIPELINE is enabled for UVicorn logging
         debug_pipeline = env.get("DEBUG_PIPELINE", "0") == "1"
+        
+        # Initialize progress tracking
+        total_items = len(job_items)
+        processed_items = 0
+        checkmark_count = 0
 
         # Run the pipeline subprocess
         process = await asyncio.create_subprocess_exec(
@@ -69,7 +76,7 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
                 stdout_lines.append(line_str)
                 
                 # Stream to Job.log
-                await update_job_status(job_id, log=line_str)
+                await update_job_status(job_id, level="info", msg=line_str)
                 
                 # Forward to logger
                 logger.info(line_str)
@@ -77,6 +84,54 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
                 # Forward to UVicorn logger when DEBUG_PIPELINE is true
                 if debug_pipeline:
                     uvicorn_logger.info(f"[Job {job_id}] {line_str}")
+                
+                # Parse JSON status beacons or count checkmarks for progress
+                progress_updated = False
+                
+                # Try to parse JSON status beacon
+                try:
+                    # Look for JSON-like patterns in the line
+                    if '{' in line_str and '}' in line_str:
+                        # Extract potential JSON from the line
+                        json_match = re.search(r'\{[^}]+\}', line_str)
+                        if json_match:
+                            json_str = json_match.group(0)
+                            status_data = json.loads(json_str)
+                            
+                            # Check for item_done beacon
+                            if 'item_done' in status_data:
+                                new_processed = int(status_data['item_done'])
+                                if new_processed > processed_items:
+                                    delta = new_processed - processed_items
+                                    processed_items = new_processed
+                                    
+                                    # Calculate progress percentage
+                                    progress_delta = int(100 * delta / total_items) if total_items > 0 else 0
+                                    progress_delta = min(progress_delta, 100 - (int(100 * (processed_items - delta) / total_items) if total_items > 0 else 0))
+                                    
+                                    if progress_delta > 0:
+                                        await update_job_status(job_id, append_progress=progress_delta)
+                                        logger.info(f"Progress updated: {processed_items}/{total_items} items processed")
+                                        progress_updated = True
+                                        
+                except (json.JSONDecodeError, ValueError, KeyError):
+                    # If JSON parsing fails, fall back to checkmark counting
+                    pass
+                
+                # Fallback: count checkmarks if no JSON beacon was processed
+                if not progress_updated and '✔' in line_str:
+                    checkmark_count += line_str.count('✔')
+                    if checkmark_count > processed_items:
+                        delta = checkmark_count - processed_items
+                        processed_items = checkmark_count
+                        
+                        # Calculate progress percentage
+                        progress_delta = int(100 * delta / total_items) if total_items > 0 else 0
+                        progress_delta = min(progress_delta, 100 - (int(100 * (processed_items - delta) / total_items) if total_items > 0 else 0))
+                        
+                        if progress_delta > 0:
+                            await update_job_status(job_id, append_progress=progress_delta)
+                            logger.info(f"Progress updated via checkmarks: {processed_items}/{total_items} items processed")
 
         # Read stderr
         stderr_data = await process.stderr.read()
@@ -86,7 +141,7 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
             stderr_lines.append(stderr_str)
             
             # Stream stderr to Job.log
-            await update_job_status(job_id, log=f"STDERR: {stderr_str}")
+            await update_job_status(job_id, level="ERROR", msg=f"STDERR: {stderr_str}")
             
             # Forward to logger
             logger.error(stderr_str)
@@ -105,7 +160,7 @@ async def _execute_pipeline_async(job_id: UUID, job_items: List[Dict[str, Any]],
         logger.error(error_msg)
         
         # Update Job.log with error
-        await update_job_status(job_id, log=error_msg)
+        await update_job_status(job_id, level="ERROR", msg=error_msg)
         
         return -1, "", str(e)
 
@@ -167,7 +222,7 @@ async def run_job(job_id: UUID) -> None:
             return
         
         # Update job status to pending (queued)
-        await update_job_status(job_id, status=JobStatus.PENDING, log=f"Job queued for processing with {len(job.items)} items")
+        await update_job_status(job_id, status=JobStatus.PENDING, level="INFO", msg=f"Job queued for processing with {len(job.items)} items")
         
         # Prepare environment variables for the pipeline
         env = os.environ.copy()
@@ -178,7 +233,7 @@ async def run_job(job_id: UUID) -> None:
         concurrency_manager = get_concurrency_manager()
         
         # Update status to running when job starts processing
-        await update_job_status(job_id, status=JobStatus.RUNNING, log=f"Started processing {len(job.items)} items")
+        await update_job_status(job_id, status=JobStatus.RUNNING, level="INFO", msg=f"Started processing {len(job.items)} items")
         
         exit_code, stdout, stderr = await concurrency_manager.submit_job(
             _execute_pipeline_with_status_updates, job_id, job.items, env
@@ -188,18 +243,19 @@ async def run_job(job_id: UUID) -> None:
         if exit_code == 0:
             log_message = f"Processing completed successfully. Processed {len(job.items)} items.\n\nStdout:\n{stdout}"
             status = JobStatus.COMPLETED
-            progress = 100
+            # Get current job progress and set to 100
+            current_job = await get_job(job_id)
+            current_progress = current_job.progress if current_job else 0
+            await update_job_status(job_id, status=status, level="INFO", msg=log_message, append_progress=100-current_progress)
         else:
             log_message = f"Pipeline execution failed with exit code {exit_code}.\n\nStderr:\n{stderr}\n\nStdout:\n{stdout}"
             status = JobStatus.FAILED
-            progress = None  # Leave partial progress if we later wire mark_embedded codes
-        
-        # Persist logs to Job.log and update progress
-        await update_job_status(job_id, status=status, log=log_message, progress=progress)
+            # Update with structured logging, leave progress as is
+            await update_job_status(job_id, status=status, level="ERROR", msg=log_message)
         
         logger.info(f"Pipeline job {job_id} completed with status: {status.value}")
         
     except Exception as e:
         logger.error(f"Pipeline job {job_id} encountered unexpected error: {str(e)}")
         error_message = f"Unexpected error during job processing: {str(e)}"
-        await update_job_status(job_id, status=JobStatus.FAILED, log=error_message)
+        await update_job_status(job_id, status=JobStatus.FAILED, level="ERROR", msg=error_message)

@@ -1,0 +1,8 @@
+2025-07-16 18:16:49 - __main__ - INFO - Starting logging and retry test
+2025-07-16 18:16:49 - __main__ - INFO - Test API function called
+2025-07-16 18:16:49 - __main__ - INFO - API function result: API success
+2025-07-16 18:16:49 - __main__ - INFO - Test S3 function called
+2025-07-16 18:16:49 - __main__ - INFO - S3 function result: S3 success
+2025-07-16 18:16:49 - __main__ - INFO - Test Qdrant function called
+2025-07-16 18:16:49 - __main__ - INFO - Qdrant function result: Qdrant success
+2025-07-16 18:16:49 - __main__ - INFO - All tests completed successfully!

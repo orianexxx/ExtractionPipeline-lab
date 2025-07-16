@@ -1,18 +1,14 @@
 # Extract All Pipeline Test Suite
 
-Comprehensive test suite for the extraction pipeline that processes all files from S3 through the API endpoints with full state management and resumable execution.
+Batch extraction pipeline that processes Instagram video codes from S3 through the API endpoints with full state management and resumable execution.
 
-## Overview
+**Author**: Alex Colls
 
-This test suite provides an end-to-end testing framework for the extraction pipeline with the following capabilities:
+## Prerequisites
 
-- **S3 Integration**: Lists and processes files from S3 buckets
-- **API Testing**: Submits jobs to `/process` endpoint and monitors via `/status`
-- **State Management**: Tracks processed files and job history with resumable execution
-- **Async Processing**: Efficiently handles multiple jobs with async/await patterns
-- **Comprehensive Logging**: Detailed logging with configurable levels
-- **Error Handling**: Robust error handling with retry capabilities
-- **Progress Tracking**: Real-time progress monitoring and statistics
+- **Python 3.7+**: The pipeline requires Python 3.7 or higher
+- **Dependencies**: Install required packages using `pip install -r requirements.txt`
+- **Environment**: Configure environment variables in `.env` file (see Environment Variables section below)
 
 ## Directory Structure
 

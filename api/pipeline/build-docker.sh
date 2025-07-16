@@ -5,7 +5,7 @@ set -euo pipefail
 
 # Get the script directory and project root
 SCRIPT_DIR="$(dirname "$(realpath "$0")")" 
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")"
 
 # Variables
 IMAGE_NAME="pipeline-api"
