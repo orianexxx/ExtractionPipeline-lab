@@ -504,6 +504,8 @@ See [Performance Tuning Guide](docs/performance.md) for detailed performance opt
 
 ## Deployment
 
+**Important**: Always run scripts from project root; ensure .env is present there.
+
 ### EKS Deployment
 
 See [EKS Deployment Guide](docs/deploy_eks.md) for Kubernetes deployment instructions.

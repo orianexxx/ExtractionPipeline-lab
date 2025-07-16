@@ -40,12 +40,12 @@ echo -e "${GREEN}✓ AWS Region: $AWS_REGION${NC}"
 
 # Step 2: Get ALB DNS name from ingress
 echo -e "${YELLOW}Step 2: Retrieving ALB DNS name from ingress...${NC}"
-ALB_DNS_NAME=$(kubectl get ingress fastapi-ingress -n oriane-pipeline-api -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null)
+ALB_DNS_NAME=$(kubectl get ingress oriane-pipeline-api-ingress -n oriane-pipeline-api -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null)
 
 if [ -z "$ALB_DNS_NAME" ]; then
     echo -e "${RED}Error: ALB DNS name not found. Make sure the ingress is deployed and has an address.${NC}"
     echo -e "${YELLOW}Run the following command to check ingress status:${NC}"
-    echo -e "${BLUE}kubectl get ingress fastapi-ingress -n oriane-pipeline-api${NC}"
+    echo -e "${BLUE}kubectl get ingress oriane-pipeline-api-ingress -n oriane-pipeline-api${NC}"
     exit 1
 fi
 
@@ -171,7 +171,7 @@ echo -e "${YELLOW}Note: It may take a few minutes for DNS changes to propagate g
 echo -e "${BLUE}=== Manual CLI Command Template ===${NC}"
 echo -e "${YELLOW}For future reference, here's the manual CLI command to update this CNAME record:${NC}"
 echo -e "${BLUE}# Get ALB DNS name:${NC}"
-echo -e "ALB_DNS_NAME=\$(kubectl get ingress fastapi-ingress -n oriane-pipeline-api -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')"
+echo -e "ALB_DNS_NAME=\$(kubectl get ingress oriane-pipeline-api-ingress -n oriane-pipeline-api -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')"
 echo -e "${BLUE}# Update CNAME record:${NC}"
 echo -e "aws route53 change-resource-record-sets --hosted-zone-id $HOSTED_ZONE_ID --change-batch '{\"Changes\":[{\"Action\":\"UPSERT\",\"ResourceRecordSet\":{\"Name\":\"$ALB_DOMAIN\",\"Type\":\"CNAME\",\"TTL\":300,\"ResourceRecords\":[{\"Value\":\"'\$ALB_DNS_NAME'\"}]}}]}' --region $AWS_REGION"
 
