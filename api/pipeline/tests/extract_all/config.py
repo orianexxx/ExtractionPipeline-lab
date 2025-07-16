@@ -120,6 +120,7 @@ class Config:
         self.qdrant_url = self.settings.get_qdrant_url()
         self.qdrant_key = self.settings.get_qdrant_key()
         self.qdrant_collection = self.settings.get_qdrant_collection()
+        self.batch_limit = self.settings.get_batch_limit()
 
 
 # Expose a single settings object for other modules

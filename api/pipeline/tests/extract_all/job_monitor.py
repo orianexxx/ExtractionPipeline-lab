@@ -314,3 +314,213 @@ class JobMonitor:
             })
         
         return stats
+    
+    async def _write_job_result(self, job_id: str, result: Dict[str, Any], response_path: Path, log_path: Path, start_time: datetime, is_timeout: bool = False, is_error: bool = False) -> None:
+        """
+        Write job result to response and log files.
+        
+        Args:
+            job_id: Job ID
+            result: Job result data
+            response_path: Path to response file
+            log_path: Path to log file
+            start_time: Job start time
+            is_timeout: Whether this is a timeout result
+            is_error: Whether this is an error result
+        """
+        try:
+            # Write response file
+            async with aiofiles.open(response_path, 'w') as response_file:
+                await response_file.write(json.dumps(result, indent=2))
+            
+            # Write log entry
+            duration = (datetime.utcnow() - start_time).total_seconds()
+            async with aiofiles.open(log_path, 'a') as log_file:
+                if is_timeout:
+                    await log_file.write(f"Job {job_id} timed out after {duration:.2f}s\n")
+                elif is_error:
+                    await log_file.write(f"Job {job_id} failed with error after {duration:.2f}s\n")
+                else:
+                    await log_file.write(f"Job {job_id} completed in {duration:.2f}s\n")
+                await log_file.write(json.dumps(result, indent=2) + '\n')
+                
+        except Exception as e:
+            self.logger.error(f"Error writing job result for {job_id}: {e}")
+    
+    async def process_batch_with_retry(self, job_ids: List[str], max_retries: int = 3, timeout: Optional[int] = None) -> Dict[str, Any]:
+        """
+        Process a batch of jobs with retry logic for failed jobs.
+        
+        Args:
+            job_ids: List of job IDs to process
+            max_retries: Maximum number of retry attempts for failed jobs
+            timeout: Timeout in seconds for each job
+            
+        Returns:
+            Dictionary with batch processing results including retry information
+        """
+        self.logger.info(f"Processing batch of {len(job_ids)} jobs with up to {max_retries} retries")
+        
+        all_results = {}
+        failed_jobs = []
+        retry_count = 0
+        
+        jobs_to_process = job_ids.copy()
+        
+        while jobs_to_process and retry_count <= max_retries:
+            self.logger.info(f"Attempt {retry_count + 1}: Processing {len(jobs_to_process)} jobs")
+            
+            # Process current batch
+            batch_results = await self.monitor_multiple_jobs(jobs_to_process, timeout)
+            
+            # Update results and identify failed jobs
+            successful_jobs = []
+            current_failed_jobs = []
+            
+            for job_id, result in batch_results.items():
+                all_results[job_id] = result
+                
+                if result.get('status') in ['failed', 'error', 'timeout']:
+                    current_failed_jobs.append(job_id)
+                    
+                    # Mark as failed in state manager
+                    try:
+                        await self.state_manager.mark_failed(
+                            job_id, 
+                            job_id, 
+                            result.get('error', 'Unknown error'), 
+                            retry_count
+                        )
+                    except Exception as e:
+                        self.logger.warning(f"Could not mark job {job_id} as failed: {e}")
+                else:
+                    successful_jobs.append(job_id)
+                    
+                    # Mark as processed in state manager
+                    try:
+                        await self.state_manager.mark_processed(
+                            job_id, 
+                            job_id, 
+                            result.get('result')
+                        )
+                    except Exception as e:
+                        self.logger.warning(f"Could not mark job {job_id} as processed: {e}")
+            
+            self.logger.info(f"Attempt {retry_count + 1} completed: {len(successful_jobs)} successful, {len(current_failed_jobs)} failed")
+            
+            # Prepare for next retry if needed
+            if current_failed_jobs and retry_count < max_retries:
+                jobs_to_process = current_failed_jobs
+                failed_jobs.extend(current_failed_jobs)
+                retry_count += 1
+                
+                # Wait before retry
+                await asyncio.sleep(min(2 ** retry_count, 30))  # Exponential backoff, max 30s
+            else:
+                break
+        
+        # Final summary
+        total_successful = len([r for r in all_results.values() if r.get('status') not in ['failed', 'error', 'timeout']])
+        total_failed = len(job_ids) - total_successful
+        
+        batch_summary = {
+            'total_jobs': len(job_ids),
+            'successful': total_successful,
+            'failed': total_failed,
+            'retry_attempts': retry_count,
+            'results': all_results,
+            'failed_jobs': list(set(failed_jobs)),
+            'success_rate': (total_successful / len(job_ids)) * 100 if job_ids else 0
+        }
+        
+        self.logger.info(f"Batch processing complete: {total_successful}/{len(job_ids)} successful ({batch_summary['success_rate']:.1f}%)")
+        
+        return batch_summary
+    
+    async def get_failed_jobs_for_retry(self) -> List[str]:
+        """
+        Get list of failed jobs that can be retried in the next run.
+        
+        Returns:
+            List of job IDs that failed and can be retried
+        """
+        try:
+            failed_files = await self.state_manager.get_failed_files()
+            retry_candidates = []
+            
+            for file_key in failed_files:
+                file_status = await self.state_manager.get_file_status(file_key)
+                if file_status and file_status.get('retry_count', 0) < 3:  # Max 3 retries
+                    retry_candidates.append(file_key)
+            
+            self.logger.info(f"Found {len(retry_candidates)} jobs eligible for retry")
+            return retry_candidates
+            
+        except Exception as e:
+            self.logger.error(f"Error getting failed jobs for retry: {e}")
+            return []
+    
+    async def run_all(self, active_jobs: Dict[str, str]) -> Dict[str, Any]:
+        """
+        Monitor all active jobs concurrently until completion.
+        
+        Args:
+            active_jobs: Dictionary mapping job names to job IDs
+        
+        Returns:
+            Dictionary with results for all jobs
+        """
+        self.logger.info(f"Starting monitoring for {len(active_jobs)} active jobs")
+        
+        # Create monitoring tasks for all jobs
+        tasks = []
+        job_mapping = {}  # Map task to job name
+        
+        for job_name, job_id in active_jobs.items():
+            task = asyncio.create_task(self.monitor_job(job_id))
+            tasks.append(task)
+            job_mapping[task] = job_name
+        
+        # Wait for all jobs to complete
+        try:
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            
+            # Process results
+            job_results = {}
+            for i, result in enumerate(results):
+                task = tasks[i]
+                job_name = job_mapping[task]
+                
+                if isinstance(result, Exception):
+                    job_results[job_name] = {
+                        'job_id': active_jobs[job_name],
+                        'status': 'error',
+                        'error': str(result)
+                    }
+                else:
+                    job_results[job_name] = result
+            
+            # Calculate summary statistics
+            total_jobs = len(active_jobs)
+            successful_jobs = len([r for r in job_results.values() if r.get('status') == 'completed'])
+            failed_jobs = total_jobs - successful_jobs
+            
+            self.logger.info(f"All jobs completed: {successful_jobs}/{total_jobs} successful, {failed_jobs} failed")
+            
+            return {
+                'total_jobs': total_jobs,
+                'successful': successful_jobs,
+                'failed': failed_jobs,
+                'results': job_results,
+                'success_rate': (successful_jobs / total_jobs) * 100 if total_jobs > 0 else 0
+            }
+            
+        except Exception as e:
+            self.logger.error(f"Error in run_all: {e}")
+            return {
+                'total_jobs': len(active_jobs),
+                'successful': 0,
+                'failed': len(active_jobs),
+                'results': {},
+                'error': str(e)
+            }

@@ -1,36 +1,3 @@
-from qdrant_client import QdrantClient
-from qdrant_client.http import models
-
-class QdrantUtils:
-    def __init__(self, config, retry_limit=5):
-        self.config = config
-        self.client = QdrantClient(
-            url=config.get_qdrant_url(),
-            api_key=config.get_qdrant_key(),
-            prefer_grpc=True
-        )
-        self.retry_limit = retry_limit
-
-    def is_video_extracted(self, code: str) -> bool:
-        """
-        Check if a video with the given code is already extracted.
-        """
-        filter = models.Filter(
-            must=[
-                models.FieldCondition(key="platform", match=models.MatchValue(value="instagram")),
-                models.FieldCondition(key="video_code", match=models.MatchValue(value=code))
-            ]
-        )
-
-        retries = 0
-        while retries < self.retry_limit:
-            try:
-                count = self.client.count(collection_name="your_collection_name", filter=filter, limit=1)
-                return count > 0
-            except Exception as e:
-                retries += 1
-                if retries >= self.retry_limit:
-                    raise
 
 #!/usr/bin/env python3
 """
@@ -294,4 +261,70 @@ class QdrantUtils:
                         
         except Exception as e:
             self.logger.error(f"Error creating collection: {e}")
+            return False
+    
+    async def is_video_extracted(self, code: str, collection_name: Optional[str] = None) -> bool:
+        """
+        Check if a video with the given code is already extracted in Qdrant.
+        
+        Args:
+            code: Video code to check
+            collection_name: Name of the collection. Defaults to config collection.
+        
+        Returns:
+            True if video is already extracted, False otherwise
+        """
+        if collection_name is None:
+            collection_name = self.config.qdrant_collection
+            
+        try:
+            self.logger.debug(f"Checking if video '{code}' is already extracted")
+            
+            # Search for points with matching video_code
+            search_payload = {
+                "filter": {
+                    "must": [
+                        {
+                            "key": "platform",
+                            "match": {
+                                "value": "instagram"
+                            }
+                        },
+                        {
+                            "key": "video_code",
+                            "match": {
+                                "value": code
+                            }
+                        }
+                    ]
+                },
+                "limit": 1,
+                "with_payload": False,
+                "with_vectors": False
+            }
+            
+            async with aiohttp.ClientSession() as session:
+                url = f"{self.config.qdrant_url}/collections/{collection_name}/points/search"
+                async with session.post(url, 
+                                      headers=self.headers,
+                                      json=search_payload) as response:
+                    
+                    if response.status == 200:
+                        data = await response.json()
+                        results = data.get('result', [])
+                        is_extracted = len(results) > 0
+                        
+                        self.logger.debug(f"Video '{code}' extraction status: {'already extracted' if is_extracted else 'not extracted'}")
+                        return is_extracted
+                    elif response.status == 404:
+                        # Collection doesn't exist, so video is not extracted
+                        self.logger.debug(f"Collection '{collection_name}' does not exist, video '{code}' not extracted")
+                        return False
+                    else:
+                        response_text = await response.text()
+                        self.logger.warning(f"Failed to check video extraction status: {response.status} - {response_text}")
+                        return False
+                        
+        except Exception as e:
+            self.logger.error(f"Error checking if video '{code}' is extracted: {e}")
             return False
