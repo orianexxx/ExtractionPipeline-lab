@@ -4,10 +4,13 @@ S3 utilities for listing files and checking connectivity.
 """
 import asyncio
 import logging
-from typing import List, Optional
+import time
+import random
+from typing import List, Optional, Set
 import boto3
 from botocore.exceptions import ClientError, NoCredentialsError
 from concurrent.futures import ThreadPoolExecutor
+from config import settings
 
 
 class S3Utils:
@@ -194,3 +197,162 @@ class S3Utils:
     async def close(self):
         """Clean up resources."""
         self.executor.shutdown(wait=True)
+
+
+def _exponential_backoff_retry(func, max_retries=5, base_delay=1.0, max_delay=60.0, jitter=True):
+    """
+    Retry function with exponential backoff for handling rate limits.
+    
+    Args:
+        func: Function to retry
+        max_retries: Maximum number of retry attempts
+        base_delay: Base delay in seconds
+        max_delay: Maximum delay in seconds
+        jitter: Whether to add random jitter to prevent thundering herd
+    
+    Returns:
+        Result of function call
+    
+    Raises:
+        Last exception if all retries fail
+    """
+    logger = logging.getLogger(__name__)
+    
+    for attempt in range(max_retries + 1):
+        try:
+            return func()
+        except ClientError as e:
+            error_code = e.response.get('Error', {}).get('Code', '')
+            
+            # Check if it's a rate limit error
+            if error_code in ['Throttling', 'ThrottlingException', 'TooManyRequests', 'SlowDown']:
+                if attempt < max_retries:
+                    # Calculate delay with exponential backoff
+                    delay = min(base_delay * (2 ** attempt), max_delay)
+                    
+                    # Add jitter to prevent thundering herd
+                    if jitter:
+                        delay = delay * (0.5 + random.random() * 0.5)
+                    
+                    logger.warning(
+                        f"Rate limit hit (attempt {attempt + 1}/{max_retries + 1}). "
+                        f"Retrying in {delay:.2f} seconds..."
+                    )
+                    time.sleep(delay)
+                    continue
+                else:
+                    logger.error(f"Rate limit exceeded after {max_retries + 1} attempts")
+                    raise
+            else:
+                # Not a rate limit error, re-raise immediately
+                raise
+        except Exception as e:
+            # For non-ClientError exceptions, only retry on the last few attempts
+            if attempt < max_retries - 2:
+                delay = min(base_delay * (2 ** attempt), max_delay)
+                if jitter:
+                    delay = delay * (0.5 + random.random() * 0.5)
+                
+                logger.warning(
+                    f"Error occurred (attempt {attempt + 1}/{max_retries + 1}): {e}. "
+                    f"Retrying in {delay:.2f} seconds..."
+                )
+                time.sleep(delay)
+                continue
+            else:
+                raise
+    
+    # This should never be reached, but just in case
+    raise Exception("Max retries exceeded")
+
+
+def list_instagram_codes() -> Set[str]:
+    """
+    List Instagram codes from S3 bucket 'oriane-contents' with prefix 'instagram/'.
+    
+    Paginates through list_objects_v2 with delimiter '/' to get folder-like structure,
+    then extracts the code parts from the CommonPrefixes.
+    
+    Returns:
+        Set of Instagram codes extracted from S3 prefixes
+    
+    Raises:
+        ClientError: If S3 operation fails
+        NoCredentialsError: If AWS credentials are not available
+    """
+    logger = logging.getLogger(__name__)
+    
+    # Create S3 client using settings
+    s3_client = boto3.client("s3", **settings.aws_credentials)
+    
+    codes = set()
+    
+    def _list_objects_page(continuation_token=None):
+        """List objects for a single page with optional continuation token."""
+        kwargs = {
+            'Bucket': 'oriane-contents',
+            'Prefix': 'instagram/',
+            'Delimiter': '/'
+        }
+        
+        if continuation_token:
+            kwargs['ContinuationToken'] = continuation_token
+        
+        return s3_client.list_objects_v2(**kwargs)
+    
+    try:
+        logger.info("Listing Instagram codes from s3://oriane-contents/instagram/")
+        
+        # Paginate through all results
+        continuation_token = None
+        total_codes = 0
+        
+        while True:
+            # Use exponential backoff retry for each page
+            if continuation_token:
+                response = _exponential_backoff_retry(
+                    lambda: _list_objects_page(continuation_token)
+                )
+            else:
+                response = _exponential_backoff_retry(
+                    lambda: _list_objects_page()
+                )
+            
+            # Extract codes from CommonPrefixes
+            if 'CommonPrefixes' in response:
+                for prefix_info in response['CommonPrefixes']:
+                    prefix = prefix_info['Prefix']
+                    
+                    # Extract code from prefix like 'instagram/CODE/'
+                    if prefix.startswith('instagram/') and prefix.endswith('/'):
+                        code = prefix[len('instagram/'):-1]  # Remove 'instagram/' and trailing '/'
+                        if code:  # Only add non-empty codes
+                            codes.add(code)
+                            total_codes += 1
+            
+            # Check if there are more pages
+            if response.get('IsTruncated', False):
+                continuation_token = response.get('NextContinuationToken')
+                if not continuation_token:
+                    break
+            else:
+                break
+        
+        logger.info(f"Found {total_codes} Instagram codes")
+        return codes
+        
+    except NoCredentialsError:
+        logger.error("AWS credentials not found")
+        raise
+    except ClientError as e:
+        error_code = e.response['Error']['Code']
+        if error_code == 'NoSuchBucket':
+            logger.error("Bucket 'oriane-contents' does not exist")
+        elif error_code == 'AccessDenied':
+            logger.error("Access denied to bucket 'oriane-contents'")
+        else:
+            logger.error(f"S3 error: {error_code} - {e.response['Error']['Message']}")
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error listing Instagram codes: {e}")
+        raise

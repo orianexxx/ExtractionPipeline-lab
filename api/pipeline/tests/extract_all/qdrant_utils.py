@@ -1,3 +1,37 @@
+from qdrant_client import QdrantClient
+from qdrant_client.http import models
+
+class QdrantUtils:
+    def __init__(self, config, retry_limit=5):
+        self.config = config
+        self.client = QdrantClient(
+            url=config.get_qdrant_url(),
+            api_key=config.get_qdrant_key(),
+            prefer_grpc=True
+        )
+        self.retry_limit = retry_limit
+
+    def is_video_extracted(self, code: str) -> bool:
+        """
+        Check if a video with the given code is already extracted.
+        """
+        filter = models.Filter(
+            must=[
+                models.FieldCondition(key="platform", match=models.MatchValue(value="instagram")),
+                models.FieldCondition(key="video_code", match=models.MatchValue(value=code))
+            ]
+        )
+
+        retries = 0
+        while retries < self.retry_limit:
+            try:
+                count = self.client.count(collection_name="your_collection_name", filter=filter, limit=1)
+                return count > 0
+            except Exception as e:
+                retries += 1
+                if retries >= self.retry_limit:
+                    raise
+
 #!/usr/bin/env python3
 """
 Qdrant utilities for connectivity checks and collection management.
