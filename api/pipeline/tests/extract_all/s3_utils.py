@@ -6,12 +6,28 @@ import asyncio
 import logging
 import time
 import random
+import os
 from typing import List, Optional, Set
 import boto3
 from botocore.exceptions import ClientError, NoCredentialsError
+from botocore.client import Config
+from botocore import UNSIGNED
 from concurrent.futures import ThreadPoolExecutor
 from config import settings
 from retry_utils import s3_operation_retry
+
+
+def _make_s3_client(aws_region="us-east-1"):
+    """Create S3 client with environment credentials if available, otherwise use unsigned."""
+    if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
+        return boto3.client(
+            "s3",
+            region_name=aws_region,
+            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
+            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
+            aws_session_token=os.getenv("AWS_SESSION_TOKEN"),
+        )
+    return boto3.client("s3", region_name=aws_region, config=Config(signature_version=UNSIGNED))
 
 
 class S3Utils:
@@ -22,13 +38,8 @@ class S3Utils:
         self.config = config
         self.logger = logging.getLogger(__name__)
         
-        # Initialize boto3 client
-        self.s3_client = boto3.client(
-            's3',
-            aws_access_key_id=config.aws_access_key_id,
-            aws_secret_access_key=config.aws_secret_access_key,
-            region_name=config.aws_region
-        )
+        # Initialize boto3 client using helper
+        self.s3_client = _make_s3_client(config.aws_region)
         
         # Thread pool for async operations
         self.executor = ThreadPoolExecutor(max_workers=4)
@@ -284,8 +295,8 @@ def list_instagram_codes() -> Set[str]:
     """
     logger = logging.getLogger(__name__)
     
-    # Create S3 client using settings
-    s3_client = boto3.client("s3", **settings.aws_credentials)
+    # Create S3 client using helper function
+    s3_client = _make_s3_client(settings.get_aws_region())
     
     codes = set()
     

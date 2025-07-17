@@ -78,7 +78,7 @@ COPY --chown=appuser:appuser api/pipeline/ .
 COPY --chown=appuser:appuser core/py/pipeline/ /core/py/pipeline/
 
 # Copy .env file for runtime configuration (if exists)
-COPY --chown=appuser:appuser api/pipeline/.env* /app/
+COPY --chown=appuser:appuser api/pipeline/.env* .
 
 # Make scripts executable
 RUN chmod +x run-dev.sh run-tests.sh
@@ -93,6 +93,8 @@ FROM base as prod
 COPY --chown=appuser:appuser api/pipeline/ .
 # Copy core pipeline code
 COPY --chown=appuser:appuser core/py/pipeline/ /core/py/pipeline/
+# Copy .env file for runtime configuration (if exists)
+COPY --chown=appuser:appuser api/pipeline/.env* .
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

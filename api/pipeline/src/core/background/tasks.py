@@ -229,6 +229,16 @@ async def run_job(job_id: UUID) -> None:
         env["JOB_INPUT"] = json.dumps(job.items)  # Serialize Job.items to JSON
         env["DEBUG_PIPELINE"] = "1"  # Set debug flag
         
+        # Ensure AWS credentials are explicitly set in the subprocess environment
+        # This fixes the boto3 ProfileNotFound error
+        from config.env_config import settings
+        if settings.AWS_ACCESS_KEY_ID:
+            env["AWS_ACCESS_KEY_ID"] = settings.AWS_ACCESS_KEY_ID
+        if settings.AWS_SECRET_ACCESS_KEY:
+            env["AWS_SECRET_ACCESS_KEY"] = settings.AWS_SECRET_ACCESS_KEY
+        if settings.aws_region:
+            env["AWS_REGION"] = settings.aws_region
+        
         # Submit the job to the concurrency manager
         concurrency_manager = get_concurrency_manager()
         

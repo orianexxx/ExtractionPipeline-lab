@@ -128,7 +128,6 @@ docker-compose*.yml
 docs/
 
 # Testing
-tests/
 test_*/
 *_test.py
 *_tests.py

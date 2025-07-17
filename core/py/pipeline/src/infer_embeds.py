@@ -47,9 +47,19 @@ def _load_model() -> SentenceTransformer:
     if _MODEL is None:
         import os
         name = getattr(settings, "clip_model", "jinaai/jina-clip-v2")
+        
+        # Check CUDA availability at startup and log warning if not available
+        if not torch.cuda.is_available():
+            log.warning("⚠️ CUDA is not available! The model will run on CPU which may be significantly slower. "
+                       "Please check your CUDA installation and GPU drivers.")
+        
         # Check if CPU is forced via environment variable
         force_cpu = os.getenv("FORCE_CPU", "0") == "1"
-        device = "cpu" if force_cpu else ("cuda" if torch.cuda.is_available() else "cpu")
+        device = "cuda" if torch.cuda.is_available() and not force_cpu else "cpu"
+        
+        if force_cpu:
+            log.info("🔧 FORCE_CPU is enabled - using CPU device even if CUDA is available")
+        
         t0 = time.perf_counter()
         _MODEL = SentenceTransformer(
             name,

@@ -140,6 +140,22 @@ This script converts old `log` string fields to structured `logs[]` arrays for b
 - `scripts/test.sh`: Run tests
 - `scripts/docker_build.sh`: Build Docker image
 - `scripts/run_gpu_container.sh`: Run GPU-enabled container
+- `scripts/run_pipeline.sh`: Build and run container with environment variables
+
+### Run Pipeline
+
+To build and run the Docker container with the necessary environment variables, use:
+
+```bash
+./scripts/run_pipeline.sh
+```
+
+This script will:
+1. Load environment variables from the `.env` file
+2. Build the Docker image using the loaded configuration
+3. Run the container with the `--env-file` flag to pass all environment variables
+
+**Important**: Ensure you have the `.env` file set up with the required configurations before running the script. Copy `.env.sample` to `.env` and edit it with your credentials and settings.
 
 ## Development
 
