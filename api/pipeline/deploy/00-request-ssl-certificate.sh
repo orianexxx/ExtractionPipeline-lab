@@ -1,6 +1,6 @@
 #!/bin/bash
 # Script 00-request-ssl-certificate.sh – Request SSL certificate from AWS Certificate Manager
-# Author: Alex Colls
+
 # This script requests an SSL certificate for the API domain and updates the .env file
 
 set -e

@@ -2,7 +2,7 @@
 
 # Script: 03-install-alb-controller.sh
 # Description: Installs/updates the AWS Load Balancer Controller via Helm
-# Author: Alex Colls
+
 
 set -e
 

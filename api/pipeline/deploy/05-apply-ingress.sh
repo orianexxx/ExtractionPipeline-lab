@@ -1,6 +1,6 @@
 #!/bin/bash
 # Script 05-apply-ingress.sh – Apply existing Ingress manifest
-# Author: Alex Colls
+
 # This script applies the fastapi-ingress.yaml manifest and monitors for ALB address
 
 set -e

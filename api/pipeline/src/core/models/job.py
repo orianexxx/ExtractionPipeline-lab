@@ -14,6 +14,21 @@ from typing import Dict, List, Optional, Union
 from uuid import UUID, uuid4
 
 
+@dataclass
+class LogEntry:
+    """
+    Log entry dataclass representing a single log message.
+    
+    Attributes:
+        ts: Timestamp when log entry was created
+        level: Log level (e.g., 'INFO', 'ERROR', 'DEBUG')
+        msg: Log message content
+    """
+    ts: datetime
+    level: str
+    msg: str
+
+
 class JobStatus(Enum):
     """Job status enumeration"""
     PENDING = "pending"
@@ -33,7 +48,7 @@ class Job:
         status: Current job status
         created_at: Timestamp when job was created
         updated_at: Timestamp when job was last updated
-        log: Log messages from job execution
+        logs: List of structured log entries from job execution
         progress: Progress percentage (0-100)
     """
     id: UUID
@@ -41,13 +56,38 @@ class Job:
     status: JobStatus
     created_at: datetime
     updated_at: datetime
-    log: str = ""
+    logs: List[LogEntry] = field(default_factory=list)
     progress: int = 0
     
     def __post_init__(self):
-        """Validate progress is within valid range"""
+        """Validate progress is within valid range and logs structure"""
         if not 0 <= self.progress <= 100:
             raise ValueError("Progress must be between 0 and 100")
+        
+        # Validate that logs is a list of LogEntry objects
+        if not isinstance(self.logs, list):
+            raise ValueError("Logs must be a list")
+        
+        for log_entry in self.logs:
+            if not isinstance(log_entry, LogEntry):
+                raise ValueError("All log entries must be LogEntry instances")
+
+
+def _add_log(job: Job, level: str, msg: str) -> None:
+    """
+    Helper function to add a log entry to a job.
+    
+    Args:
+        job: The job to add the log entry to
+        level: Log level (e.g., 'INFO', 'ERROR', 'DEBUG')
+        msg: Log message content
+    """
+    log_entry = LogEntry(
+        ts=datetime.utcnow(),
+        level=level.upper(),
+        msg=msg
+    )
+    job.logs.append(log_entry)
 
 
 class JobStorage:
@@ -80,7 +120,6 @@ class JobStorage:
                 status=JobStatus.PENDING,
                 created_at=now,
                 updated_at=now,
-                log="",
                 progress=0
             )
             
@@ -100,17 +139,19 @@ class JobStorage:
         async with self._lock:
             return self._jobs.get(job_id)
     
-    async def update_job_status(self, job_id: UUID, status: Optional[JobStatus] = None, 
-                               log: Optional[str] = None, 
-                               progress: Optional[int] = None) -> Optional[Job]:
+    async def update_job_status(self, job_id: UUID, status: Optional[JobStatus] = None,
+                               level: Optional[str] = None, 
+                               msg: Optional[str] = None, 
+                               append_progress: Optional[int] = None) -> Optional[Job]:
         """
         Update job status and optionally log and progress.
         
         Args:
             job_id: UUID of the job to update
             status: Optional new job status (None to keep current status)
-            log: Optional log message to append
-            progress: Optional progress percentage (0-100)
+            level: Optional log level
+            msg: Optional log message content
+            append_progress: Optional progress increment (0-100)
             
         Returns:
             Updated Job instance if found, None otherwise
@@ -124,16 +165,39 @@ class JobStorage:
                 job.status = status
             job.updated_at = datetime.utcnow()
             
-            if log is not None:
-                if job.log:
-                    job.log += f"\n{log}"
-                else:
-                    job.log = log
+            if level is not None and msg is not None:
+                _add_log(job, level, msg)
             
-            if progress is not None:
-                if not 0 <= progress <= 100:
-                    raise ValueError("Progress must be between 0 and 100")
-                job.progress = progress
+            if append_progress is not None:
+                new_progress = job.progress + append_progress
+                if new_progress > 100:
+                    new_progress = 100
+                elif new_progress < 0:
+                    new_progress = 0
+                job.progress = new_progress
+            
+            return job
+    
+    async def update_item_status(self, job_id: UUID, item_index: int, item_status: str) -> Optional[Job]:
+        """
+        Update the status of a specific item in the job.
+        
+        Args:
+            job_id: UUID of the job to update
+            item_index: Index of the item to update (0-based)
+            item_status: New status for the item ('waiting', 'processing', 'success', 'failed')
+            
+        Returns:
+            Updated Job instance if found, None otherwise
+        """
+        async with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                return None
+            
+            if 0 <= item_index < len(job.items):
+                job.items[item_index]['status'] = item_status
+                job.updated_at = datetime.utcnow()
             
             return job
     
@@ -208,22 +272,24 @@ async def get_job(job_id: UUID) -> Optional[Job]:
     return await _job_storage.get_job(job_id)
 
 
-async def update_job_status(job_id: UUID, status: Optional[JobStatus] = None, 
-                           log: Optional[str] = None, 
-                           progress: Optional[int] = None) -> Optional[Job]:
+async def update_job_status(job_id: UUID, status: Optional[JobStatus] = None,
+                           level: Optional[str] = None, 
+                           msg: Optional[str] = None, 
+                           append_progress: Optional[int] = None) -> Optional[Job]:
     """
     Update job status and optionally log and progress.
     
     Args:
         job_id: UUID of the job to update
         status: Optional new job status (None to keep current status)
-        log: Optional log message to append
-        progress: Optional progress percentage (0-100)
+        level: Optional log level
+        msg: Optional log message content
+        append_progress: Optional progress increment (0-100)
         
     Returns:
         Updated Job instance if found, None otherwise
     """
-    return await _job_storage.update_job_status(job_id, status, log, progress)
+    return await _job_storage.update_job_status(job_id, status, level, msg, append_progress)
 
 
 async def list_jobs() -> List[Job]:
@@ -247,6 +313,21 @@ async def delete_job(job_id: UUID) -> bool:
         True if job was deleted, False if not found
     """
     return await _job_storage.delete_job(job_id)
+
+
+async def update_item_status(job_id: UUID, item_index: int, item_status: str) -> Optional[Job]:
+    """
+    Update the status of a specific item in the job.
+    
+    Args:
+        job_id: UUID of the job to update
+        item_index: Index of the item to update (0-based)
+        item_status: New status for the item ('waiting', 'processing', 'success', 'failed')
+        
+    Returns:
+        Updated Job instance if found, None otherwise
+    """
+    return await _job_storage.update_item_status(job_id, item_index, item_status)
 
 
 async def get_jobs_by_status(status: JobStatus) -> List[Job]:

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Author: Alex Colls
+
 # Script to patch FastAPI service from LoadBalancer to ClusterIP
 # This allows the Ingress to own the external traffic instead of the service
 

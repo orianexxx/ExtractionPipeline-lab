@@ -1,0 +1,5 @@
+Job file_job_2 completed in 0.50s
+{
+  "status": "failed",
+  "error": "Processing error"
+}

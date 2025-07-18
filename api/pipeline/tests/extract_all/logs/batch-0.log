@@ -1,0 +1,8 @@
+Job file_job_1 completed in 0.50s
+{
+  "job_id": "file_job_1",
+  "result": "success",
+  "data": {
+    "processed": true
+  }
+}

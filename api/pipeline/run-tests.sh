@@ -4,7 +4,7 @@
 # 🧪 Oriane API Test Runner
 # =============================================================================
 # Runs all tests with nice formatting and emoji logging
-# Author: Alex Colls
+
 # Created: 2025-07-15
 # =============================================================================
 
