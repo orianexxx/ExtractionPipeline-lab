@@ -1,231 +1,233 @@
-<p align="center"><img src="images/logo/KubeLinter-horizontal.svg" width="360"></p>
-<p align="center"><b>Static analysis for Kubernetes</b></p>
+# Video Extraction Pipeline API
 
-[![Go Report Card](https://goreportcard.com/badge/github.com/stackrox/kube-linter)](https://goreportcard.com/report/github.com/stackrox/kube-linter)
+**Author:** Alex Colls
 
-# What is KubeLinter?
+A FastAPI-based video processing pipeline that extracts, crops, and processes video frames from various platforms. The API supports background job processing with structured logging and progress tracking.
 
-KubeLinter analyzes Kubernetes YAML files and Helm charts, and checks them against a variety of best practices, with a focus on production readiness and security.
+## Features
 
-KubeLinter runs sensible default checks, designed to give you useful information about your Kubernetes YAML files and Helm charts. This is to help teams check early and often for security misconfigurations and DevOps best practices. Some common examples of these include running containers as a non-root user, enforcing least privilege, and storing sensitive information only in secrets.
+- **Video Processing**: Extract and crop video frames from multiple platforms (Instagram, YouTube, etc.)
+- **Background Jobs**: Asynchronous processing with job status tracking
+- **Structured Logging**: Detailed logging with timestamps and log levels
+- **Progress Tracking**: Real-time progress updates during processing
+- **API Authentication**: Support for API key authentication
+- **Scalable Architecture**: Built with FastAPI and supports concurrent processing
 
-KubeLinter is configurable, so you can enable and disable checks, as well as create your own custom checks, depending on the policies you want to follow within your organization.
+## Installation
 
-When a lint check fails, KubeLinter reports recommendations for how to resolve any potential issues and returns a non-zero exit code.
+### Prerequisites
+- Python 3.8+
+- Required environment variables (see Configuration section)
 
-## Documentation
-Visit https://docs.kubelinter.io for detailed documentation on installing, using and configuring KubeLinter.
+### Setup
 
-## Installing KubeLinter
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-repo/video-extraction-pipeline.git
+   cd video-extraction-pipeline/api/pipeline
+   ```
 
-Kube-linter binaries could be found here: https://github.com/stackrox/kube-linter/releases/latest
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### Using Go
+3. Set up environment variables:
+   ```bash
+   cp .env.sample .env
+   # Edit .env with your configuration
+   ```
 
-To install using [Go](https://golang.org/), run the following command:
+4. Run the development server:
+   ```bash
+   ./scripts/start_dev.sh
+   ```
+
+## Configuration
+
+### Environment Variables
+
+The following environment variables are required:
+
+- `API_KEY`: Authentication key for API access
+- `CORS_ORIGINS`: Comma-separated list of allowed origins
+- `MAX_VIDEOS_PER_REQUEST`: Maximum number of videos per request (default: 100)
+- `DEBUG_PIPELINE`: Enable debug logging for pipeline execution (0 or 1)
+- `PIPELINE_ENTRYPOINT`: Path to the pipeline entrypoint script
+- `JOB_INPUT`: JSON string containing job items (set automatically)
+
+### Database Configuration
+
+- `DATABASE_URL`: Database connection string (if using persistent storage)
+- `REDIS_URL`: Redis connection string (if using Redis for job storage)
+
+## API Endpoints
+
+### POST /process
+
+Submit a batch of videos for processing.
+
+**Request:**
+```json
+{
+  "items": [
+    {
+      "platform": "instagram",
+      "code": "ABC123"
+    },
+    {
+      "platform": "youtube",
+      "code": "XYZ789"
+    }
+  ]
+}
+```
+
+**Response:**
+```json
+{
+  "jobId": "123e4567-e89b-12d3-a456-426614174000"
+}
+```
+
+### GET /status/{jobId}
+
+Get job status and structured logs.
+
+**Response:**
+```json
+{
+  "status": "completed",
+  "progress": 100,
+  "createdAt": "2023-10-01T10:00:00Z",
+  "updatedAt": "2023-10-01T10:05:00Z",
+  "items": [
+    {
+      "platform": "instagram",
+      "code": "ABC123"
+    }
+  ],
+  "logs": [
+    {
+      "ts": "2023-10-01T10:00:05Z",
+      "level": "INFO",
+      "msg": "Starting video processing for item 1"
+    },
+    {
+      "ts": "2023-10-01T10:00:10Z",
+      "level": "INFO",
+      "msg": "Processing completed successfully"
+    }
+  ]
+}
+```
+
+## Scripts
+
+### Migration Script
+
+To migrate old log formats to the new structured logs array:
 
 ```bash
-go install golang.stackrox.io/kube-linter/cmd/kube-linter@latest
+python3 scripts/migrate_logs.py
 ```
-Otherwise, download the latest binary from [Releases](https://github.com/stackrox/kube-linter/releases) and add it to your
-PATH.
 
-### Using Homebrew for macOS or LinuxBrew for Linux
+This script converts old `log` string fields to structured `logs[]` arrays for backward compatibility.
 
-To install using Homebrew or LinuxBrew, run the following command:
+### Development Scripts
+
+- `scripts/start_dev.sh`: Start development server
+- `scripts/test.sh`: Run tests
+- `scripts/docker_build.sh`: Build Docker image
+- `scripts/run_gpu_container.sh`: Run GPU-enabled container
+- `scripts/run_pipeline.sh`: Build and run container with environment variables
+
+### Run Pipeline
+
+To build and run the Docker container with the necessary environment variables, use:
 
 ```bash
-brew install kube-linter
+./scripts/run_pipeline.sh
 ```
 
-### Using nix-shell
+This script will:
+1. Load environment variables from the `.env` file
+2. Build the Docker image using the loaded configuration
+3. Run the container with the `--env-file` flag to pass all environment variables
 
-```
-nix-shell -p kube-linter
-```
-
-### Using docker
-
-```
-docker pull stackrox/kube-linter:latest
-```
-
+**Important**: Ensure you have the `.env` file set up with the required configurations before running the script. Copy `.env.sample` to `.env` and edit it with your credentials and settings.
 
 ## Development
 
-### Prerequisites
-- Make sure that you have [installed Go](https://golang.org/doc/install) prior to building from source.
+### Running Tests
 
-### Building KubeLinter
+```bash
+# Run all tests
+./scripts/test.sh
 
-Installing KubeLinter from source is as simple as following these steps:
+# Run specific test file
+python3 -m pytest tests/unit/test_api_functionality.py
 
-1. First, clone the KubeLinter repository.
-
-   ```bash
-   git clone git@github.com:stackrox/kube-linter.git
-   ```
-
-1. Then, compile the source code. This will create the kube-linter binary files for each platform and places them in the `.gobin` folder.
-
-   ```bash
-   make build
-   ```
-
-1. Finally, you are ready to start using KubeLinter. Verify your version to ensure you've successfully installed KubeLinter.
-
-   ```bash
-   .gobin/kube-linter version
-   ```
-
-### Testing KubeLinter
-There are several layers of testing. Each layer is expected to pass.
-
-1. `go` unit tests:
-
-   ```bash
-   make test
-   ```
-
-2. end-to-end integration tests:
-
-   ```bash
-   make e2e-test
-   ```
-
-3. and finally, end-to-end integration tests using `bats-core`:
-
-   ```bash
-   make e2e-bats
-   ```
-
-## Verifying KubeLinter images
-
-KubeLinter images are signed by [cosign](https://github.com/sigstore/cosign).
-We recommend verifying the image before using it.
-
-Once you've installed cosign, you can use the [KubeLinter public key](kubelinter-cosign.pub) to verify the KubeLinter image with:
-
-```shell
-cat kubelinter-cosign.pub
------BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl0HCkCRzYv0qH5QiazoXeXe2qwFX
-DmAszeH26g1s3OSsG/focPWkN88wEKQ5eiE95v+Z2snUQPl/mjPdvqpyjA==
------END PUBLIC KEY-----
-
-
-cosign verify --key kubelinter-cosign $IMAGE_NAME
+# Run integration tests
+python3 -m pytest tests/integration/
 ```
 
-KubeLinter also provides [cosign keyless signatures](https://github.com/sigstore/cosign/blob/623d50f9b77ee85886a166daac648455e65003ec/KEYLESS.md).
+### Building for Production
 
-You can verify the KubeLinter image with:
-```shell
-# NOTE: Keyless signatures are NOT PRODUCTION ready.
+```bash
+# Build Docker image
+./scripts/docker_build.sh
 
-COSIGN_EXPERIMENTAL=1 cosign verify $IMAGE_NAME
+# Deploy to EKS
+./deploy_to_eks.sh
 ```
 
-## Using KubeLinter
+## Logging
 
-### Local YAML Linting
+The API uses structured logging with the following format:
 
-Running KubeLinter to Lint your YAML files only requires two steps in its most basic form.
+- **Timestamp**: ISO format with UTC timezone
+- **Level**: INFO, ERROR, DEBUG, WARNING
+- **Message**: Human-readable log message
 
-1. Locate the YAML file you'd like to test for security and production readiness best practices:
-1. Run the following command:
+Logs are stored in the job model and returned via the `/status/{jobId}` endpoint.
 
-   ```bash
-   kube-linter lint /path/to/your/yaml.yaml
-   ```
+## Job Processing
 
-### Example
+Jobs are processed asynchronously with the following workflow:
 
-Consider the following sample pod specification file `pod.yaml`. This file has two production readiness issues and one security issue:
+1. **PENDING**: Job is queued for processing
+2. **RUNNING**: Job is actively being processed
+3. **COMPLETED**: Job finished successfully
+4. **FAILED**: Job encountered an error
 
-**Security Issue:**
-1. The container in this pod is not running as a read only file system, which could allow it to write to the root filesystem.
+Progress is tracked as a percentage (0-100) and updated in real-time during processing.
 
-**Production readiness:**
-1. The container's memory limits are not set, which could allow it to consume excessive memory
+## Deployment
 
-   ```yaml
-   apiVersion: v1
-   kind: Pod
-   metadata:
-     name: security-context-demo
-   spec:
-     securityContext:
-       runAsUser: 1000
-       runAsGroup: 3000
-       fsGroup: 2000
-     volumes:
-     - name: sec-ctx-vol
-       emptyDir: {}
-     containers:
-     - name: sec-ctx-demo
-       image: busybox
-       resources:
-         requests:
-           memory: "64Mi"
-           cpu: "250m"
-       command: [ "sh", "-c", "sleep 1h" ]
-       volumeMounts:
-       - name: sec-ctx-vol
-         mountPath: /data/demo
-       securityContext:
-         allowPrivilegeEscalation: false
-   ```
+The API can be deployed using:
 
-1. Copy the YAML above to pod.yaml and lint this file by running the following command:
+- **Docker**: Use the provided Dockerfile
+- **Kubernetes**: Use the deployment files in `deploy/kubernetes/`
+- **AWS EKS**: Use the deployment scripts in `deploy/`
 
-   ```bash
-   kube-linter lint pod.yaml
-   ```
-1. KubeLinter runs its default checks and reports recommendations. Below is the output from our previous command.
+## Contributing
 
-   ```
-   pod.yaml: (object: <no namespace>/security-context-demo /v1, Kind=Pod) The container "sec-ctx-demo" is using an invalid container image, "busybox". Please use images that are not blocked by the `BlockList` criteria : [".*:(latest)$" "^[^:]*$" "(.*/[^:]+)$"] (check: latest-tag, remediation: Use a container image with a specific tag other than latest.)
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests
+5. Submit a pull request
 
-   pod.yaml: (object: <no namespace>/security-context-demo /v1, Kind=Pod) container "sec-ctx-demo" does not have a read-only root file system (check: no-read-only-root-fs, remediation: Set readOnlyRootFilesystem to true in the container securityContext.)
+## License
 
-   pod.yaml: (object: <no namespace>/security-context-demo /v1, Kind=Pod) container "sec-ctx-demo" has memory limit 0 (check: unset-memory-requirements, remediation: Set memory limits for your container based on its requirements. Refer to https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits for details.)
+This project is licensed under the Apache License 2.0 - see the LICENSE file for details.
 
-   Error: found 3 lint errors
-   ```
-To learn more about using and configuring KubeLinter, visit the [documentation](./docs) page.
+## Changelog
 
-## Mentions/Tutorials
-
-The following are tutorials on KubeLinter written by users. If you have one that you would like to add to this list, please send a PR!
-
-* [Ensuring YAML best practices using KubeLinter](https://www.civo.com/learn/yaml-best-practices-using-kubelinter) at civo.com by Saiyam Pathak.
-* [Analyze Kubernetes files for errors with KubeLinter](https://opensource.com/article/21/1/kubelinter) at opensource.com by Jessica Cherry.
-* [How to add a new check in KubeLinter?](https://www.psaggu.com/upstream-contribution/2021/08/17/notes.html) by Priyanka Saggu.
-* [Extending kube-linter To Build A Custom Template](https://github.com/garethahealy/kubelinter-extending-blog) by [Gareth Healy](https://github.com/garethahealy).
-
-## Community
-
-If you would like to engage with the KubeLinter community, including maintainers and other users, you can join the Slack workspace [here](https://join.slack.com/t/kube-linter/shared_invite/zt-kla9qvyo-Tk~wynTSbr9EE3AjHcv4BQ).
-
-To contribute, check out our [contributing guide](./CONTRIBUTING.md).
-
-As a reminder, all participation in the KubeLinter community is governed by our [code of conduct](./CODE_OF_CONDUCT.md).
-
-## WARNING: Alpha release
-
-KubeLinter is at an early stage of development. There may be breaking changes in
-the future to the command usage, flags, and configuration file formats. However,
-we encourage you to use KubeLinter to test your environment YAML files, see what
-breaks, and [contribute](./CONTRIBUTING.md).
-
-## LICENSE
-
-KubeLinter is licensed under the [Apache License 2.0](./LICENSE).
-
-## StackRox
-
-KubeLinter is made with ❤️ by [StackRox](https://stackrox.com/).
-
-If you're interested in KubeLinter, or in any of the other cool things we do, please know that we're hiring!
-Check out our [open positions](https://www.stackrox.com/job-board/). We'd love to hear from you!
+### v1.1.0
+- Added structured logging with `logs[]` arrays
+- Improved API response format
+- Added migration script for backward compatibility
+- Enhanced progress tracking
+- Updated documentation with new examples

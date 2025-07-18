@@ -58,6 +58,9 @@ RUN python3 -m pip install --user -r /app/api_requirements.txt && \
 COPY --chown=appuser:appuser api/pipeline/ /app/api/pipeline/
 COPY --chown=appuser:appuser core/py/pipeline/ /app/core/py/pipeline/
 
+# Copy .env file for runtime configuration
+COPY --chown=appuser:appuser api/pipeline/.env /app/.env
+
 # Set Python path to include both api and core modules
 ENV PYTHONPATH="/app:/app/api:/app/core/py:$PYTHONPATH"
 

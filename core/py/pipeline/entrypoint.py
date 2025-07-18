@@ -44,10 +44,19 @@ from src.pipeline import VideoPipeline
 from src.verify_embedded import mark_embedded_codes
 
 # ── initialisation ─────────────────────────────────────────────────
-load_dotenv(".env")
+# Try to load .env from multiple possible locations
+env_paths = [".env", "/app/.env", "/app/pipeline/.env"]
+for env_path in env_paths:
+    if os.path.exists(env_path):
+        load_dotenv(env_path)
+        break
+        
 log = configure_logging()
 
 # ---------- ENV / secrets ----------
+# Enforce environment-based authentication - remove AWS_PROFILE to prevent profile override
+os.environ.pop("AWS_PROFILE", None)  # enforce env-based auth
+
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 S3_VIDEOS_BUCKET = os.getenv("S3_VIDEOS_BUCKET", "oriane-contents")
 S3_FRAMES_BUCKET = os.getenv("S3_FRAMES_BUCKET", "oriane-frames")
@@ -62,10 +71,18 @@ LOCAL_MODE = bool(int(os.getenv("LOCAL_MODE", "0")))  # 1 → skip Aurora writes
 SKIP_UPLOAD = bool(int(os.getenv("SKIP_UPLOAD", "0")))  # 1 → skip S3 frame upload
 
 # ---------- AWS clients ----------
-if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
-    s3 = boto3.client("s3", region_name=AWS_REGION)
-else:  # anonymous
-    s3 = boto3.client("s3", region_name=AWS_REGION, config=Config(signature_version=UNSIGNED))
+def _make_s3_client():
+    if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
+        return boto3.client(
+            "s3",
+            region_name=AWS_REGION,
+            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
+            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
+            aws_session_token=os.getenv("AWS_SESSION_TOKEN"),
+        )
+    return boto3.client("s3", region_name=AWS_REGION, config=Config(signature_version=UNSIGNED))
+
+s3 = _make_s3_client()
 
 # ---------- Aurora PG ----------
 _pg = None

@@ -76,3 +76,6 @@ data:
   VP_FRAMES_DIR: "/app/output/tmp/frames"
   VP_LOGS_DIR: "/app/output/logs"
   VP_REPORTS_DIR: "/app/output/reports"
+  
+  # Pipeline Entrypoint
+  PIPELINE_ENTRYPOINT: "/app/core/py/pipeline/entrypoint.py"

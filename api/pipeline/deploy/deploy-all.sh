@@ -1,6 +1,6 @@
 #!/bin/bash
 # Script deploy-all.sh – Complete deployment pipeline for Oriane API
-# Author: Alex Colls
+
 # This script runs all deployment steps in the correct order
 
 set -e

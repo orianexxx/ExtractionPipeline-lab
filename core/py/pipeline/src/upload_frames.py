@@ -35,18 +35,26 @@ log = configure_logging()
 _S3 = None  # type: boto3.client | None
 
 
+def _make_s3_client():
+    """Create S3 client with environment credentials if available, otherwise use unsigned."""
+    if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
+        return boto3.client(
+            "s3",
+            region_name=settings.aws_region,
+            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
+            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
+            aws_session_token=os.getenv("AWS_SESSION_TOKEN"),
+        )
+    return boto3.client("s3", region_name=settings.aws_region, config=Config(signature_version=UNSIGNED))
+
+
 def _get_s3():
     global _S3
     if _S3 is None:
+        _S3 = _make_s3_client()
         if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
-            _S3 = boto3.client("s3", region_name=settings.aws_region)
             log.debug("[upload] using signed S3 client")
         else:
-            _S3 = boto3.client(
-                "s3",
-                region_name=settings.aws_region,
-                config=Config(signature_version=UNSIGNED),
-            )
             log.debug("[upload] using unsigned S3 client")
     return _S3
 

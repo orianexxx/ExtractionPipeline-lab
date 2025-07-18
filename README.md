@@ -714,6 +714,8 @@ aws batch submit-job \
 
 The following environment variables are **required** when using `make extract` or `make resume`:
 
+- `FORCE_CPU=0`: Set to `1` to force models to run on CPU even if a GPU is available. Default is `0`, which allows use of GPU if available.
+
 ```bash
 # PostgreSQL Database (Required)
 ORIANE_ADMIN_DB_URL="postgresql://username:password@host:5432/database_name"
@@ -770,6 +772,7 @@ VP_ENABLE_DEDUP=1
 VP_SAMPLE_FPS=0.1
 VP_BATCH_SIZE=8
 CLIP_MODEL=jinaai/jina-clip-v2
+FORCE_CPU=0
 
 # Performance Tuning
 MAX_WORKERS=3
